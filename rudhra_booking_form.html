@@ -445,10 +445,10 @@
 </head>
 <body>
   <header class="header">
-    <img id="brandLogo" src="rudhra_logo.jpeg" alt="Company DP" onerror="fallbackBucketLogo(this)" />
+    <img id="brandLogo" alt="Company logo" onerror="fallbackBucketLogo(this)" />
     <div>
       <h1><span id="headerCompanyName">Loading Company...</span> — BOOKING FORM</h1>
-      <small id="headerSubText">Fetching company details from database...</small>
+      <small id="headerSubText">Loading selected company from dashboard...</small>
       <span class="header-meta" id="headerAddressText"></span>
     </div>
     <div class="company-badge" id="companyBadge">Loading...</div>
@@ -617,18 +617,10 @@
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const DEFAULT_COMPANY = {
-      company_name: 'SRI RUDHRA SOLAR SOLUTIONS',
-      gstin: '36BZUPG5493D1ZS',
-      address: 'HNO: 1-7-28/12/1, Near SBI Bank, Narsampeta Main Road, Dist: Mahabubabad - 506101, Telangana',
-      phone: '',
-      email: '',
-      logo_data_url: null,
-      seal_data_url: null
-    };
-
-    // Active Logged-In Dashboard GST Company State
-    let activeCompany = { ...DEFAULT_COMPANY };
+    // Company details are loaded from the dashboard selection and Supabase.
+    // No fixed company name, GSTIN, address, logo, or seal is used.
+    let activeCompany = null;
+    let companyReady = false;
 
     function fallbackBucketLogo(imgEl) {
       if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
@@ -650,6 +642,7 @@
           </g>
         </svg>`
       );
+      imgEl.onerror = null;
       imgEl.src = `data:image/svg+xml;charset=utf-8,${svg}`;
     }
 
@@ -665,32 +658,34 @@
       return (data && data.publicUrl) ? data.publicUrl : val;
     }
 
-    function applyDefaultCompany() {
-      activeCompany = { ...DEFAULT_COMPANY };
-      document.title = `${DEFAULT_COMPANY.company_name} - Customer Booking Form`;
-      document.getElementById('headerCompanyName').textContent = DEFAULT_COMPANY.company_name;
-      document.getElementById('headerSubText').textContent =
-        `GSTIN: ${DEFAULT_COMPANY.gstin} • Rooftop Solar Booking & Documents`;
-      document.getElementById('headerAddressText').textContent = DEFAULT_COMPANY.address;
+    function applyNoCompanySelected(message = 'Select a company from the dashboard to continue.') {
+      activeCompany = null;
+      companyReady = false;
+      document.title = 'Customer Booking Form';
+      document.getElementById('headerCompanyName').textContent = 'Company Not Selected';
+      document.getElementById('headerSubText').textContent = message;
+      document.getElementById('headerAddressText').textContent = '';
 
       const badge = document.getElementById('companyBadge');
-      badge.textContent = `GSTIN: ${DEFAULT_COMPANY.gstin}`;
+      badge.textContent = 'No company selected';
       badge.classList.remove('active-gst');
 
       const logoEl = document.getElementById('brandLogo');
+      logoEl.removeAttribute('src');
       logoEl.dataset.fallbackApplied = '0';
-      logoEl.src = 'rudhra_logo.jpeg';
+      fallbackBucketLogo(logoEl);
+      showStatus(message, 'error');
     }
 
     function applyDashboardCompany(c) {
       if (!c) {
-        applyDefaultCompany();
+        applyNoCompanySelected('Company details were not found. Select a valid company in the dashboard.');
         return;
       }
 
-      const compName = (c.company_name || c.name || DEFAULT_COMPANY.company_name).toUpperCase().trim();
+      const compName = String(c.company_name || c.name || c.business_name || '').toUpperCase().trim();
       const gstin = String(c.gstin || c.company_gstin || '').toUpperCase().trim();
-      const compAddr = (c.address || c.company_address || DEFAULT_COMPANY.address).trim();
+      const compAddr = String(c.address || c.company_address || '').trim();
       const phone = String(c.phone || c.mobile || c.mobile_no || c.contact_no || '').trim();
       const email = String(c.email || c.email_id || '').trim();
 
@@ -715,6 +710,11 @@
       const logoSrc = resolveStorageOrDataUrl(rawLogo);
       const sealSrc = resolveStorageOrDataUrl(rawSeal);
 
+      if (!compName || (!gstin && !c.id && !c.company_id)) {
+        applyNoCompanySelected('The selected dashboard company is missing its name or company identifier.');
+        return;
+      }
+
       activeCompany = {
         ...c,
         company_name: compName,
@@ -725,6 +725,7 @@
         logo_data_url: logoSrc,
         seal_data_url: sealSrc
       };
+      companyReady = true;
 
       document.title = `${compName} - Customer Booking Form`;
       document.getElementById('headerCompanyName').textContent = compName;
@@ -751,7 +752,12 @@
 
       const logoEl = document.getElementById('brandLogo');
       logoEl.dataset.fallbackApplied = '0';
-      logoEl.src = logoSrc || 'rudhra_logo.jpeg';
+      if (logoSrc) {
+        logoEl.src = logoSrc;
+      } else {
+        logoEl.removeAttribute('src');
+        fallbackBucketLogo(logoEl);
+      }
     }
 
     async function fetchCompanyFromDatabase(gstin, companyId) {
@@ -832,14 +838,19 @@
         const targetGstin =
           urlGstin ||
           (storedObj && (storedObj.gstin || storedObj.company_gstin)) ||
-          DEFAULT_COMPANY.gstin;
+          '';
 
         const targetCompanyId =
           urlCompanyId ||
           (storedObj && (storedObj.id || storedObj.company_id)) ||
           null;
 
-        // Always fetch full company profile (name, DP/logo, seal, address, phone, email) from Supabase
+        if (!targetGstin && !targetCompanyId) {
+          applyNoCompanySelected('No company is selected. Open this form from the company dashboard.');
+          return;
+        }
+
+        // Fetch the selected company's complete profile from Supabase.
         const dbRecord = await fetchCompanyFromDatabase(targetGstin, targetCompanyId);
 
         if (dbRecord) {
@@ -861,17 +872,18 @@
         if (urlGstin || urlCompanyName) {
           applyDashboardCompany({
             gstin: urlGstin,
-            company_name: urlCompanyName || DEFAULT_COMPANY.company_name,
-            address: urlAddress || DEFAULT_COMPANY.address
+            company_name: urlCompanyName,
+            address: urlAddress
           });
           return;
         }
       } catch (err) {
-        console.warn('Could not fetch company from database; falling back to default vendor:', err);
+        console.error('Could not fetch selected company from database:', err);
+        applyNoCompanySelected(`Could not load company details: ${err.message || 'Database error'}`);
+        return;
       }
 
-      // Final fallback to Default Vendor Mode
-      applyDefaultCompany();
+      applyNoCompanySelected('The selected company was not found in the company database.');
     }
 
     // Sync automatically if dashboard updates storage or sends postMessage while open
@@ -886,7 +898,7 @@
       if (msg && typeof msg === 'object') {
         if (msg.type === 'SET_DASHBOARD_COMPANY' && msg.company) {
           applyDashboardCompany(msg.company);
-        } else if (msg.gstin) {
+        } else if (msg.gstin || msg.company_id || msg.id) {
           applyDashboardCompany(msg);
         }
       }
@@ -935,12 +947,9 @@
       }
     }
 
-    async function loadLogoDataUrl() {
-      if (activeCompany.logo_data_url) {
-        const customLogo = await imageSrcToDataUrl(activeCompany.logo_data_url);
-        if (customLogo) return customLogo;
-      }
-      return await imageSrcToDataUrl('rudhra_logo.jpeg');
+    async function loadLogoDataUrl(bookingData) {
+      const logoSource = bookingData.company_logo_url || null;
+      return logoSource ? await imageSrcToDataUrl(logoSource) : null;
     }
 
     async function generateAndDownloadReceipt(bookingData) {
@@ -954,11 +963,15 @@
       const margin = 14;
       const contentWidth = pageWidth - margin * 2;
 
-      const companyName = (bookingData.company_name || activeCompany.company_name || DEFAULT_COMPANY.company_name).toUpperCase();
-      const companyGstin = (bookingData.company_gstin || activeCompany.gstin || '').toUpperCase();
-      const companyAddress = bookingData.company_address || activeCompany.address || DEFAULT_COMPANY.address;
-      const companyPhone = bookingData.company_phone || activeCompany.phone || '';
-      const companyEmail = bookingData.company_email || activeCompany.email || '';
+      const companyName = String(bookingData.company_name || '').trim().toUpperCase();
+      const companyGstin = String(bookingData.company_gstin || '').trim().toUpperCase();
+      const companyAddress = String(bookingData.company_address || '').trim();
+      const companyPhone = String(bookingData.company_phone || '').trim();
+      const companyEmail = String(bookingData.company_email || '').trim();
+
+      if (!companyName) {
+        throw new Error('Company name is missing. Reload this form from the dashboard.');
+      }
 
       // Top brand banner
       doc.setFillColor(15, 23, 42);
@@ -969,7 +982,7 @@
       doc.rect(0, 42, pageWidth, 2.5, 'F');
 
       // Company DP / Logo
-      const logoDataUrl = await loadLogoDataUrl();
+      const logoDataUrl = await loadLogoDataUrl(bookingData);
       let textStartX = margin;
       if (logoDataUrl) {
         try {
@@ -1134,8 +1147,8 @@
       doc.text(noteLines, margin + 14, y + 6);
 
       // Optional company seal above footer
-      if (activeCompany.seal_data_url) {
-        const sealDataUrl = await imageSrcToDataUrl(activeCompany.seal_data_url);
+      if (bookingData.company_seal_url) {
+        const sealDataUrl = await imageSrcToDataUrl(bookingData.company_seal_url);
         if (sealDataUrl) {
           try {
             const sealFormat = String(sealDataUrl).startsWith('data:image/png') ? 'PNG' : 'JPEG';
@@ -1223,6 +1236,11 @@
         }
       }
 
+      if (!companyReady || !activeCompany) {
+        showStatus('Company details are not loaded. Open the booking form from the dashboard and try again.', 'error');
+        return;
+      }
+
       const submitBtn = document.getElementById('submitBtn');
       const receiptActions = document.getElementById('receiptActions');
       submitBtn.disabled = true;
@@ -1307,6 +1325,8 @@
           company_address: activeCompany.address,
           company_phone: activeCompany.phone,
           company_email: activeCompany.email,
+          company_logo_url: activeCompany.logo_data_url || null,
+          company_seal_url: activeCompany.seal_data_url || null,
           receipt_no: savedRecord.id
             ? `RSS-${String(savedRecord.id).slice(0, 8).toUpperCase()}`
             : `RSS-${Date.now().toString().slice(-8)}`,
