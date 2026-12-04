@@ -20,26 +20,29 @@
       color: #000000;
     }
 
-    /* Streamlined Toolbar: Mobile Number + Fetch + Save PDF Only */
+    /* Streamlined Top Toolbar */
     .toolbar {
       width: 210mm;
       margin: 0 auto 12px;
-      background: #0f172a;
+      background: #071936;
       color: #f8fafc;
-      padding: 10px 14px;
-      border-radius: 6px;
+      padding: 11px 16px;
+      border: 3px solid #d4af37;
+      border-radius: 8px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
     }
 
     .toolbar input {
       padding: 8px 12px;
-      border-radius: 4px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #ffffff;
+      border-radius: 5px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
       font-size: 13px;
       width: 210px;
       letter-spacing: 0.5px;
@@ -47,30 +50,34 @@
 
     .toolbar button {
       padding: 8px 14px;
-      border-radius: 4px;
-      border: none;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 5px;
+      border: 2px solid #000;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
       cursor: pointer;
       color: #ffffff;
-      background: #2563eb;
+      background: #0284c7;
+      box-shadow: 0 2px 0 #000;
     }
 
     .toolbar button:hover {
-      background: #1d4ed8;
+      background: #0369a1;
     }
 
     .toolbar button.pdf-btn {
-      background: #15803d;
+      background: #f59e0b;
+      color: #000000;
     }
 
     .toolbar button.pdf-btn:hover {
-      background: #166534;
+      background: #d97706;
     }
 
     #statusMsg {
       font-size: 12px;
-      color: #93c5fd;
+      font-weight: 700;
+      color: #f3e5ab;
       margin-left: auto;
     }
 
@@ -80,60 +87,76 @@
       height: 297mm;
       margin: 0 auto;
       background: #ffffff;
-      padding: 9mm 10mm;
+      padding: 8.5mm 10mm;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 2px solid #000000;
+      border: 2.5px solid #0f172a;
+      border-top: 5px solid #b91c1c;
       overflow: hidden;
     }
 
     .doc-header {
       text-align: center;
-      border-bottom: 2px solid #000000;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 50%, #fef2f2 100%);
+      border: 1.8px solid #0f172a;
+      border-left: 5px solid #1d4ed8;
+      border-right: 5px solid #15803d;
+      padding: 6px 8px;
+      margin-bottom: 7px;
+      border-radius: 4px;
     }
 
     .doc-header h1 {
       margin: 0;
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: 0.6px;
-      color: #000000;
+      color: #b91c1c;
     }
 
     .doc-header p {
       margin: 2px 0 0;
       font-size: 12.5px;
-      font-weight: 700;
-      color: #000000;
+      font-weight: 800;
+      color: #1e3a8a;
     }
 
+    .vendor-banner {
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    /* Coloured Section Bars */
     .sec-title {
-      background: #e2e8f0;
-      border: 1.8px solid #000000;
+      border: 1.8px solid #0f172a;
       border-bottom: none;
       padding: 4.5px 8px;
       font-weight: 800;
       font-size: 11.5px;
-      color: #000000;
-      letter-spacing: 0.2px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
     }
+    .sec-blue { background: linear-gradient(90deg, #1e3a8a, #2563eb); }
+    .sec-green { background: linear-gradient(90deg, #14532d, #16a34a); }
+    .sec-teal { background: linear-gradient(90deg, #134e4a, #0d9488); }
+    .sec-crimson { background: linear-gradient(90deg, #7f1d1d, #dc2626); }
 
     table.pcr-grid {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       table-layout: fixed;
-      border: 1.8px solid #000000;
+      border: 1.8px solid #0f172a;
     }
 
     table.pcr-grid td,
     table.pcr-grid th {
-      border: 1.5px solid #000000;
-      padding: 5px 7px;
+      border: 1.5px solid #0f172a;
+      padding: 4.5px 7px;
       vertical-align: top;
       font-size: 11px;
       line-height: 1.3;
@@ -141,8 +164,8 @@
     }
 
     .lbl {
-      font-weight: 700;
-      color: #000000;
+      font-weight: 800;
+      color: #1e3a8a;
       display: block;
       margin-bottom: 2px;
       font-size: 10.5px;
@@ -150,8 +173,8 @@
 
     .sub-hint {
       font-size: 9.5px;
-      font-weight: 500;
-      color: #1e293b;
+      font-weight: 600;
+      color: #475569;
     }
 
     .val-input {
@@ -160,29 +183,30 @@
       background: transparent;
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: #000000;
       padding: 1px 0;
       outline: none;
     }
 
     .val-input:focus {
-      background: #eff6ff;
+      background: #fef9c3;
     }
 
     textarea.val-input {
       resize: none;
-      min-height: 38px;
+      min-height: 36px;
       line-height: 1.3;
     }
 
     .chk-row {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      border: 1.8px solid #000000;
+      gap: 5px;
+      border: 1.8px solid #0f172a;
+      background: #f8fafc;
       padding: 6px 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-size: 11px;
     }
 
@@ -190,47 +214,50 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      color: #000000;
+      color: #0f172a;
     }
 
     .chk-item input[type="checkbox"] {
       width: 14px;
       height: 14px;
       margin: 0;
-      accent-color: #000000;
+      accent-color: #15803d;
     }
 
     .cert-box {
-      border: 1.8px solid #000000;
-      padding: 7px 9px;
-      margin-bottom: 8px;
+      border: 1.8px solid #0f172a;
+      border-left: 5px solid #b91c1c;
+      background: #fffbeb;
+      padding: 6px 9px;
+      margin-bottom: 7px;
       font-size: 11px;
-      line-height: 1.38;
+      line-height: 1.36;
       color: #000000;
     }
 
     .cert-box .cert-heading {
       text-align: center;
-      font-weight: 800;
+      font-weight: 900;
       text-decoration: underline;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-size: 12px;
       letter-spacing: 0.4px;
+      color: #b91c1c;
     }
 
     .cert-box p {
-      margin: 0 0 4px;
+      margin: 0 0 3px;
     }
 
     .sync-line {
       display: inline-block;
       width: 125px;
       border: none;
-      border-bottom: 1.5px solid #000000;
+      border-bottom: 1.5px solid #b91c1c;
       text-align: center;
       font-size: 11px;
-      font-weight: 700;
-      color: #000000;
+      font-weight: 800;
+      color: #1e3a8a;
       background: transparent;
       outline: none;
       padding: 0 4px;
@@ -240,22 +267,27 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      border: 1.8px solid #000000;
+      border: 1.8px solid #0f172a;
     }
 
     .sig-grid td {
-      border: 1.5px solid #000000;
-      height: 100px;
+      border: 1.5px solid #0f172a;
+      height: 98px;
       padding: 5px;
       text-align: center;
       vertical-align: bottom;
       font-size: 10.5px;
-      font-weight: 700;
-      color: #000000;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sig-grid td.vendor-sig-cell {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      color: #1e3a8a;
     }
 
     .seal-img {
-      height: 66px;
+      height: 64px;
       max-width: 94%;
       object-fit: contain;
       display: block;
@@ -264,7 +296,7 @@
 
     .sig-caption {
       display: block;
-      border-top: 1.2px solid #000000;
+      border-top: 1.2px solid #0f172a;
       padding-top: 3px;
       width: 100%;
     }
@@ -293,9 +325,9 @@
         width: 210mm !important;
         height: 297mm !important;
         margin: 0 !important;
-        padding: 9mm 10mm !important;
+        padding: 8.5mm 10mm !important;
         box-shadow: none !important;
-        border: 2px solid #000000 !important;
+        border: 2px solid #0f172a !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
       }
@@ -318,7 +350,7 @@
     />
     <button onclick="fetchByMobileOnly()">Fetch Details</button>
     <button class="pdf-btn" onclick="generateSinglePagePDF()">Generate A4 PDF</button>
-    <div id="statusMsg">Enter customer mobile number to load report.</div>
+    <div id="statusMsg">Enter customer mobile number or click any field to edit</div>
   </div>
 
   <div class="pcr-sheet" id="pcrSheet">
@@ -326,9 +358,10 @@
       <div class="doc-header">
         <h1>PART B</h1>
         <p>(Project Completion Report for Grid-Connected Rooftop) Installation Details</p>
+        <div class="vendor-banner" id="vendorHeaderBanner">Vendor: SRI RUDHRA SOLAR SOLUTIONS</div>
       </div>
 
-      <div class="sec-title">1. Consumer &amp; Installation Site Details</div>
+      <div class="sec-title sec-blue">1. Consumer &amp; Installation Site Details</div>
       <table class="pcr-grid">
         <colgroup>
           <col style="width: 25%;" />
@@ -386,7 +419,7 @@
         </tr>
       </table>
 
-      <div class="sec-title">2. Solar PV System Technical &amp; Financial Details</div>
+      <div class="sec-title sec-green">2. Solar PV System Technical &amp; Financial Details</div>
       <table class="pcr-grid">
         <colgroup>
           <col style="width: 25%;" />
@@ -432,7 +465,7 @@
         </tr>
       </table>
 
-      <div class="sec-title">3. Installed Project Latitude-Longitude Info</div>
+      <div class="sec-title sec-teal">3. Installed Project Latitude-Longitude Info</div>
       <table class="pcr-grid">
         <colgroup>
           <col style="width: 50%;" />
@@ -450,7 +483,7 @@
         </tr>
       </table>
 
-      <div class="sec-title">4. Upload Documents Checklist</div>
+      <div class="sec-title sec-crimson">4. Upload Documents Checklist</div>
       <div class="chk-row">
         <label class="chk-item">
           <input id="chk_photo" type="checkbox" />
@@ -481,12 +514,12 @@
         <col style="width: 25%;" />
       </colgroup>
       <tr>
-        <td>
+        <td class="vendor-sig-cell">
           <img
             id="vendorSealImg"
             class="seal-img"
             src="rudhra_seal.jpeg"
-            alt="Rudhra Solar Seal"
+            alt="Vendor Seal"
             onerror="fallbackBucketSeal(this)"
           />
           <span class="sig-caption">Vendor Signature (With stamp)</span>
@@ -518,8 +551,37 @@
     const TABLE_NAME = 'rudhra_solar_bookings';
     const BUCKET_NAME = 'rudhra-docs';
     const FIXED_SEAL_FILE = 'rudhra_seal.jpeg';
+    const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Sync Logged-In Dashboard GST Company Details
+    function applyDashboardCompany(c) {
+      if (!c || !c.gstin) return;
+      const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
+      const gstin = (c.gstin || '').toUpperCase();
+      document.getElementById('vendorHeaderBanner').textContent = `Vendor: ${compName} • GSTIN: ${gstin}`;
+
+      if (c.seal_data_url) {
+        const sealImg = document.getElementById('vendorSealImg');
+        sealImg.onerror = null;
+        sealImg.src = c.seal_data_url;
+      }
+      document.getElementById('statusMsg').textContent = `Active Vendor: ${compName} (${gstin})`;
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+    });
+
+    (async function initCompanyFromSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (!savedGstin) return;
+      const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
+      if (!error && data && data.gstin) applyDashboardCompany(data);
+    })();
 
     function fallbackBucketSeal(imgEl) {
       imgEl.onerror = null;
@@ -545,7 +607,6 @@
 
     function cleanCapacity(capStr) {
       if (!capStr) return '';
-      // Extracts numeric kWp if stored like "3 kW" or "3kWp", otherwise keeps original text
       const match = String(capStr).match(/[\d.]+/);
       return match ? match[0] : String(capStr).trim();
     }
@@ -562,7 +623,6 @@
 
       statusEl.textContent = `Fetching details for ${mobile}...`;
 
-      // Matches last 10 digits against your exact column name: mobile_no
       const lastTen = mobile.slice(-10);
       const { data, error } = await supabaseClient
         .from(TABLE_NAME)
@@ -585,7 +645,6 @@
       const ownerName = (row.full_name || '').trim();
       const capValue = cleanCapacity(row.capacity);
 
-      // Populate Section 1: Consumer & Installation Site Details
       document.getElementById('f_owner_name').value = ownerName;
       document.getElementById('f_mobile').value = row.mobile_no || mobile;
       document.getElementById('f_email').value = row.email_id || '';
@@ -595,14 +654,11 @@
       document.getElementById('f_pincode').value = row.pincode || '';
       document.getElementById('f_usc_no').value = row.electricity_consumer_no || '';
 
-      // Populate Section 2: Solar PV System Capacity
       document.getElementById('f_rooftop_kwp').value = capValue;
       document.getElementById('f_total_kwp').value = capValue;
 
-      // Auto-check Photo checklist if site_photo_url exists in DB
       document.getElementById('chk_photo').checked = Boolean(row.site_photo_url);
 
-      // Load Eligible Consumer Signature if customer_sign_url exists in DB
       const custSignImg = document.getElementById('customerSignImg');
       if (row.customer_sign_url && String(row.customer_sign_url).trim() !== '') {
         let signUrl = String(row.customer_sign_url).trim();
@@ -629,10 +685,7 @@
     }
   </script>
   <script>
-    // Disable right-click context menu
     document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    // Disable common DevTools & View Source keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       if (
         e.key === 'F12' ||
