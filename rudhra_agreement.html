@@ -64,6 +64,11 @@
       box-shadow: 0 2px 0 #000;
     }
 
+    .controls button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-fetch {
       background-color: #0284c7;
       color: white;
@@ -296,14 +301,14 @@
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn-print" onclick="window.print()">Print</button>
-      <button class="btn-pdf" onclick="downloadPDF()">Download PDF</button>
+      <button class="btn-pdf" id="btn-pdf" onclick="downloadPDF()">Download PDF</button>
     </div>
   </div>
 
   <!-- Printable Agreement -->
   <div id="agreement-document">
 
-    <!-- ==================== PAGE 1 (No Top Gap) ==================== -->
+    <!-- ==================== PAGE 1 ==================== -->
     <div class="page" id="page-1">
       <div>
         <h2>Annexure 2</h2>
@@ -451,7 +456,7 @@
               <td>
                 <strong>Signature of First Party (Customer Sign):</strong>
                 <div class="sig-box">
-                  <img id="first_party_signature" src="" alt="Customer Signature" style="display: none;" crossorigin="anonymous" />
+                  <img id="first_party_signature" alt="Customer Signature" style="display: none;" crossorigin="anonymous" />
                 </div>
               </td>
               <td class="second-party-sig-cell">
@@ -486,6 +491,9 @@
     function ensureSecondPartySeal() {
       const sealImg = document.getElementById('second_party_signature');
       if (sealImg) {
+        sealImg.onerror = function () {
+          this.style.display = 'none';
+        };
         sealImg.src = activeSealUrl;
         sealImg.style.display = 'block';
       }
@@ -537,14 +545,12 @@
       }
     }
 
-    // Receive live company profile pushed from dashboard iframe
     window.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
         applyDashboardCompany(e.data.company);
       }
     });
 
-    // Auto-fetch logged-in GST company from shared sessionStorage
     async function initCompanyFromDashboardSession() {
       const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
       if (!savedGstin) return;
@@ -563,19 +569,16 @@
 
     initCompanyFromDashboardSession();
 
-    // Normalize mobile number (digits only, strips leading 91 if 12 digits)
     function normalizeMobile(raw) {
       return (raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
     }
 
-    // Format created_at timestamp into DD/MM/YYYY
     function formatDate(isoString) {
       if (!isoString) return new Date().toLocaleDateString('en-IN');
       const d = new Date(isoString);
       return isNaN(d.getTime()) ? new Date().toLocaleDateString('en-IN') : d.toLocaleDateString('en-IN');
     }
 
-    // Combine house_no, village, and mandal from rudhra_solar_bookings
     function buildFullAddress(row) {
       return [row.house_no, row.village, row.mandal ? `Mandal: ${row.mandal}` : '']
         .map(part => (part || '').trim())
@@ -583,7 +586,6 @@
         .join(', ');
     }
 
-    // Resolve either a full URL/Base64 or a path inside the 'rudhra-docs' public bucket
     function resolveStorageOrUrl(value) {
       if (!value || typeof value !== 'string' || value.trim() === '') return '';
       const trimmed = value.trim();
@@ -594,11 +596,36 @@
       return data?.publicUrl || '';
     }
 
-    function setSignatureImage(elementId, urlOrBase64) {
+    // Convert remote image to safe Data URL so html2canvas never taints or fails
+    async function toSafeDataUrl(url) {
+      if (!url) return '';
+      if (url.startsWith('data:')) return url;
+      try {
+        const response = await fetch(url, { mode: 'cors' });
+        if (!response.ok) return '';
+        const blob = await response.blob();
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result || '');
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(blob);
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function setSignatureImage(elementId, urlOrBase64) {
       const img = document.getElementById(elementId);
       const resolved = resolveStorageOrUrl(urlOrBase64);
-      if (resolved) {
-        img.src = resolved;
+      if (!resolved) {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+        return;
+      }
+      const safeDataUrl = await toSafeDataUrl(resolved);
+      if (safeDataUrl) {
+        img.src = safeDataUrl;
         img.style.display = 'block';
       } else {
         img.removeAttribute('src');
@@ -649,8 +676,8 @@
         // Populate Page 4 Table
         syncPartyFields();
 
-        // Populate Customer Sign from Supabase & keep active Company Seal
-        setSignatureImage('first_party_signature', data.customer_sign_url || '');
+        // Populate Customer Sign safely & keep active Company Seal
+        await setSignatureImage('first_party_signature', data.customer_sign_url || '');
         ensureSecondPartySeal();
 
         statusEl.textContent = `Loaded booking for ${data.full_name} (Consumer No: ${data.electricity_consumer_no || 'N/A'})`;
@@ -662,24 +689,76 @@
 
     ensureSecondPartySeal();
 
-    // 4. GENERATE AND DOWNLOAD PDF
-    function downloadPDF() {
-      ensureSecondPartySeal();
-      const element = document.getElementById('agreement-document');
-      const consumerName = document.getElementById('consumer_name').textContent.trim() || 'Consumer';
+    // 4. CLEAN, STANDARDS-COMPLIANT PDF GENERATION
+    async function downloadPDF() {
+      const btn = document.getElementById('btn-pdf');
+      const statusEl = document.getElementById('status-msg');
+      btn.disabled = true;
+      statusEl.textContent = 'Generating clean A4 PDF...';
 
-      const opt = {
-        margin: 0,
-        filename: `Annexure_2_${consumerName.replace(/\s+/g, '_')}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
+      try {
+        ensureSecondPartySeal();
 
-      html2pdf().set(opt).from(element).save();
+        // Ensure seal is converted to safe Data URL if loaded from file/URL
+        const sealImg = document.getElementById('second_party_signature');
+        if (sealImg && sealImg.src && !sealImg.src.startsWith('data:')) {
+          const safeSeal = await toSafeDataUrl(sealImg.src);
+          if (safeSeal) {
+            sealImg.src = safeSeal;
+          } else {
+            sealImg.style.display = 'none';
+          }
+        }
+
+        const element = document.getElementById('agreement-document');
+        const rawName = document.getElementById('consumer_name').textContent.trim() || 'Consumer';
+        const safeFilename = `Annexure_2_${rawName.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+        const vendorName = document.getElementById('vendor_company_p1').textContent.trim() || 'Sri Rudhra Solar Solutions';
+
+        const opt = {
+          margin: 0,
+          filename: safeFilename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            logging: false
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait',
+            compress: true
+          }
+        };
+
+        await html2pdf()
+          .set(opt)
+          .from(element)
+          .toPdf()
+          .get('pdf')
+          .then(function (pdf) {
+            // Embed standard PDF document properties so AV & Chrome recognize a valid document
+            pdf.setProperties({
+              title: `Annexure 2 - RTS Agreement (${rawName})`,
+              subject: 'PM Surya Ghar: Muft Bijli Yojana - Consumer & Vendor Agreement',
+              author: vendorName,
+              creator: vendorName
+            });
+          })
+          .save();
+
+        statusEl.textContent = `PDF downloaded: ${safeFilename}`;
+      } catch (err) {
+        console.error('PDF Generation Error:', err);
+        statusEl.textContent = 'PDF error — use the Print button and select "Save as PDF".';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    // 5. INSPECT TOOL / DEVELOPER TOOLS RESTRICTION MESSAGE
+    // Basic right-click / shortcut deterrent without DOM-wiping scripts
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
     });
@@ -688,26 +767,14 @@
       const key = e.key ? e.key.toLowerCase() : '';
       if (e.keyCode === 123 || key === 'f12') {
         e.preventDefault();
-        return false;
       }
-      if (e.ctrlKey && (key === 'u' || key === 's' || e.keyCode === 85 || e.keyCode === 83)) {
+      if (e.ctrlKey && (key === 'u' || key === 's')) {
         e.preventDefault();
-        return false;
       }
-      if (e.ctrlKey && e.shiftKey && (key === 'i' || key === 'j' || key === 'c' || [73, 74, 67].includes(e.keyCode))) {
+      if (e.ctrlKey && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) {
         e.preventDefault();
-        return false;
       }
     });
-
-    setInterval(function () {
-      const widthDiff = window.outerWidth - window.innerWidth > 160;
-      const heightDiff = window.outerHeight - window.innerHeight > 160;
-      if (widthDiff || heightDiff) {
-        document.body.innerHTML =
-          '<div style="max-width:700px;margin:100px auto;padding:30px;text-align:center;font-family:Arial,sans-serif;background:#fff7ed;border:3px solid #b91c1c;border-radius:12px;box-shadow:0 0 18px rgba(185,28,28,.25);"><h2 style="color:#b91c1c;margin:0 0 12px;">🔒 Inspect Tool / Developer Tools Restricted</h2><p style="font-size:16px;font-weight:700;color:#7f1d1d;">Developer inspection is restricted on this page.</p><p style="font-size:13px;color:#475569;">Please close Developer Tools and reload the agreement.</p></div>';
-      }
-    }, 1000);
   </script>
 
 </body>
