@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3-Upload Single A4 Page PDF Generator</title>
+  <title>Site Photographs - Single A4 PDF Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -23,11 +24,12 @@
     .toolbar {
       width: 210mm;
       margin: 0 auto 14px;
-      background: #0f172a;
+      background: #071936;
       color: #f8fafc;
       padding: 14px 16px;
-      border-radius: 8px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+      border: 3px solid #d4af37;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
     }
 
     .toolbar-top {
@@ -41,7 +43,8 @@
     .toolbar-top h2 {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
+      color: #f3e5ab;
     }
 
     .btn-group {
@@ -51,12 +54,14 @@
 
     button {
       padding: 8px 14px;
-      border: none;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 600;
+      border: 2px solid #000;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
       cursor: pointer;
       color: #ffffff;
+      box-shadow: 0 2px 0 #000;
     }
 
     .btn-clear {
@@ -67,10 +72,11 @@
     }
 
     .btn-pdf {
-      background: #16a34a;
+      background: #f59e0b;
+      color: #000000;
     }
     .btn-pdf:hover {
-      background: #15803d;
+      background: #d97706;
     }
 
     .upload-controls {
@@ -80,8 +86,8 @@
     }
 
     .upload-box {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #0f2c59;
+      border: 1.5px solid #3b82f6;
       padding: 10px;
       border-radius: 6px;
       display: flex;
@@ -91,22 +97,23 @@
 
     .upload-box label {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: #93c5fd;
     }
 
     .upload-box input[type="text"] {
       padding: 6px 8px;
       border-radius: 4px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #ffffff;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
       font-size: 12px;
     }
 
     .upload-box input[type="file"] {
       font-size: 11px;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
 
     /* Exact Single A4 Page Container (210mm x 297mm) */
@@ -115,31 +122,86 @@
       height: 297mm;
       margin: 0 auto;
       background: #ffffff;
-      padding: 10mm;
+      padding: 9mm 10mm;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
-      border: 1.5px solid #000000;
+      border: 3px solid #071936;
+      border-top: 6px solid #b91c1c;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
     }
 
+    /* Coloured Company Logo Header Banner */
     .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 55%, #fef2f2 100%);
+      border: 2px solid #071936;
+      border-left: 6px solid #1d4ed8;
+      border-right: 6px solid #15803d;
+      border-radius: 6px;
+      padding: 7px 12px;
+      margin-bottom: 7mm;
+    }
+
+    .header-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border: 2px solid #071936;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .header-center {
+      flex: 1;
       text-align: center;
-      border-bottom: 2px solid #000000;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+    }
+
+    .header-company-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #071936;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
     }
 
     .sheet-header input {
       width: 100%;
       border: none;
       text-align: center;
-      font-size: 17px;
+      font-size: 13.5px;
       font-weight: 800;
-      color: #000000;
+      color: #b91c1c;
       outline: none;
       background: transparent;
+      margin-top: 2px;
+    }
+
+    .header-gst-badge {
+      background: #071936;
+      color: #f3e5ab;
+      border: 2px solid #d4af37;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.35;
+      flex-shrink: 0;
     }
 
     /* 3-Slot Vertical Layout (Fits 3 uploads cleanly inside 1 A4 page) */
@@ -147,14 +209,15 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8mm;
+      gap: 6mm;
       justify-content: space-between;
       overflow: hidden;
     }
 
     .photo-card {
       flex: 1;
-      border: 1.5px solid #000000;
+      border: 2px solid #071936;
+      border-radius: 5px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -162,14 +225,19 @@
     }
 
     .photo-caption {
-      background: #e2e8f0;
-      border-bottom: 1.5px solid #000000;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #000000;
+      border-bottom: 2px solid #071936;
+      padding: 4.5px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
       text-align: center;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
     }
+
+    .cap-blue { background: linear-gradient(90deg, #1e3a8a, #2563eb); }
+    .cap-green { background: linear-gradient(90deg, #14532d, #16a34a); }
+    .cap-crimson { background: linear-gradient(90deg, #7f1d1d, #dc2626); }
 
     .photo-frame {
       flex: 1;
@@ -220,9 +288,10 @@
         width: 210mm !important;
         height: 297mm !important;
         margin: 0 !important;
-        padding: 10mm !important;
+        padding: 9mm 10mm !important;
         box-shadow: none !important;
-        border: 1.5px solid #000000 !important;
+        border: 3px solid #071936 !important;
+        border-top: 6px solid #b91c1c !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
       }
@@ -238,7 +307,7 @@
   <!-- Upload & Action Toolbar -->
   <div class="toolbar">
     <div class="toolbar-top">
-      <h2>3-Document Single A4 PDF Generator</h2>
+      <h2>Site Photographs Single A4 PDF Generator</h2>
       <div class="btn-group">
         <button type="button" class="btn-clear" onclick="clearAll()">Clear</button>
         <button type="button" class="btn-pdf" onclick="window.print()">Save / Print A4 PDF</button>
@@ -247,20 +316,20 @@
 
     <div class="upload-controls">
       <div class="upload-box">
-        <label for="file1">Upload 1</label>
-        <input type="text" id="title1" value="1. Photo of Installed Plant" oninput="updateTitle(1)" placeholder="Enter label..." />
+        <label for="file1">Photo 1</label>
+        <input type="text" id="title1" value="1. Plant Site Photo" oninput="updateTitle(1)" placeholder="Enter label..." />
         <input type="file" id="file1" accept="image/*" onchange="previewUpload(1)" />
       </div>
 
       <div class="upload-box">
-        <label for="file2">Upload 2</label>
-        <input type="text" id="title2" value="2. Electricity Bill / Site Photo" oninput="updateTitle(2)" placeholder="Enter label..." />
+        <label for="file2">Photo 2</label>
+        <input type="text" id="title2" value="2. Meter" oninput="updateTitle(2)" placeholder="Enter label..." />
         <input type="file" id="file2" accept="image/*" onchange="previewUpload(2)" />
       </div>
 
       <div class="upload-box">
-        <label for="file3">Upload 3</label>
-        <input type="text" id="title3" value="3. Customer / Meter Photo" oninput="updateTitle(3)" placeholder="Enter label..." />
+        <label for="file3">Photo 3</label>
+        <input type="text" id="title3" value="3. Earth Grounding" oninput="updateTitle(3)" placeholder="Enter label..." />
         <input type="file" id="file3" accept="image/*" onchange="previewUpload(3)" />
       </div>
     </div>
@@ -269,40 +338,79 @@
   <!-- Single A4 Page Preview & Print Area -->
   <div class="a4-sheet">
     <div class="sheet-header">
-      <input type="text" id="docHeader" value="SITE & DOCUMENT PHOTOGRAPHS" />
+      <div class="header-logo-wrap">
+        <img id="companyLogoImg" src="rudhra_logo.jpeg" alt="Company Logo" />
+      </div>
+      <div class="header-center">
+        <div class="header-company-name" id="headerCompanyName">SRI RUDHRA SOLAR SOLUTIONS</div>
+        <input type="text" id="docHeader" value="SITE INSTALLATION PHOTOGRAPHS" />
+      </div>
+      <div class="header-gst-badge" id="headerGstBadge">
+        PM SURYA GHAR<br>RTS PROJECT
+      </div>
     </div>
 
     <div class="slots-container">
       <!-- Slot 1 -->
       <div class="photo-card">
-        <div class="photo-caption" id="cap1">1. Photo of Installed Plant</div>
+        <div class="photo-caption cap-blue" id="cap1">1. Plant Site Photo</div>
         <div class="photo-frame">
-          <span class="placeholder-text" id="ph1">No file selected for Upload 1</span>
-          <img id="img1" alt="Upload 1" />
+          <span class="placeholder-text" id="ph1">No photo selected for 1. Plant Site Photo</span>
+          <img id="img1" alt="1. Plant Site Photo" />
         </div>
       </div>
 
       <!-- Slot 2 -->
       <div class="photo-card">
-        <div class="photo-caption" id="cap2">2. Electricity Bill / Site Photo</div>
+        <div class="photo-caption cap-green" id="cap2">2. Meter</div>
         <div class="photo-frame">
-          <span class="placeholder-text" id="ph2">No file selected for Upload 2</span>
-          <img id="img2" alt="Upload 2" />
+          <span class="placeholder-text" id="ph2">No photo selected for 2. Meter</span>
+          <img id="img2" alt="2. Meter" />
         </div>
       </div>
 
       <!-- Slot 3 -->
       <div class="photo-card">
-        <div class="photo-caption" id="cap3">3. Customer / Meter Photo</div>
+        <div class="photo-caption cap-crimson" id="cap3">3. Earth Grounding</div>
         <div class="photo-frame">
-          <span class="placeholder-text" id="ph3">No file selected for Upload 3</span>
-          <img id="img3" alt="Upload 3" />
+          <span class="placeholder-text" id="ph3">No photo selected for 3. Earth Grounding</span>
+          <img id="img3" alt="3. Earth Grounding" />
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
+    const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Sync Logged-In Dashboard GST Company Name, GSTIN & Logo
+    function applyDashboardCompany(c) {
+      if (!c || !c.gstin) return;
+      const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
+      const gstin = (c.gstin || '').toUpperCase();
+      document.getElementById('headerCompanyName').textContent = compName;
+      document.getElementById('headerGstBadge').innerHTML = `GSTIN:<br>${gstin}`;
+      if (c.logo_data_url) {
+        document.getElementById('companyLogoImg').src = c.logo_data_url;
+      }
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+    });
+
+    (async function initCompanyFromSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (!savedGstin) return;
+      const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
+      if (!error && data && data.gstin) applyDashboardCompany(data);
+    })();
+
     function previewUpload(slot) {
       const fileInput = document.getElementById(`file${slot}`);
       const imgEl = document.getElementById(`img${slot}`);
@@ -327,7 +435,7 @@
 
     function updateTitle(slot) {
       const val = document.getElementById(`title${slot}`).value;
-      document.getElementById(`cap${slot}`).textContent = val || `Upload ${slot}`;
+      document.getElementById(`cap${slot}`).textContent = val || `Photo ${slot}`;
     }
 
     function clearAll() {
@@ -342,10 +450,7 @@
   </script>
 
   <script>
-    // Disable right-click context menu
     document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    // Disable DevTools, View Source, and Save Page keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       const key = e.key.toUpperCase();
       if (
