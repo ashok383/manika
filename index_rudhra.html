@@ -57,6 +57,7 @@ body{
 .brand h1{font-size:21px;margin:0;font-weight:900;letter-spacing:0.5px;color:#fff}
 .brand p{font-size:12px;margin:4px 0 0;font-weight:800;color:var(--gold-light);letter-spacing:1px}
 .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top-actions .btn{white-space:nowrap}
 .top-pill{
   background:rgba(212,175,55,0.15);
   border:2px solid var(--gold);
@@ -81,7 +82,13 @@ body{
 .btn-primary{background:linear-gradient(135deg, var(--navy-mid), var(--teal-dark));color:white;flex:1}
 .btn-light{background:#e2e8f0;color:#0f172a}
 .btn-gold{background:linear-gradient(135deg, #f59e0b, #d97706);color:#000}
-.btn-danger{background:#b91c1c;color:#fff}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff}
+.btn-home{
+  background:linear-gradient(135deg,#22c55e,#047857);
+  color:#fff;border-color:#bbf7d0;
+  box-shadow:0 0 8px rgba(34,197,94,.65),0 3px 0 #064e3b;
+}
+.btn-home:hover{filter:brightness(1.12);box-shadow:0 0 16px rgba(34,197,94,.9),0 3px 0 #064e3b}
 
 .field{margin-bottom:11px}
 label{display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;color:var(--navy-dark);text-transform:uppercase}
@@ -133,7 +140,12 @@ textarea{resize:vertical;min-height:54px}
 .dashboard-head{
   background:linear-gradient(120deg,#071936,#0f2c59,#003d3b);
   border:3px solid var(--gold);border-radius:14px;padding:22px 24px;
-  box-shadow:0 14px 35px rgba(0,0,0,.35);margin-bottom:20px;
+  box-shadow:0 0 10px rgba(212,175,55,.55),0 0 24px rgba(34,211,238,.22),0 14px 35px rgba(0,0,0,.35);
+  margin-bottom:20px;animation:goldGlow 3s ease-in-out infinite alternate;
+}
+@keyframes goldGlow{
+  from{box-shadow:0 0 7px rgba(212,175,55,.45),0 0 16px rgba(34,211,238,.15),0 14px 35px rgba(0,0,0,.35)}
+  to{box-shadow:0 0 16px rgba(212,175,55,.9),0 0 28px rgba(34,211,238,.35),0 14px 35px rgba(0,0,0,.35)}
 }
 .dashboard-head h2{margin:0 0 7px;font-size:24px;font-weight:900;color:var(--gold-light)}
 .dashboard-head p{margin:0;color:#dbeafe;font-size:13px;line-height:1.6}
@@ -148,12 +160,13 @@ textarea{resize:vertical;min-height:54px}
 .module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .module-card{
   min-height:164px;border:2px solid #d4af37;border-radius:13px;padding:18px;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 9px rgba(212,175,55,.42),0 8px 0 rgba(0,0,0,.24),0 14px 25px rgba(0,0,0,.18);
   background:linear-gradient(145deg,#fff,#eaf0f7);color:#071936;text-align:left;
   display:flex;flex-direction:column;justify-content:space-between;gap:12px;
-  cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.24),0 14px 25px rgba(0,0,0,.18);
-  transition:transform .15s,box-shadow .15s;
+  cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;
 }
-.module-card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(0,0,0,.2),0 18px 30px rgba(0,0,0,.22)}
+.module-card:hover{transform:translateY(-4px);border-color:#fbbf24;box-shadow:0 0 18px rgba(250,204,21,.85),0 11px 0 rgba(0,0,0,.2),0 18px 30px rgba(0,0,0,.22)}
 .module-icon{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;background:#0f2c59;color:#f3e5ab;font-size:22px;font-weight:900}
 .module-card h3{margin:0;font-size:15px;font-weight:900;letter-spacing:.35px}
 .module-card p{margin:5px 0 0;font-size:11px;line-height:1.45;color:#475569;font-weight:700}
@@ -165,6 +178,7 @@ textarea{resize:vertical;min-height:54px}
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   background:#071936;color:#fff;border:3px solid var(--gold);border-radius:10px;
   padding:12px 15px;margin-bottom:12px;
+  box-shadow:0 0 12px rgba(212,175,55,.65),0 0 22px rgba(34,211,238,.2);
 }
 .external-document-toolbar strong{display:block;color:var(--gold-light);font-size:14px}
 .external-document-toolbar p{margin:4px 0 0;color:#cbd5e1;font-size:11px}
@@ -172,7 +186,7 @@ textarea{resize:vertical;min-height:54px}
 .external-document-frame{
   display:block;width:100%;height:calc(100vh - 150px);min-height:850px;
   border:3px solid var(--gold);border-radius:10px;background:#e2e8f0;
-  box-shadow:0 14px 35px rgba(0,0,0,.32);
+  box-shadow:0 0 12px rgba(212,175,55,.75),0 0 26px rgba(34,211,238,.3),0 14px 35px rgba(0,0,0,.32);
 }
 
 @media(max-width:1100px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -290,7 +304,8 @@ textarea{resize:vertical;min-height:54px}
     </div>
     <div class="top-actions">
       <div class="top-pill" id="sessionPill">SUPABASE CONNECTED</div>
-      <button type="button" class="btn btn-danger" onclick="logoutCompany()">LOGOUT</button>
+      <button type="button" class="btn btn-home" onclick="goHome()">🏠 HOME</button>
+      <button type="button" class="btn btn-danger" onclick="logoutCompany()">🚪 LOGOUT</button>
     </div>
   </div>
 </header>
@@ -298,7 +313,7 @@ textarea{resize:vertical;min-height:54px}
 <!-- ================= USER DASHBOARD ================= -->
 <section id="dashboardView" class="dashboard-view view-hidden">
   <div class="dashboard-head">
-    <h2>USER DASHBOARD</h2>
+    <h2>🌞 USER DASHBOARD</h2>
     <p>Select a document module or customer utility below. Each standalone form loads right inside this dashboard container.</p>
     <div class="dashboard-company">
       <img id="dashboardCompanyLogo" alt="Company logo">
@@ -312,49 +327,49 @@ textarea{resize:vertical;min-height:54px}
   <div class="module-grid">
     <button class="module-card" type="button" onclick="openExternalDocument('customer_update.html', 'CUSTOMER PROFILE UPDATE')">
       <div class="module-icon">👤</div>
-      <div><h3>UPDATE CUSTOMER</h3><p>Search by mobile number and edit customer address, capacity, or contact details.</p></div>
+      <div><h3>👤 UPDATE CUSTOMER</h3><p>Search by mobile number and edit customer address, capacity, or contact details.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_advance_quotation.html', 'ADVANCE PAYMENT RECEIPT')">
       <div class="module-icon">₹</div>
-      <div><h3>ADVANCE PAYMENT</h3><p>Prepare an advance receipt and payment acknowledgement.</p></div>
+      <div><h3>💰 ADVANCE PAYMENT</h3><p>Prepare an advance receipt and payment acknowledgement.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_advance_quotation.html', 'QUOTATION GENERATOR')">
       <div class="module-icon">Q</div>
-      <div><h3>QUOTATION</h3><p>Create a company-branded GST quotation for a customer.</p></div>
+      <div><h3>📑 QUOTATION</h3><p>Create a company-branded GST quotation for a customer.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_agreement.html', 'INSTALLATION AGREEMENT')">
       <div class="module-icon">A</div>
-      <div><h3>AGREEMENT</h3><p>Prepare customer and solar installation agreement details.</p></div>
+      <div><h3>🤝 AGREEMENT</h3><p>Prepare customer and solar installation agreement details.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_tax_invoice.html', 'GST TAX INVOICE')">
       <div class="module-icon">I</div>
-      <div><h3>INVOICE</h3><p>Generate the bank-grade A4 GST tax invoice.</p></div>
+      <div><h3>🧾 INVOICE</h3><p>Generate the bank-grade A4 GST tax invoice.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_wcr.html', 'WORK COMPLETION REPORT (WCR)')">
       <div class="module-icon">W</div>
-      <div><h3>WCR</h3><p>Work Completion Report for installed solar systems.</p></div>
+      <div><h3>🛠️ WCR</h3><p>Work Completion Report for installed solar systems.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_pcr.html', 'PLANT COMMISSIONING REPORT (PCR)')">
       <div class="module-icon">P</div>
-      <div><h3>PCR</h3><p>Plant Commissioning Report and inspection details.</p></div>
+      <div><h3>⚡ PCR</h3><p>Plant Commissioning Report and inspection details.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
 
     <button class="module-card" type="button" onclick="openExternalDocument('rudhra_plant_photo.html', 'SOLAR SITE PHOTO REPORT')">
       <div class="module-icon">▧</div>
-      <div><h3>SITE PHOTO</h3><p>Prepare a site photo report with multiple images.</p></div>
+      <div><h3>📸 SITE PHOTO</h3><p>Prepare a site photo report with multiple images.</p></div>
       <div class="module-open">OPEN FORM →</div>
     </button>
   </div>
@@ -364,12 +379,10 @@ textarea{resize:vertical;min-height:54px}
 <main id="externalDocumentWorkspace" class="external-document-workspace view-hidden">
   <div class="external-document-toolbar">
     <div>
-      <strong id="externalDocumentTitle">DOCUMENT FORM</strong>
+      <strong id="externalDocumentTitle">📄 DOCUMENT FORM</strong>
       <p id="externalDocumentSubtitle">Company: —</p>
     </div>
-    <div class="external-document-actions">
-      <button type="button" class="btn btn-light" onclick="goHome()">⌂ HOME</button>
-    </div>
+    <div class="external-document-actions"></div>
   </div>
   <iframe id="externalDocumentFrame" class="external-document-frame" title="Embedded Form" src="about:blank"></iframe>
 </main>
