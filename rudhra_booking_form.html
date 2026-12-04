@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0f172a" />
   <title>Customer Booking Form</title>
 
-  <!-- External libraries are loaded from CDN; all application code is in this HTML file. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -285,7 +284,6 @@
       background: #1e293b;
     }
 
-    /* Tablet layout */
     @media (max-width: 768px) {
       .container {
         padding: 0 8px;
@@ -304,7 +302,6 @@
       }
     }
 
-    /* Mobile: edge-to-edge card and one full-width field per row */
     @media (max-width: 600px) {
       html,
       body {
@@ -419,7 +416,6 @@
       }
     }
 
-    /* Very small phones */
     @media (max-width: 360px) {
       .header h1 {
         font-size: 15px;
@@ -543,8 +539,8 @@
       <h2 class="section-title">KYC &amp; Bank Details</h2>
       <div class="grid">
         <div class="form-group">
-          <label for="aadhar_no">Aadhar Number <span class="req">*</span></label>
-          <input type="text" id="aadhar_no" required inputmode="numeric" pattern="[0-9]{12}" maxlength="12" title="Enter a valid 12-digit Aadhar number" placeholder="12-digit Aadhar number" />
+          <label for="aadhar_no">Aadhaar Number <span class="req">*</span></label>
+          <input type="text" id="aadhar_no" required inputmode="numeric" pattern="[0-9]{12}" maxlength="12" title="Enter a valid 12-digit Aadhaar number" placeholder="12-digit Aadhaar number" />
         </div>
 
         <div class="form-group">
@@ -566,7 +562,7 @@
       <h2 class="section-title">Upload Documents &amp; Signature</h2>
       <div class="grid">
         <div class="form-group">
-          <label for="aadhar_doc">Aadhar Document <span class="req">*</span></label>
+          <label for="aadhar_doc">Aadhaar Document <span class="req">*</span></label>
           <input type="file" id="aadhar_doc" required accept="image/*,.pdf" />
         </div>
 
@@ -607,7 +603,6 @@
   <script>
     'use strict';
 
-    // Supabase project configuration
     const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const STORAGE_BUCKET = 'rudhra-docs';
@@ -617,15 +612,12 @@
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Company details are loaded from the dashboard selection and Supabase.
-    // No fixed company name, GSTIN, address, logo, or seal is used.
     let activeCompany = null;
     let companyReady = false;
 
     function fallbackBucketLogo(imgEl) {
       if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
       imgEl.dataset.fallbackApplied = '1';
-      // Inline SVG solar emblem fallback if local/bucket logo image is unavailable
       const svg = encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
           <rect width="64" height="64" rx="32" fill="#0f172a"/>
@@ -653,7 +645,6 @@
       if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://')) {
         return val;
       }
-      // If stored as a relative path in the Supabase storage bucket, convert to public URL
       const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(val);
       return (data && data.publicUrl) ? data.publicUrl : val;
     }
@@ -689,12 +680,11 @@
       const phone = String(c.phone || c.mobile || c.mobile_no || c.contact_no || '').trim();
       const email = String(c.email || c.email_id || '').trim();
 
-      // Support all common column names for company DP / logo & seal in quotation_companies_gstin
       const rawLogo =
+        c.logo_data_url ||
         c.dp_url ||
         c.dp_data_url ||
         c.dp ||
-        c.logo_data_url ||
         c.logo_url ||
         c.logo ||
         c.profile_pic ||
@@ -727,6 +717,7 @@
       };
       companyReady = true;
 
+      showStatus('', '');
       document.title = `${compName} - Customer Booking Form`;
       document.getElementById('headerCompanyName').textContent = compName;
 
@@ -762,6 +753,22 @@
 
     async function fetchCompanyFromDatabase(gstin, companyId) {
       const cleanGstin = String(gstin || '').trim().toUpperCase();
+
+      // Primary lookup via dashboard RPC
+      if (cleanGstin) {
+        try {
+          const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', {
+            p_gstin: cleanGstin
+          });
+          if (!error && data) {
+            return Array.isArray(data) ? data[0] : data;
+          }
+        } catch (_) {
+          // Fall back to direct table query below
+        }
+      }
+
+      // Fallback direct table lookup
       const tablesToCheck = [
         COMPANIES_TABLE,
         'companies',
@@ -772,7 +779,6 @@
 
       for (const tableName of tablesToCheck) {
         try {
-          // 1. Try lookup by GSTIN
           if (cleanGstin) {
             const { data, error } = await supabaseClient
               .from(tableName)
@@ -784,23 +790,11 @@
             if (!error && data) return data;
           }
 
-          // 2. Try lookup by Company ID if provided
           if (companyId) {
             const { data, error } = await supabaseClient
               .from(tableName)
               .select('*')
               .eq('id', companyId)
-              .limit(1)
-              .maybeSingle();
-
-            if (!error && data) return data;
-          }
-
-          // 3. If no GSTIN/ID was passed, fetch the default/first company row from quotation_companies_gstin
-          if (!cleanGstin && !companyId && tableName === COMPANIES_TABLE) {
-            const { data, error } = await supabaseClient
-              .from(tableName)
-              .select('*')
               .limit(1)
               .maybeSingle();
 
@@ -821,10 +815,10 @@
         const urlCompanyName = (params.get('company_name') || '').trim();
         const urlAddress = (params.get('address') || '').trim();
 
-        // Check browser storage set by the User Dashboard
+        // Check sessionStorage first (where the dashboard stores the active GSTIN), then localStorage
         const rawStored =
-          localStorage.getItem(COMPANY_SESSION_KEY) ||
-          sessionStorage.getItem(COMPANY_SESSION_KEY);
+          sessionStorage.getItem(COMPANY_SESSION_KEY) ||
+          localStorage.getItem(COMPANY_SESSION_KEY);
 
         let storedObj = null;
         if (rawStored) {
@@ -850,11 +844,9 @@
           return;
         }
 
-        // Fetch the selected company's complete profile from Supabase.
         const dbRecord = await fetchCompanyFromDatabase(targetGstin, targetCompanyId);
 
         if (dbRecord) {
-          // Merge database record over any cached session fields so DB values take priority
           const mergedCompany = {
             ...(storedObj || {}),
             ...dbRecord
@@ -863,7 +855,6 @@
           return;
         }
 
-        // If DB query returned nothing, fall back to stored session object or URL params
         if (storedObj && (storedObj.company_name || storedObj.gstin)) {
           applyDashboardCompany(storedObj);
           return;
@@ -886,7 +877,6 @@
       applyNoCompanySelected('The selected company was not found in the company database.');
     }
 
-    // Sync automatically if dashboard updates storage or sends postMessage while open
     window.addEventListener('storage', (event) => {
       if (event.key === COMPANY_SESSION_KEY) {
         initDashboardCompany();
@@ -896,7 +886,7 @@
     window.addEventListener('message', (event) => {
       const msg = event.data;
       if (msg && typeof msg === 'object') {
-        if (msg.type === 'SET_DASHBOARD_COMPANY' && msg.company) {
+        if ((msg.type === 'SET_DASHBOARD_COMPANY' || msg.type === 'QUOTATION_COMPANY_PROFILE') && msg.company) {
           applyDashboardCompany(msg.company);
         } else if (msg.gstin || msg.company_id || msg.id) {
           applyDashboardCompany(msg);
@@ -905,7 +895,7 @@
     });
 
     const UPLOAD_MAP = [
-      { inputId: 'aadhar_doc', column: 'aadhar_doc_url', folder: 'aadhar', label: 'Aadhar Document' },
+      { inputId: 'aadhar_doc', column: 'aadhar_doc_url', folder: 'aadhar', label: 'Aadhaar Document' },
       { inputId: 'pan_doc', column: 'pan_doc_url', folder: 'pan', label: 'PAN Document' },
       { inputId: 'bank_doc', column: 'bank_doc_url', folder: 'bank', label: 'Bank Proof' },
       { inputId: 'site_photo', column: 'site_photo_url', folder: 'site', label: 'Site Photo' },
@@ -973,15 +963,12 @@
         throw new Error('Company name is missing. Reload this form from the dashboard.');
       }
 
-      // Top brand banner
       doc.setFillColor(15, 23, 42);
       doc.rect(0, 0, pageWidth, 42, 'F');
 
-      // Accent stripe
       doc.setFillColor(245, 158, 11);
       doc.rect(0, 42, pageWidth, 2.5, 'F');
 
-      // Company DP / Logo
       const logoDataUrl = await loadLogoDataUrl(bookingData);
       let textStartX = margin;
       if (logoDataUrl) {
@@ -1021,7 +1008,6 @@
       doc.setFontSize(9.8);
       doc.text('SOLAR BOOKING ACKNOWLEDGEMENT RECEIPT', textStartX, 36.5);
 
-      // Receipt meta bar
       let y = 49.5;
       doc.setFillColor(241, 245, 249);
       doc.setDrawColor(203, 213, 225);
@@ -1087,7 +1073,6 @@
         y += rowHeight;
       };
 
-      // Section 1: Customer and solar system details
       drawSectionHeader('1. CUSTOMER & SYSTEM BOOKING DETAILS');
       drawRow('Customer Full Name', bookingData.full_name, false);
       drawRow('Mobile Number', bookingData.mobile_no, true);
@@ -1098,26 +1083,23 @@
 
       y += 5;
 
-      // Section 2: Installation address
       drawSectionHeader('2. INSTALLATION SITE ADDRESS');
       const fullAddress = `${bookingData.house_no || ''}, ${bookingData.village || ''}, Mandal: ${bookingData.mandal || ''}, Dist: ${bookingData.district || ''}, ${bookingData.state || ''} - ${bookingData.pincode || ''}`;
       drawRow('Complete Address', fullAddress, false);
 
       y += 5;
 
-      // Section 3: KYC and bank details
       drawSectionHeader('3. KYC & BANK ACCOUNT DETAILS');
-      drawRow('Aadhar Number', bookingData.aadhar_no, false);
+      drawRow('Aadhaar Number', bookingData.aadhar_no, false);
       drawRow('PAN Number', bookingData.pan_no, true);
       drawRow('Bank Account Number', bookingData.bank_ac_no, false);
       drawRow('IFSC Code', bookingData.ifsc_code, true);
 
       y += 5;
 
-      // Section 4: Uploaded documents checklist
       drawSectionHeader('4. SUBMITTED DOCUMENTS VERIFICATION');
       const docsSummary = [
-        ['Aadhar Card Document', bookingData.aadhar_doc_url ? 'Uploaded' : 'Missing'],
+        ['Aadhaar Card Document', bookingData.aadhar_doc_url ? 'Uploaded' : 'Missing'],
         ['PAN Card Document', bookingData.pan_doc_url ? 'Uploaded' : 'Missing'],
         ['Bank Proof Document', bookingData.bank_doc_url ? 'Uploaded' : 'Missing'],
         ['Site Installation Photo', bookingData.site_photo_url ? 'Uploaded' : 'Missing'],
@@ -1129,7 +1111,6 @@
         drawRow(docName, statusText, index % 2 === 1);
       });
 
-      // Acknowledgement box
       y += 8;
       ensureSpace(23);
       doc.setDrawColor(203, 213, 225);
@@ -1146,7 +1127,6 @@
       );
       doc.text(noteLines, margin + 14, y + 6);
 
-      // Optional company seal above footer
       if (bookingData.company_seal_url) {
         const sealDataUrl = await imageSrcToDataUrl(bookingData.company_seal_url);
         if (sealDataUrl) {
@@ -1159,7 +1139,6 @@
         }
       }
 
-      // Footer on the final page
       const footerY = 282;
       doc.setDrawColor(148, 163, 184);
       doc.line(margin, footerY - 6, pageWidth - margin, footerY - 6);
@@ -1195,7 +1174,6 @@
       return { path, publicUrl: data.publicUrl };
     }
 
-    // Re-download the most recently generated receipt without submitting again.
     document.getElementById('reDownloadBtn').addEventListener('click', async () => {
       if (!lastSubmittedReceiptData) return;
       const button = document.getElementById('reDownloadBtn');
@@ -1220,7 +1198,6 @@
         return;
       }
 
-      // Strict check for every required text field, select, and file input.
       const allRequiredFields = form.querySelectorAll('input[required], select[required]');
       for (const field of allRequiredFields) {
         if (field.type === 'file') {
@@ -1258,7 +1235,6 @@
 
         const docUrls = {};
 
-        // Upload all six documents before inserting the booking row.
         for (const item of UPLOAD_MAP) {
           const input = document.getElementById(item.inputId);
           const file = input.files && input.files[0];
@@ -1304,7 +1280,6 @@
           .insert([extendedPayload])
           .select();
 
-        // Fallback if optional company columns are not yet added to rudhra_solar_bookings
         if (insertError && /company_(name|gstin)/i.test(insertError.message || '')) {
           const fallbackRes = await supabaseClient
             .from(BOOKINGS_TABLE)
@@ -1335,7 +1310,6 @@
             : new Date().toLocaleString('en-IN')
         };
 
-        // Generate the receipt after the database confirms the booking was saved.
         await generateAndDownloadReceipt(lastSubmittedReceiptData);
 
         form.reset();
@@ -1368,7 +1342,6 @@
       }
     });
 
-    // Uppercase PAN and IFSC as the user types.
     document.getElementById('pan_no').addEventListener('input', (event) => {
       event.target.value = event.target.value.toUpperCase();
     });
@@ -1376,10 +1349,8 @@
       event.target.value = event.target.value.toUpperCase();
     });
 
-    // Initialize company profile directly from Supabase database
     initDashboardCompany();
 
-    // UI deterrent for context menu / devtools shortcuts
     document.addEventListener('contextmenu', (event) => event.preventDefault());
     document.addEventListener('keydown', (event) => {
       const key = event.key.toUpperCase();
