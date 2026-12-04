@@ -10,13 +10,15 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background-color: #f0f2f5;
+      background-color: #cbd5e1;
       color: #000;
-      padding: 20px;
+      padding: 18px;
       font-size: 12.5px;
       line-height: 1.35;
     }
@@ -24,26 +26,28 @@
     /* Action Bar (Hidden when printing) */
     .toolbar {
       max-width: 210mm;
-      margin: 0 auto 15px auto;
-      background: #fff;
-      padding: 14px 20px;
-      border-radius: 6px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      margin: 0 auto 14px auto;
+      background: #071936;
+      color: #fff;
+      padding: 12px 18px;
+      border: 3px solid #d4af37;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     .toolbar h3 {
       font-size: 15px;
-      color: #1a365d;
+      color: #f3e5ab;
     }
 
     .toolbar p {
       font-size: 12px;
-      color: #555;
+      color: #cbd5e1;
     }
 
     .lookup-bar {
@@ -52,36 +56,37 @@
       align-items: center;
       gap: 10px;
       padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid rgba(255,255,255,0.2);
       flex-wrap: wrap;
     }
 
     .lookup-bar label {
       font-weight: bold;
       font-size: 12.5px;
-      color: #0f172a;
+      color: #f3e5ab;
     }
 
     .mobile-input {
       width: 200px;
       padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
+      border: 2px solid #94a3b8;
+      border-radius: 5px;
       font-size: 13px;
       font-weight: bold;
       letter-spacing: 0.5px;
       background: #fff;
+      color: #0f172a;
     }
 
     .mobile-input:focus {
       outline: none;
-      border-color: #0b5ed7;
+      border-color: #d4af37;
     }
 
     .booking-select {
       padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
+      border: 2px solid #94a3b8;
+      border-radius: 5px;
       font-size: 12.5px;
       background: #fff;
       display: none;
@@ -90,7 +95,7 @@
     .db-status {
       font-size: 12px;
       font-weight: bold;
-      color: #0369a1;
+      color: #93c5fd;
     }
 
     .btn-group {
@@ -101,45 +106,22 @@
 
     button {
       padding: 8px 14px;
-      border: none;
-      border-radius: 4px;
-      font-weight: bold;
+      border: 2px solid #000;
+      border-radius: 5px;
+      font-weight: 800;
+      text-transform: uppercase;
       cursor: pointer;
-      font-size: 12.5px;
-      transition: background 0.2s;
+      font-size: 12px;
+      box-shadow: 0 2px 0 #000;
     }
 
-    .btn-fetch {
-      background-color: #0f172a;
-      color: #fff;
-    }
-
-    .btn-fetch:hover:not(:disabled) {
-      background-color: #1e293b;
-    }
-
-    .btn-fetch:disabled {
-      background-color: #94a3b8;
-      cursor: wait;
-    }
-
-    .btn-print {
-      background-color: #0b5ed7;
-      color: #fff;
-    }
-
-    .btn-print:hover {
-      background-color: #094db1;
-    }
-
-    .btn-clear {
-      background-color: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .btn-clear:hover {
-      background-color: #cbd5e1;
-    }
+    .btn-fetch { background-color: #0284c7; color: #fff; }
+    .btn-fetch:hover:not(:disabled) { background-color: #0369a1; }
+    .btn-fetch:disabled { background-color: #94a3b8; cursor: wait; }
+    .btn-print { background-color: #f59e0b; color: #000; }
+    .btn-print:hover { background-color: #d97706; }
+    .btn-clear { background-color: #e2e8f0; color: #0f172a; }
+    .btn-clear:hover { background-color: #cbd5e1; }
 
     /* A4 Sheet Container */
     .a4-page {
@@ -147,46 +129,57 @@
       min-height: 297mm;
       margin: 0 auto;
       background: #fff;
-      padding: 12mm 14mm;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      padding: 11mm 13mm;
+      border: 2.5px solid #0f172a;
+      border-top: 5px solid #1d4ed8;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
 
-    /* Document Header */
+    /* Coloured Document Header */
     .doc-header {
       text-align: center;
       margin-bottom: 10px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 50%, #fef2f2 100%);
+      border: 1.5px solid #0f172a;
+      border-left: 5px solid #b91c1c;
+      border-right: 5px solid #15803d;
+      padding: 7px 10px;
+      border-radius: 4px;
     }
 
     .doc-header h1 {
-      font-size: 15px;
-      font-weight: bold;
+      font-size: 15.5px;
+      font-weight: 900;
       text-decoration: underline;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       letter-spacing: 0.5px;
+      color: #b91c1c;
     }
 
     .doc-header h2 {
       font-size: 13.5px;
-      font-weight: bold;
+      font-weight: 800;
       margin-bottom: 2px;
+      color: #1e3a8a;
     }
 
     .doc-header p {
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f766e;
     }
 
     /* Main WCR Table */
     table.wcr-table {
       width: 100%;
       border-collapse: collapse;
-      border: 1.5px solid #000;
+      border: 1.8px solid #0f172a;
       margin-bottom: 10px;
     }
 
     table.wcr-table th,
     table.wcr-table td {
-      border: 1px solid #000;
+      border: 1px solid #0f172a;
       padding: 4px 7px;
       vertical-align: middle;
     }
@@ -199,15 +192,35 @@
 
     .col-label {
       width: 44%;
+      font-weight: 600;
     }
 
     .col-value {
       width: 50%;
     }
 
-    .section-row {
-      background-color: #f4f4f4;
-      font-weight: bold;
+    /* Coloured Section Headers */
+    .section-row td {
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+    .sec-a td { background: linear-gradient(90deg, #1e3a8a, #2563eb); }
+    .sec-b td { background: linear-gradient(90deg, #14532d, #16a34a); }
+    .sec-c td { background: linear-gradient(90deg, #134e4a, #0d9488); }
+    .sec-d td { background: linear-gradient(90deg, #7f1d1d, #dc2626); }
+
+    /* Coloured Vendor Rows (Section B) */
+    tr.vendor-row td.col-sn {
+      background-color: #dcfce7;
+      color: #14532d;
+    }
+    tr.vendor-row td.col-label {
+      background-color: #f0fdf4;
+      color: #14532d;
+    }
+    tr.vendor-row td.col-value {
+      background-color: #eff6ff;
     }
 
     /* Editable Inputs inside Table */
@@ -226,8 +239,8 @@
 
     input[type="text"]:focus,
     textarea:focus {
-      background-color: #fffde7;
-      box-shadow: inset 0 0 0 1px #999;
+      background-color: #fef9c3;
+      box-shadow: inset 0 0 0 1px #b91c1c;
     }
 
     .bold-input {
@@ -240,6 +253,7 @@
       font-weight: bold;
       margin-top: 8px;
       margin-bottom: 10px;
+      color: #1e3a8a;
     }
 
     .signature-section {
@@ -253,6 +267,13 @@
     .sig-box {
       text-align: center;
       width: 44%;
+      padding: 6px;
+      border-radius: 4px;
+    }
+
+    .vendor-sig-box {
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1.5px solid #15803d;
     }
 
     .sig-img-wrap {
@@ -281,13 +302,12 @@
     }
 
     .sig-line {
-      border-top: 1px solid #000;
+      border-top: 1.5px solid #0f172a;
       padding-top: 5px;
       font-weight: bold;
       font-size: 12px;
     }
 
-    /* Print Styling for Exact PDF Output */
     @page {
       size: A4 portrait;
       margin: 8mm;
@@ -309,6 +329,7 @@
         box-shadow: none;
         padding: 0;
         margin: 0;
+        border: none;
       }
 
       input[type="text"],
@@ -317,10 +338,13 @@
         box-shadow: none !important;
       }
 
-      .section-row,
+      .doc-header,
+      .section-row td,
+      tr.vendor-row td,
+      .vendor-sig-box,
       img {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
   </style>
@@ -331,7 +355,7 @@
   <div class="toolbar">
     <div>
       <h3>WCR PDF Generator (Annexure-IV)</h3>
-      <p>Enter customer's mobile number to fetch Applicant details from database, then click Print / Save as PDF.</p>
+      <p>Enter customer's mobile number to fetch Applicant details, or click any cell on the report to edit directly.</p>
     </div>
     <div class="btn-group">
       <button type="button" class="btn-clear" onclick="clearCustomerAndTechFields()">Clear Fields</button>
@@ -350,7 +374,7 @@
       />
       <button type="submit" class="btn-fetch" id="fetchBtn">Fetch Customer</button>
       <select id="bookingMatchSelect" class="booking-select" onchange="applySelectedMatch(this.value)"></select>
-      <span id="dbStatus" class="db-status"></span>
+      <span id="dbStatus" class="db-status">Vendor details synced with Dashboard</span>
     </form>
   </div>
 
@@ -364,7 +388,7 @@
 
     <table class="wcr-table" id="wcrTable">
       <!-- SECTION A: Fetched from Customer Database -->
-      <tr class="section-row">
+      <tr class="section-row sec-a">
         <td class="col-sn">A</td>
         <td colspan="2">Applicant/Consumer Details</td>
       </tr>
@@ -399,54 +423,54 @@
         <td class="col-value"><input type="text" id="load_kw" placeholder="Fetched via mobile number"></td>
       </tr>
 
-      <!-- SECTION B: Fixed Company / Vendor Details -->
-      <tr class="section-row">
+      <!-- SECTION B: Synced with Dashboard GST Company -->
+      <tr class="section-row sec-b">
         <td class="col-sn">B</td>
         <td colspan="2">Vendor of the Rooftop Solar PV System</td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">1</td>
         <td class="col-label">Name of Vendor</td>
-        <td class="col-value"><input type="text" class="bold-input vendor-fixed" value="Sri Rudhra Solar Solutions"></td>
+        <td class="col-value"><input type="text" id="vendor_name" class="bold-input vendor-fixed" value="Sri Rudhra Solar Solutions"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">2</td>
         <td class="col-label">Door No:</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="1-7-28/12/1"></td>
+        <td class="col-value"><input type="text" id="vendor_door" class="vendor-fixed" value="1-7-28/12/1"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">3</td>
         <td class="col-label">Street</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="Narsampeta Main Road Ramachandrapuram"></td>
+        <td class="col-value"><input type="text" id="vendor_street" class="vendor-fixed" value="Narsampeta Main Road Ramachandrapuram"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">4</td>
         <td class="col-label">City/Village</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="Indiranagar Mahabubabad"></td>
+        <td class="col-value"><input type="text" id="vendor_city" class="vendor-fixed" value="Indiranagar Mahabubabad"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">5</td>
         <td class="col-label">State</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="Telangana"></td>
+        <td class="col-value"><input type="text" id="vendor_state" class="vendor-fixed" value="Telangana"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">6</td>
         <td class="col-label">Pin Code</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="506101"></td>
+        <td class="col-value"><input type="text" id="vendor_pin" class="vendor-fixed" value="506101"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">7</td>
         <td class="col-label">Mobile</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="9110328712, 6303182834"></td>
+        <td class="col-value"><input type="text" id="vendor_mobile" class="vendor-fixed" value="9110328712, 6303182834"></td>
       </tr>
-      <tr>
+      <tr class="vendor-row">
         <td class="col-sn">8</td>
-        <td class="col-label">Email ID</td>
-        <td class="col-value"><input type="text" class="vendor-fixed" value="Srirudhrasolarsolutions@gmail.com"></td>
+        <td class="col-label">Email ID / GSTIN</td>
+        <td class="col-value"><input type="text" id="vendor_email_gstin" class="vendor-fixed" value="Srirudhrasolarsolutions@gmail.com"></td>
       </tr>
 
       <!-- SECTION C -->
-      <tr class="section-row">
+      <tr class="section-row sec-c">
         <td class="col-sn">C</td>
         <td colspan="2">Solar PV Module Details:</td>
       </tr>
@@ -486,7 +510,7 @@ AS2609191A1780</textarea>
       </tr>
 
       <!-- SECTION D -->
-      <tr class="section-row">
+      <tr class="section-row sec-d">
         <td class="col-sn">D</td>
         <td colspan="2">Grid Tie Inverter / Connecter</td>
       </tr>
@@ -523,8 +547,8 @@ AS2609191A1780</textarea>
 
       <!-- SECTION E -->
       <tr>
-        <td class="col-sn"><strong>E</strong></td>
-        <td class="col-label">
+        <td class="col-sn" style="background:#fef9c3;"><strong>E</strong></td>
+        <td class="col-label" style="background:#fefce8;">
           <strong>Details of protective system available</strong><br>
           (Commission shall be done only on availability of the above)
         </td>
@@ -533,8 +557,8 @@ AS2609191A1780</textarea>
 
       <!-- SECTION F -->
       <tr>
-        <td class="col-sn"><strong>F</strong></td>
-        <td class="col-label">
+        <td class="col-sn" style="background:#fef9c3;"><strong>F</strong></td>
+        <td class="col-label" style="background:#fefce8;">
           <strong>CEIG Approval Ref Number</strong> (Rooftop Solar PV System having the capacity in excess of 75 kW)
         </td>
         <td class="col-value"><input type="text" value="N/A"></td>
@@ -546,11 +570,11 @@ AS2609191A1780</textarea>
     </div>
 
     <div class="signature-section">
-      <div class="sig-box">
+      <div class="sig-box vendor-sig-box">
         <div class="sig-img-wrap">
           <img id="vendorSealImg" class="vendor-seal-img" src="rudhra_seal.jpeg" alt="Vendor Seal & Stamp">
         </div>
-        <div class="sig-line">Vendor Signature (With Stamp)</div>
+        <div class="sig-line" style="color:#14532d;">Vendor Signature (With Stamp)</div>
       </div>
       <div class="sig-box">
         <div class="sig-img-wrap">
@@ -565,9 +589,53 @@ AS2609191A1780</textarea>
     const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const BOOKINGS_TABLE = 'rudhra_solar_bookings';
+    const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let matchedRecords = [];
+
+    // Sync Logged-In Dashboard GST Company Details into Section B & Vendor Seal
+    function applyDashboardCompany(c) {
+      if (!c || !c.gstin) return;
+      const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
+      const gstin = (c.gstin || '').toUpperCase();
+
+      document.getElementById('vendor_name').value = compName;
+      if (c.mobile_no) document.getElementById('vendor_mobile').value = c.mobile_no;
+      document.getElementById('vendor_email_gstin').value = `GSTIN: ${gstin}`;
+
+      if (c.address) {
+        const addr = c.address.trim();
+        const pinMatch = addr.match(/\b\d{6}\b/);
+        if (pinMatch) document.getElementById('vendor_pin').value = pinMatch[0];
+
+        const parts = addr.split(',').map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 1) document.getElementById('vendor_door').value = parts[0];
+        if (parts.length >= 2) document.getElementById('vendor_street').value = parts[1];
+        if (parts.length >= 3) document.getElementById('vendor_city').value = parts.slice(2).join(', ');
+      }
+
+      if (c.seal_data_url) {
+        document.getElementById('vendorSealImg').src = c.seal_data_url;
+      }
+
+      const statusEl = document.getElementById('dbStatus');
+      statusEl.style.color = '#86efac';
+      statusEl.textContent = `Loaded Vendor: ${compName} (${gstin})`;
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+    });
+
+    (async function initCompanyFromSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (!savedGstin) return;
+      const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
+      if (!error && data && data.gstin) applyDashboardCompany(data);
+    })();
 
     function formatDateDDMMYYYY(dateStr) {
       if (!dateStr) return '';
@@ -622,14 +690,14 @@ AS2609191A1780</textarea>
       const matchSelect = document.getElementById('bookingMatchSelect');
 
       if (!digitsOnly) {
-        statusEl.style.color = '#dc2626';
+        statusEl.style.color = '#fca5a5';
         statusEl.textContent = 'Enter a valid mobile number.';
         return;
       }
 
       fetchBtn.disabled = true;
       fetchBtn.textContent = 'Searching...';
-      statusEl.style.color = '#0369a1';
+      statusEl.style.color = '#93c5fd';
       statusEl.textContent = 'Fetching customer details...';
       matchSelect.style.display = 'none';
 
@@ -647,7 +715,7 @@ AS2609191A1780</textarea>
 
         if (matchedRecords.length === 0) {
           populateCustomerFields(null);
-          statusEl.style.color = '#dc2626';
+          statusEl.style.color = '#fca5a5';
           statusEl.textContent = `No customer found for mobile number "${rawMobile}".`;
           return;
         }
@@ -661,10 +729,10 @@ AS2609191A1780</textarea>
         }
 
         populateCustomerFields(matchedRecords[0]);
-        statusEl.style.color = '#166534';
+        statusEl.style.color = '#86efac';
         statusEl.textContent = `Loaded: ${matchedRecords[0].full_name || 'Customer'} (${matchedRecords[0].mobile_no || rawMobile})`;
       } catch (err) {
-        statusEl.style.color = '#dc2626';
+        statusEl.style.color = '#fca5a5';
         statusEl.textContent = 'Error: ' + err.message;
       } finally {
         fetchBtn.disabled = false;
@@ -673,7 +741,7 @@ AS2609191A1780</textarea>
     });
 
     function clearCustomerAndTechFields() {
-      if (confirm('Clear customer and technical fields (keeping fixed company details & vendor seal)?')) {
+      if (confirm('Clear customer and technical fields (keeping active company details & vendor seal)?')) {
         document.getElementById('mobileSearchInput').value = '';
         document.getElementById('bookingMatchSelect').style.display = 'none';
         document.getElementById('dbStatus').textContent = '';
@@ -687,18 +755,15 @@ AS2609191A1780</textarea>
   </script>
   <script>
     document.addEventListener("contextmenu", e => e.preventDefault());
-
     document.addEventListener("keydown", function(e) {
-        if (
-            e.key === "F12" ||
-            (e.ctrlKey && e.shiftKey &&
-            ["I", "J", "C"].includes(e.key.toUpperCase())) ||
-            (e.ctrlKey && e.key.toUpperCase() === "U")
-        ) {
-            e.preventDefault();
-        }
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && e.key.toUpperCase() === "U")
+      ) {
+        e.preventDefault();
+      }
     });
-    </script>
-<script src="database_script.js"></script>
+  </script>
 </body>
 </html>
