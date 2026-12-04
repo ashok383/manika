@@ -195,21 +195,24 @@ textarea{resize:vertical;min-height:54px}
   border:3px solid var(--gold);border-radius:14px;padding:18px 20px;
   box-shadow:0 0 10px rgba(212,175,55,.55),0 0 24px rgba(34,211,238,.22),0 14px 35px rgba(0,0,0,.35);
   margin-bottom:18px;animation:goldGlow 3s ease-in-out infinite alternate;
+  display:flex;align-items:center;gap:16px;
 }
 @keyframes goldGlow{
   from{box-shadow:0 0 7px rgba(212,175,55,.45),0 0 16px rgba(34,211,238,.15),0 14px 35px rgba(0,0,0,.35)}
   to{box-shadow:0 0 16px rgba(212,175,55,.9),0 0 28px rgba(34,211,238,.35),0 14px 35px rgba(0,0,0,.35)}
 }
-.dashboard-head h2{margin:0 0 6px;font-size:clamp(19px, 2.4vw, 24px);font-weight:900;color:var(--gold-light)}
-.dashboard-head p{margin:0;color:#dbeafe;font-size:12.5px;line-height:1.5}
-.dashboard-company{
-  display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;
-  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:10px;
+.dashboard-head img{
+  width:64px;height:64px;object-fit:contain;background:#fff;
+  border:2px solid var(--gold);border-radius:10px;padding:5px;flex-shrink:0;
 }
-.dashboard-company > div{min-width:0}
-.dashboard-company img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex-shrink:0}
-.dashboard-company strong{display:block;color:#fff;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dashboard-company span{display:block;color:#f3e5ab;font-size:11.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-head-info{min-width:0;flex:1}
+.dashboard-head h2{
+  margin:0 0 6px;font-size:clamp(18px, 2.3vw, 24px);font-weight:900;
+  color:var(--gold-light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dashboard-head p{
+  margin:3px 0 0;color:#dbeafe;font-size:12.5px;line-height:1.45;font-weight:700;
+}
 
 .module-grid{
   display:grid;
@@ -233,18 +236,9 @@ textarea{resize:vertical;min-height:54px}
 .module-open{font-size:10px;font-weight:900;color:#047857;letter-spacing:.8px}
 
 /* ================= EMBEDDED EXTERNAL MODULE WORKSPACE ================= */
-.external-document-workspace{max-width:1450px;margin:18px auto;padding:0 14px 24px}
-.external-document-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  background:#071936;color:#fff;border:3px solid var(--gold);border-radius:10px;
-  padding:12px 15px;margin-bottom:12px;
-  box-shadow:0 0 12px rgba(212,175,55,.65),0 0 22px rgba(34,211,238,.2);
-}
-.external-document-toolbar strong{display:block;color:var(--gold-light);font-size:14px}
-.external-document-toolbar p{margin:4px 0 0;color:#cbd5e1;font-size:11px}
-.external-document-actions{display:flex;gap:8px;flex-wrap:wrap}
+.external-document-workspace{max-width:1450px;margin:16px auto;padding:0 14px 24px}
 .external-document-frame{
-  display:block;width:100%;height:calc(100dvh - 170px);min-height:680px;
+  display:block;width:100%;height:calc(100dvh - 115px);min-height:680px;
   border:3px solid var(--gold);border-radius:10px;background:#e2e8f0;
   box-shadow:0 0 12px rgba(212,175,55,.75),0 0 26px rgba(34,211,238,.3),0 14px 35px rgba(0,0,0,.32);
 }
@@ -268,13 +262,12 @@ textarea{resize:vertical;min-height:54px}
   .module-grid{grid-template-columns:1fr;gap:11px}
   .module-card{min-height:auto;padding:14px;gap:8px}
   .dashboard-view{margin:12px auto;padding:0 10px 20px}
-  .dashboard-head{padding:14px}
-  .dashboard-head h2{font-size:18px}
+  .dashboard-head{padding:14px;gap:12px}
+  .dashboard-head img{width:50px;height:50px}
+  .dashboard-head h2{font-size:17px;white-space:normal;line-height:1.2}
+  .dashboard-head p{font-size:11.5px}
   .external-document-workspace{padding:0 8px 18px;margin:10px auto}
-  .external-document-frame{height:calc(100dvh - 210px);min-height:560px}
-  .external-document-toolbar{align-items:flex-start}
-  .external-document-actions{width:100%}
-  .external-document-actions .btn{flex:1}
+  .external-document-frame{height:calc(100dvh - 145px);min-height:560px}
 }
 </style>
 </head>
@@ -395,14 +388,11 @@ textarea{resize:vertical;min-height:54px}
 <!-- ================= USER DASHBOARD ================= -->
 <section id="dashboardView" class="dashboard-view view-hidden">
   <div class="dashboard-head">
-    <h2>🌞 USER DASHBOARD</h2>
-    <p>Select a document module or customer utility below. Each standalone form loads right inside this dashboard container.</p>
-    <div class="dashboard-company">
-      <img id="dashboardCompanyLogo" alt="Company logo">
-      <div>
-        <strong id="dashboardCompanyName">Company not selected</strong>
-        <span id="dashboardCompanyGstin">GSTIN: —</span>
-      </div>
+    <img id="dashboardCompanyLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' rx='20' fill='%23f1f5f9'/%3E%3Crect x='8' y='8' width='204' height='204' rx='16' fill='none' stroke='%230f2c59' stroke-width='8'/%3E%3Ctext x='110' y='105' text-anchor='middle' font-family='Arial' font-size='25' font-weight='bold' fill='%230f2c59'%3ECOMPANY%3C/text%3E%3Ctext x='110' y='139' text-anchor='middle' font-family='Arial' font-size='25' font-weight='bold' fill='%23b91c1c'%3ELOGO%3C/text%3E%3C/svg%3E" alt="Company logo">
+    <div class="dashboard-head-info">
+      <h2 id="dashboardCompanyName">COMPANY NOT SELECTED</h2>
+      <p id="dashboardCompanyGstin">GSTIN: —</p>
+      <p id="dashboardCompanyAddress">ADDRESS: —</p>
     </div>
   </div>
 
@@ -459,13 +449,6 @@ textarea{resize:vertical;min-height:54px}
 
 <!-- ================= EMBEDDED FORM WORKSPACE ================= -->
 <main id="externalDocumentWorkspace" class="external-document-workspace view-hidden">
-  <div class="external-document-toolbar">
-    <div>
-      <strong id="externalDocumentTitle">📄 DOCUMENT FORM</strong>
-      <p id="externalDocumentSubtitle">Company: —</p>
-    </div>
-    <div class="external-document-actions"></div>
-  </div>
   <iframe id="externalDocumentFrame" class="external-document-frame" title="Embedded Form" src="about:blank"></iframe>
 </main>
 
@@ -488,9 +471,13 @@ try {
   }
 } catch(e) { console.error(e); }
 
-function safeText(id, val){ $(id).textContent = val ?? ""; }
+function safeText(id, val){
+  const el = $(id);
+  if (el) el.textContent = val ?? "";
+}
 function showAuthStatus(elId, msg, type="info"){
   const el = $(elId);
+  if (!el) return;
   el.textContent = msg;
   el.className = "status " + type;
 }
@@ -575,12 +562,19 @@ function applyCompanyProfile(c){
   currentCompany = c;
   const name = (c.company_name || "").toUpperCase();
   const gstin = (c.gstin || "").toUpperCase();
+  const metaParts = [
+    "GSTIN: " + gstin,
+    c.mobile_no ? "MOBILE: " + c.mobile_no : "",
+    c.vendor_name ? "VENDOR: " + c.vendor_name : "",
+    c.vendor_reg_no ? "REG NO: " + c.vendor_reg_no : ""
+  ].filter(Boolean);
 
   safeText("topbarCompanyName", name);
   safeText("topbarGstinBadge", "GSTIN: " + gstin + " • COMPANY PROFILE LOADED");
   safeText("sessionPill", "ACTIVE: " + gstin);
   safeText("dashboardCompanyName", name);
-  safeText("dashboardCompanyGstin", "GSTIN: " + gstin + " • MOBILE: " + (c.mobile_no || "—"));
+  safeText("dashboardCompanyGstin", metaParts.join(" • "));
+  safeText("dashboardCompanyAddress", c.address ? "ADDRESS: " + c.address : "");
 
   if(c.logo_data_url){
     $("dashboardCompanyLogo").src = c.logo_data_url;
@@ -679,10 +673,8 @@ function openExternalDocument(fileName, titleLabel){
   $("dashboardView").classList.add("view-hidden");
   $("externalDocumentWorkspace").classList.remove("view-hidden");
 
-  safeText("externalDocumentTitle", titleLabel + " • " + fileName);
-  safeText("externalDocumentSubtitle", "Company: " + currentCompany.company_name + " • GSTIN: " + currentCompany.gstin);
-
   const frame = $("externalDocumentFrame");
+  frame.title = titleLabel || "Embedded Form";
   frame.onload = function(){
     try{
       frame.contentWindow.postMessage({
@@ -732,4 +724,3 @@ document.addEventListener("keydown", e => {
 <script src="database_script.js"></script>
 </body>
 </html>
-```[cite: 6]
