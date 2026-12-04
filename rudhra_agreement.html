@@ -19,18 +19,21 @@
       color: #000;
     }
 
-    /* Control Bar (Hidden in PDF) */
+    /* Control Bar (Hidden in PDF & Print) */
     .controls {
       max-width: 210mm;
       margin: 0 auto 20px auto;
-      background: #fff;
-      padding: 15px 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      background: #071936;
+      color: #fff;
+      padding: 14px 20px;
+      border: 3px solid #d4af37;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
       display: flex;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       font-family: Arial, sans-serif;
     }
 
@@ -43,19 +46,22 @@
 
     .controls input {
       padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
       font-size: 14px;
-      width: 250px;
+      font-weight: bold;
+      width: 230px;
     }
 
     .controls button {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 4px;
-      font-size: 14px;
-      font-weight: bold;
+      padding: 9px 15px;
+      border: 2px solid #000;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 900;
       cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 2px 0 #000;
     }
 
     .btn-fetch {
@@ -63,14 +69,31 @@
       color: white;
     }
 
-    .btn-pdf {
+    .btn-print {
       background-color: #16a34a;
       color: white;
     }
 
+    .btn-pdf {
+      background-color: #f59e0b;
+      color: #000;
+    }
+
     .status {
-      font-size: 13px;
-      color: #555;
+      font-size: 12.5px;
+      font-weight: bold;
+      color: #f3e5ab;
+    }
+
+    /* Inline Editable Highlight (Hidden on Print) */
+    [contenteditable="true"] {
+      outline: none;
+      cursor: text;
+    }
+
+    [contenteditable="true"]:focus {
+      background: #fef9c3 !important;
+      outline: 1.5px dashed #b91c1c;
     }
 
     /* Document Container (A4 Layout) */
@@ -81,7 +104,7 @@
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
 
-    /* Standard Page Styling */
+    /* Uniform A4 Page Styling Without Top Gap */
     .page {
       width: 210mm;
       height: 296.5mm;
@@ -93,16 +116,8 @@
       justify-content: space-between;
       page-break-after: always;
       overflow: hidden;
-    }
-
-    /* ONLY 1st Page gets 7cm (70mm) top space */
-    #page-1 {
-      padding-top: 70mm !important;
-    }
-
-    /* Pages 2, 3, 4 explicitly keep standard 18mm top space */
-    #page-2, #page-3, #page-4 {
-      padding-top: 18mm !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .page:last-child {
@@ -155,6 +170,26 @@
       color: #111;
     }
 
+    /* Coloured Second Party (Vendor) Highlight on Page 1 */
+    .vendor-p1-box {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+      border-left: 4px solid #1d4ed8;
+      border-right: 4px solid #15803d;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 6px 0;
+    }
+
+    .vendor-highlight-name {
+      color: #1e3a8a;
+      font-weight: bold;
+    }
+
+    .vendor-highlight-addr {
+      color: #0f172a;
+      font-weight: bold;
+    }
+
     /* Signature & Party Table on Page 4 */
     .party-table {
       width: 100%;
@@ -164,16 +199,39 @@
     }
 
     .party-table th, .party-table td {
-      border: 1px solid #000;
+      border: 1.5px solid #0f172a;
       padding: 10px 12px;
       vertical-align: top;
       width: 50%;
     }
 
-    .party-table th {
+    .party-table th.first-party-head {
       text-align: left;
-      background-color: #f9f9f9;
+      background-color: #f1f5f9;
+      color: #0f172a;
       font-size: 12pt;
+    }
+
+    /* Coloured Second Party (Vendor) Column Styling */
+    .party-table th.second-party-head {
+      text-align: left;
+      background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 100%);
+      color: #ffffff;
+      font-size: 12pt;
+    }
+
+    .party-table td.second-party-cell {
+      background-color: #eff6ff;
+      color: #0f172a;
+    }
+
+    .party-table td.second-party-name-cell {
+      background: linear-gradient(90deg, #dbeafe 0%, #dcfce7 100%);
+      color: #1e3a8a;
+    }
+
+    .party-table td.second-party-sig-cell {
+      background-color: #f8fafc;
     }
 
     .sig-box {
@@ -201,6 +259,24 @@
       color: #333;
       margin-top: 10px;
     }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .controls {
+        display: none !important;
+      }
+      #agreement-document {
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+      .page, .vendor-p1-box, .party-table th, .party-table td {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -213,36 +289,40 @@
         id="mobile-input"
         placeholder="Enter Mobile Number (e.g. 9550431332)"
         maxlength="15"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();fetchByMobile();}"
       />
       <button class="btn-fetch" onclick="fetchByMobile()">Fetch by Mobile</button>
-      <span class="status" id="status-msg">Ready</span>
+      <span class="status" id="status-msg">Ready • Vendor synced with Dashboard</span>
     </div>
-    <button class="btn-pdf" onclick="downloadPDF()">Download PDF</button>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-print" onclick="window.print()">Print</button>
+      <button class="btn-pdf" onclick="downloadPDF()">Download PDF</button>
+    </div>
   </div>
 
   <!-- Printable Agreement -->
   <div id="agreement-document">
 
-    <!-- ==================== PAGE 1 (7cm Top Space) ==================== -->
+    <!-- ==================== PAGE 1 (No Top Gap) ==================== -->
     <div class="page" id="page-1">
       <div>
         <h2>Annexure 2</h2>
         <h3>Model Draft Agreement between Consumer &amp; Vendor for installation of grid<br>connected rooftop solar (RTS) project under PM – Surya Ghar: Muft Bijli Yojana</h3>
 
         <p style="margin-top: 12px;">
-          This agreement is executed on (<span class="blank-field" id="agreement_date">&nbsp;</span>) for design, supply, installation, commissioning and 5-year comprehensive maintenance of RTS project/system along with warranty under PM Surya Ghar: Muft Bijli Yojana
+          This agreement is executed on (<span class="blank-field" contenteditable="true" id="agreement_date">&nbsp;</span>) for design, supply, installation, commissioning and 5-year comprehensive maintenance of RTS project/system along with warranty under PM Surya Ghar: Muft Bijli Yojana
         </p>
 
         <div class="center-bold">Between</div>
 
         <p>
-          <strong>SRI.</strong> (<span class="blank-field" id="consumer_name">&nbsp;</span>), Electricity Consumer No.: (<span class="blank-field" id="electricity_consumer_no">&nbsp;</span>), having address at (<span class="blank-field" id="consumer_address" style="min-width: 220px;">&nbsp;</span>), District: (<span class="blank-field" id="consumer_district">&nbsp;</span>), State: (<span class="blank-field" id="consumer_state">&nbsp;</span>), PIN Code: (<span class="blank-field" id="consumer_pincode" style="min-width: 85px;">&nbsp;</span>)
+          <strong>SRI.</strong> (<span class="blank-field" contenteditable="true" id="consumer_name" oninput="syncPartyFields()">&nbsp;</span>), Electricity Consumer No.: (<span class="blank-field" contenteditable="true" id="electricity_consumer_no" oninput="syncPartyFields()">&nbsp;</span>), having address at (<span class="blank-field" contenteditable="true" id="consumer_address" oninput="syncPartyFields()" style="min-width: 220px;">&nbsp;</span>), District: (<span class="blank-field" contenteditable="true" id="consumer_district" oninput="syncPartyFields()">&nbsp;</span>), State: (<span class="blank-field" contenteditable="true" id="consumer_state" oninput="syncPartyFields()">&nbsp;</span>), PIN Code: (<span class="blank-field" contenteditable="true" id="consumer_pincode" oninput="syncPartyFields()" style="min-width: 85px;">&nbsp;</span>)
         </p>
 
         <div class="center-bold">And</div>
 
-        <p>
-          <strong>M/s. SRI RUDHRA SOLAR SOLUTIONS</strong> having registered office at <strong>HNO: 1-7-28/12/1, Near SBI Bank Narsampeta Main Road DIST: MAHABUBABAD 506101, TELANGANA</strong> here in after referred to as second Party i.e. Vendor/ contractor/ System Integrator).
+        <p class="vendor-p1-box">
+          <strong class="vendor-highlight-name">M/s. <span id="vendor_company_p1" contenteditable="true">SRI RUDHRA SOLAR SOLUTIONS</span></strong> having registered office at <strong class="vendor-highlight-addr" id="vendor_address_p1" contenteditable="true">HNO: 1-7-28/12/1, Near SBI Bank Narsampeta Main Road DIST: MAHABUBABAD 506101, TELANGANA</strong> here in after referred to as second Party i.e. Vendor/ contractor/ System Integrator).
         </p>
 
         <p style="margin-top: 10px;"><strong>Whereas</strong></p>
@@ -270,7 +350,7 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 2 (Normal Top Space) ==================== -->
+    <!-- ==================== PAGE 2 ==================== -->
     <div class="page" id="page-2">
       <div>
         <ol start="4">
@@ -297,7 +377,7 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 3 (Normal Top Space) ==================== -->
+    <!-- ==================== PAGE 3 ==================== -->
     <div class="page" id="page-3">
       <div>
         <ol start="8">
@@ -321,7 +401,7 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 4 (Normal Top Space) ==================== -->
+    <!-- ==================== PAGE 4 ==================== -->
     <div class="page" id="page-4">
       <div>
         <p style="padding-left: 20px;">
@@ -331,38 +411,40 @@
           <li><strong>Mutually Agreed Terms of Payment.</strong></li>
         </ol>
 
-        <!-- First Party & Second Party Details & Signature Table -->
+        <!-- First Party & Coloured Second Party Details & Signature Table -->
         <table class="party-table">
           <thead>
             <tr>
-              <th>First Party (Consumer):</th>
-              <th>Second Party (Vendor):</th>
+              <th class="first-party-head">First Party (Consumer):</th>
+              <th class="second-party-head">Second Party (Vendor):</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>
-                <strong>Name:</strong> <span id="table_first_party_name">_______________________</span><br>
-                <strong>Consumer No.:</strong> <span id="table_first_party_consumer_no">_________________</span>
+                <strong>Name:</strong> <span id="table_first_party_name" contenteditable="true">_______________________</span><br>
+                <strong>Consumer No.:</strong> <span id="table_first_party_consumer_no" contenteditable="true">_________________</span>
               </td>
-              <td>
-                <strong>Name:</strong> SRI RUDHRA SOLAR SOLUTIONS
+              <td class="second-party-name-cell">
+                <strong>Name:</strong> <span id="vendor_company_p4" contenteditable="true" style="font-weight:900;">SRI RUDHRA SOLAR SOLUTIONS</span><br>
+                <span id="vendor_gstin_line" style="font-size: 10pt; font-weight: bold; color: #0f766e;"></span>
               </td>
             </tr>
             <tr>
               <td>
                 <strong>Address:</strong><br>
-                <span id="table_first_party_address">_______________________</span><br>
-                <strong>District:</strong> <span id="table_first_party_district">___________</span><br>
-                <strong>State:</strong> <span id="table_first_party_state">___________</span>,
-                <strong>PIN Code:</strong> <span id="table_first_party_pincode">_______</span>
+                <span id="table_first_party_address" contenteditable="true">_______________________</span><br>
+                <strong>District:</strong> <span id="table_first_party_district" contenteditable="true">___________</span><br>
+                <strong>State:</strong> <span id="table_first_party_state" contenteditable="true">___________</span>,
+                <strong>PIN Code:</strong> <span id="table_first_party_pincode" contenteditable="true">_______</span>
               </td>
-              <td>
+              <td class="second-party-cell">
                 <strong>Address:</strong><br>
-                HNO: 1-7-28/12/1, NEAR SBI BANK,<br>
+                <span id="vendor_address_p4" contenteditable="true" style="font-weight:bold;">HNO: 1-7-28/12/1, NEAR SBI BANK,<br>
                 NARSAMPETA MAIN ROAD,<br>
                 DIST: MAHABUBABAD,<br>
-                State: TELANGANA, PIN Code: 506101
+                State: TELANGANA, PIN Code: 506101</span><br>
+                <span id="vendor_contact_line" style="font-size: 10pt; font-weight: bold; color: #1e3a8a;"></span>
               </td>
             </tr>
             <tr>
@@ -372,8 +454,8 @@
                   <img id="first_party_signature" src="" alt="Customer Signature" style="display: none;" crossorigin="anonymous" />
                 </div>
               </td>
-              <td>
-                <strong>Signature &amp; Company Seal of Second Party:</strong>
+              <td class="second-party-sig-cell">
+                <strong style="color: #1e3a8a;">Signature &amp; Company Seal of Second Party:</strong>
                 <div class="sig-box">
                   <img id="second_party_signature" src="rudhra_seal.jpeg" alt="Company Seal" />
                 </div>
@@ -396,18 +478,90 @@
     const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const STORAGE_BUCKET = 'rudhra-docs';
+    const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Fixed local asset for Second Party signature/seal (never fetched from database)
-    const FIXED_SECOND_PARTY_SEAL = 'rudhra_seal.jpeg';
+    let activeSealUrl = 'rudhra_seal.jpeg';
 
-    function ensureFixedSecondPartySeal() {
+    function ensureSecondPartySeal() {
       const sealImg = document.getElementById('second_party_signature');
       if (sealImg) {
-        sealImg.src = FIXED_SECOND_PARTY_SEAL;
+        sealImg.src = activeSealUrl;
         sealImg.style.display = 'block';
       }
     }
+
+    // Sync inline edits from Page 1 blanks to Page 4 party table
+    function syncPartyFields() {
+      document.getElementById('table_first_party_name').textContent = document.getElementById('consumer_name').textContent;
+      document.getElementById('table_first_party_consumer_no').textContent = document.getElementById('electricity_consumer_no').textContent;
+      document.getElementById('table_first_party_address').textContent = document.getElementById('consumer_address').textContent;
+      document.getElementById('table_first_party_district').textContent = document.getElementById('consumer_district').textContent;
+      document.getElementById('table_first_party_state').textContent = document.getElementById('consumer_state').textContent;
+      document.getElementById('table_first_party_pincode').textContent = document.getElementById('consumer_pincode').textContent;
+    }
+
+    // 2. LOAD LOGGED-IN DASHBOARD GST COMPANY DETAILS
+    function applyDashboardCompany(c) {
+      if (!c || !c.gstin) return;
+
+      const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
+      const compAddr = (c.address || '').trim();
+      const gstin = (c.gstin || '').toUpperCase();
+      const vendorPerson = (c.vendor_name || '').trim();
+      const mobileNo = (c.mobile_no || '').trim();
+
+      document.getElementById('vendor_company_p1').textContent = compName;
+      document.getElementById('vendor_company_p4').textContent = compName;
+
+      if (compAddr) {
+        document.getElementById('vendor_address_p1').textContent = compAddr;
+        document.getElementById('vendor_address_p4').textContent = compAddr;
+      }
+
+      document.getElementById('vendor_gstin_line').textContent = gstin ? `GSTIN: ${gstin}` : '';
+
+      const contactParts = [];
+      if (vendorPerson) contactParts.push(`Proprietor: ${vendorPerson}`);
+      if (mobileNo) contactParts.push(`Ph: ${mobileNo}`);
+      document.getElementById('vendor_contact_line').textContent = contactParts.join(' | ');
+
+      if (c.seal_data_url) {
+        activeSealUrl = c.seal_data_url;
+        ensureSecondPartySeal();
+      }
+
+      const statusEl = document.getElementById('status-msg');
+      if (statusEl) {
+        statusEl.textContent = `Loaded Vendor: ${compName} (${gstin})`;
+      }
+    }
+
+    // Receive live company profile pushed from dashboard iframe
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+    });
+
+    // Auto-fetch logged-in GST company from shared sessionStorage
+    async function initCompanyFromDashboardSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (!savedGstin) return;
+
+      try {
+        const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', {
+          p_gstin: savedGstin
+        });
+        if (!error && data && data.gstin) {
+          applyDashboardCompany(data);
+        }
+      } catch (err) {
+        console.warn('Company session lookup failed:', err);
+      }
+    }
+
+    initCompanyFromDashboardSession();
 
     // Normalize mobile number (digits only, strips leading 91 if 12 digits)
     function normalizeMobile(raw) {
@@ -452,7 +606,7 @@
       }
     }
 
-    // 2. FETCH BOOKING FROM rudhra_solar_bookings BY mobile_no
+    // 3. FETCH BOOKING FROM rudhra_solar_bookings BY mobile_no
     async function fetchByMobile() {
       const mobile = normalizeMobile(document.getElementById('mobile-input').value);
       const statusEl = document.getElementById('status-msg');
@@ -493,16 +647,11 @@
         document.getElementById('consumer_pincode').textContent = data.pincode || '';
 
         // Populate Page 4 Table
-        document.getElementById('table_first_party_name').textContent = data.full_name || '';
-        document.getElementById('table_first_party_consumer_no').textContent = data.electricity_consumer_no || '';
-        document.getElementById('table_first_party_address').textContent = fullAddress;
-        document.getElementById('table_first_party_district').textContent = data.district || '';
-        document.getElementById('table_first_party_state').textContent = data.state || '';
-        document.getElementById('table_first_party_pincode').textContent = data.pincode || '';
+        syncPartyFields();
 
-        // Populate Customer Sign from Supabase; keep Second Party seal fixed to rudhra_seal.jpeg
+        // Populate Customer Sign from Supabase & keep active Company Seal
         setSignatureImage('first_party_signature', data.customer_sign_url || '');
-        ensureFixedSecondPartySeal();
+        ensureSecondPartySeal();
 
         statusEl.textContent = `Loaded booking for ${data.full_name} (Consumer No: ${data.electricity_consumer_no || 'N/A'})`;
       } catch (err) {
@@ -511,11 +660,11 @@
       }
     }
 
-    ensureFixedSecondPartySeal();
+    ensureSecondPartySeal();
 
-    // 3. GENERATE AND DOWNLOAD PDF
+    // 4. GENERATE AND DOWNLOAD PDF
     function downloadPDF() {
-      ensureFixedSecondPartySeal();
+      ensureSecondPartySeal();
       const element = document.getElementById('agreement-document');
       const consumerName = document.getElementById('consumer_name').textContent.trim() || 'Consumer';
 
@@ -530,7 +679,7 @@
       html2pdf().set(opt).from(element).save();
     }
 
-    // 4. ANTI-INSPECT / DEVTOOLS DETERRENCE
+    // 5. ANTI-INSPECT / DEVTOOLS DETERRENCE
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
     });
