@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>SRI RUDHRA SOLAR SOLUTIONS - Customer Booking Form</title>
+  <title>Customer Booking Form</title>
 
   <!-- External libraries are loaded from CDN; all application code is in this HTML file. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -57,9 +57,9 @@
     }
 
     .header img {
-      width: 48px;
-      height: 48px;
-      flex: 0 0 48px;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--primary);
@@ -83,6 +83,14 @@
       margin-top: 2px;
       font-size: 0.82rem;
       line-height: 1.4;
+    }
+
+    .header .header-meta {
+      color: #94a3b8;
+      display: block;
+      margin-top: 2px;
+      font-size: 0.75rem;
+      line-height: 1.35;
     }
 
     .company-badge {
@@ -311,17 +319,21 @@
       }
 
       .header img {
-        width: 42px;
-        height: 42px;
-        flex-basis: 42px;
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
       }
 
       .header h1 {
-        font-size: 17px;
+        font-size: 16px;
       }
 
       .header small {
         font-size: 11px;
+      }
+
+      .header .header-meta {
+        font-size: 10px;
       }
 
       .container {
@@ -433,12 +445,13 @@
 </head>
 <body>
   <header class="header">
-    <img id="brandLogo" src="rudhra_logo.jpeg" alt="Company Logo" onerror="fallbackBucketLogo(this)" />
+    <img id="brandLogo" src="rudhra_logo.jpeg" alt="Company DP" onerror="fallbackBucketLogo(this)" />
     <div>
-      <h1><span id="headerCompanyName">SRI RUDHRA SOLAR SOLUTIONS</span> — BOOKING FORM</h1>
-      <small id="headerSubText">Submit Rooftop Solar Booking Details &amp; Documents</small>
+      <h1><span id="headerCompanyName">Loading Company...</span> — BOOKING FORM</h1>
+      <small id="headerSubText">Fetching company details from database...</small>
+      <span class="header-meta" id="headerAddressText"></span>
     </div>
-    <div class="company-badge" id="companyBadge">Default Vendor Mode</div>
+    <div class="company-badge" id="companyBadge">Loading...</div>
   </header>
 
   <main class="container">
@@ -599,14 +612,17 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const STORAGE_BUCKET = 'rudhra-docs';
     const BOOKINGS_TABLE = 'rudhra_solar_bookings';
+    const COMPANIES_TABLE = 'quotation_companies_gstin';
     const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DEFAULT_COMPANY = {
       company_name: 'SRI RUDHRA SOLAR SOLUTIONS',
-      gstin: '',
+      gstin: '36BZUPG5493D1ZS',
       address: 'HNO: 1-7-28/12/1, Near SBI Bank, Narsampeta Main Road, Dist: Mahabubabad - 506101, Telangana',
+      phone: '',
+      email: '',
       logo_data_url: null,
       seal_data_url: null
     };
@@ -637,14 +653,28 @@
       imgEl.src = `data:image/svg+xml;charset=utf-8,${svg}`;
     }
 
+    function resolveStorageOrDataUrl(rawValue) {
+      if (!rawValue) return null;
+      const val = String(rawValue).trim();
+      if (!val) return null;
+      if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://')) {
+        return val;
+      }
+      // If stored as a relative path in the Supabase storage bucket, convert to public URL
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(val);
+      return (data && data.publicUrl) ? data.publicUrl : val;
+    }
+
     function applyDefaultCompany() {
       activeCompany = { ...DEFAULT_COMPANY };
       document.title = `${DEFAULT_COMPANY.company_name} - Customer Booking Form`;
       document.getElementById('headerCompanyName').textContent = DEFAULT_COMPANY.company_name;
-      document.getElementById('headerSubText').textContent = 'Submit Rooftop Solar Booking Details & Documents';
+      document.getElementById('headerSubText').textContent =
+        `GSTIN: ${DEFAULT_COMPANY.gstin} • Rooftop Solar Booking & Documents`;
+      document.getElementById('headerAddressText').textContent = DEFAULT_COMPANY.address;
 
       const badge = document.getElementById('companyBadge');
-      badge.textContent = 'Default Vendor Mode';
+      badge.textContent = `GSTIN: ${DEFAULT_COMPANY.gstin}`;
       badge.classList.remove('active-gst');
 
       const logoEl = document.getElementById('brandLogo');
@@ -653,64 +683,125 @@
     }
 
     function applyDashboardCompany(c) {
-      if (!c || !c.gstin) {
+      if (!c) {
         applyDefaultCompany();
         return;
       }
 
       const compName = (c.company_name || c.name || DEFAULT_COMPANY.company_name).toUpperCase().trim();
-      const gstin = String(c.gstin || '').toUpperCase().trim();
+      const gstin = String(c.gstin || c.company_gstin || '').toUpperCase().trim();
       const compAddr = (c.address || c.company_address || DEFAULT_COMPANY.address).trim();
-      const logoSrc = c.logo_data_url || c.logo_url || c.logo || null;
-      const sealSrc = c.seal_data_url || c.seal_url || c.seal || null;
+      const phone = String(c.phone || c.mobile || c.mobile_no || c.contact_no || '').trim();
+      const email = String(c.email || c.email_id || '').trim();
+
+      // Support all common column names for company DP / logo & seal in quotation_companies_gstin
+      const rawLogo =
+        c.dp_url ||
+        c.dp_data_url ||
+        c.dp ||
+        c.logo_data_url ||
+        c.logo_url ||
+        c.logo ||
+        c.profile_pic ||
+        null;
+
+      const rawSeal =
+        c.seal_data_url ||
+        c.seal_url ||
+        c.seal ||
+        c.stamp_url ||
+        null;
+
+      const logoSrc = resolveStorageOrDataUrl(rawLogo);
+      const sealSrc = resolveStorageOrDataUrl(rawSeal);
 
       activeCompany = {
         ...c,
         company_name: compName,
         gstin: gstin,
         address: compAddr,
+        phone: phone,
+        email: email,
         logo_data_url: logoSrc,
         seal_data_url: sealSrc
       };
 
       document.title = `${compName} - Customer Booking Form`;
       document.getElementById('headerCompanyName').textContent = compName;
-      document.getElementById('headerSubText').textContent = `GSTIN: ${gstin} • Rooftop Solar Booking & Documents`;
+
+      const subParts = [];
+      if (gstin) subParts.push(`GSTIN: ${gstin}`);
+      subParts.push('Rooftop Solar Booking & Documents');
+      document.getElementById('headerSubText').textContent = subParts.join(' • ');
+
+      const metaParts = [];
+      if (compAddr) metaParts.push(compAddr);
+      if (phone) metaParts.push(`Ph: ${phone}`);
+      if (email) metaParts.push(`Email: ${email}`);
+      document.getElementById('headerAddressText').textContent = metaParts.join(' | ');
 
       const badge = document.getElementById('companyBadge');
-      badge.textContent = `GSTIN: ${gstin}`;
-      badge.classList.add('active-gst');
+      if (gstin) {
+        badge.textContent = `GSTIN: ${gstin}`;
+        badge.classList.add('active-gst');
+      } else {
+        badge.textContent = 'Verified Vendor';
+        badge.classList.remove('active-gst');
+      }
 
       const logoEl = document.getElementById('brandLogo');
-      if (logoSrc) {
-        logoEl.dataset.fallbackApplied = '0';
-        logoEl.src = logoSrc;
-      } else {
-        logoEl.dataset.fallbackApplied = '0';
-        logoEl.src = 'rudhra_logo.jpeg';
-      }
+      logoEl.dataset.fallbackApplied = '0';
+      logoEl.src = logoSrc || 'rudhra_logo.jpeg';
     }
 
-    async function fetchCompanyByGstin(gstin) {
+    async function fetchCompanyFromDatabase(gstin, companyId) {
       const cleanGstin = String(gstin || '').trim().toUpperCase();
-      if (!cleanGstin) return null;
+      const tablesToCheck = [
+        COMPANIES_TABLE,
+        'companies',
+        'gst_companies',
+        'company_profiles',
+        'vendor_companies'
+      ];
 
-      // Check common company profile tables used with dashboard GST setups
-      const candidateTables = ['companies', 'gst_companies', 'company_profiles', 'vendor_companies'];
-      for (const tableName of candidateTables) {
+      for (const tableName of tablesToCheck) {
         try {
-          const { data, error } = await supabaseClient
-            .from(tableName)
-            .select('*')
-            .eq('gstin', cleanGstin)
-            .limit(1)
-            .maybeSingle();
+          // 1. Try lookup by GSTIN
+          if (cleanGstin) {
+            const { data, error } = await supabaseClient
+              .from(tableName)
+              .select('*')
+              .ilike('gstin', cleanGstin)
+              .limit(1)
+              .maybeSingle();
 
-          if (!error && data) {
-            return data;
+            if (!error && data) return data;
+          }
+
+          // 2. Try lookup by Company ID if provided
+          if (companyId) {
+            const { data, error } = await supabaseClient
+              .from(tableName)
+              .select('*')
+              .eq('id', companyId)
+              .limit(1)
+              .maybeSingle();
+
+            if (!error && data) return data;
+          }
+
+          // 3. If no GSTIN/ID was passed, fetch the default/first company row from quotation_companies_gstin
+          if (!cleanGstin && !companyId && tableName === COMPANIES_TABLE) {
+            const { data, error } = await supabaseClient
+              .from(tableName)
+              .select('*')
+              .limit(1)
+              .maybeSingle();
+
+            if (!error && data) return data;
           }
         } catch (_) {
-          // Ignore missing table errors and try next candidate
+          // Ignore missing table errors and check next candidate
         }
       }
       return null;
@@ -720,58 +811,66 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const urlGstin = (params.get('gstin') || '').trim().toUpperCase();
+        const urlCompanyId = (params.get('company_id') || params.get('id') || '').trim();
         const urlCompanyName = (params.get('company_name') || '').trim();
         const urlAddress = (params.get('address') || '').trim();
 
-        // 1. Check browser storage set by the User Dashboard
+        // Check browser storage set by the User Dashboard
         const rawStored =
           localStorage.getItem(COMPANY_SESSION_KEY) ||
           sessionStorage.getItem(COMPANY_SESSION_KEY);
 
+        let storedObj = null;
         if (rawStored) {
-          let parsed = null;
           try {
-            parsed = JSON.parse(rawStored);
+            storedObj = JSON.parse(rawStored);
           } catch (_) {
-            parsed = { gstin: rawStored };
-          }
-
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.company_name && parsed.gstin) {
-              applyDashboardCompany(parsed);
-              return;
-            }
-            if (parsed.gstin) {
-              const dbRecord = await fetchCompanyByGstin(parsed.gstin);
-              if (dbRecord) {
-                applyDashboardCompany(dbRecord);
-              } else {
-                applyDashboardCompany(parsed);
-              }
-              return;
-            }
+            storedObj = { gstin: rawStored };
           }
         }
 
-        // 2. Check URL parameters (?gstin=...) if opened directly from a dashboard link
-        if (urlGstin) {
-          const dbRecord = await fetchCompanyByGstin(urlGstin);
-          if (dbRecord) {
-            applyDashboardCompany(dbRecord);
-          } else {
-            applyDashboardCompany({
-              gstin: urlGstin,
-              company_name: urlCompanyName || DEFAULT_COMPANY.company_name,
-              address: urlAddress || DEFAULT_COMPANY.address
-            });
-          }
+        const targetGstin =
+          urlGstin ||
+          (storedObj && (storedObj.gstin || storedObj.company_gstin)) ||
+          DEFAULT_COMPANY.gstin;
+
+        const targetCompanyId =
+          urlCompanyId ||
+          (storedObj && (storedObj.id || storedObj.company_id)) ||
+          null;
+
+        // Always fetch full company profile (name, DP/logo, seal, address, phone, email) from Supabase
+        const dbRecord = await fetchCompanyFromDatabase(targetGstin, targetCompanyId);
+
+        if (dbRecord) {
+          // Merge database record over any cached session fields so DB values take priority
+          const mergedCompany = {
+            ...(storedObj || {}),
+            ...dbRecord
+          };
+          applyDashboardCompany(mergedCompany);
+          return;
+        }
+
+        // If DB query returned nothing, fall back to stored session object or URL params
+        if (storedObj && (storedObj.company_name || storedObj.gstin)) {
+          applyDashboardCompany(storedObj);
+          return;
+        }
+
+        if (urlGstin || urlCompanyName) {
+          applyDashboardCompany({
+            gstin: urlGstin,
+            company_name: urlCompanyName || DEFAULT_COMPANY.company_name,
+            address: urlAddress || DEFAULT_COMPANY.address
+          });
           return;
         }
       } catch (err) {
-        console.warn('Could not load dashboard company state; falling back to default vendor:', err);
+        console.warn('Could not fetch company from database; falling back to default vendor:', err);
       }
 
-      // 3. Fallback to Default Vendor Mode
+      // Final fallback to Default Vendor Mode
       applyDefaultCompany();
     }
 
@@ -821,7 +920,7 @@
       if (!src) return null;
       if (String(src).startsWith('data:image/')) return src;
       try {
-        const response = await fetch(src);
+        const response = await fetch(src, { mode: 'cors' });
         if (!response.ok) return null;
         const blob = await response.blob();
         return await new Promise((resolve) => {
@@ -858,23 +957,25 @@
       const companyName = (bookingData.company_name || activeCompany.company_name || DEFAULT_COMPANY.company_name).toUpperCase();
       const companyGstin = (bookingData.company_gstin || activeCompany.gstin || '').toUpperCase();
       const companyAddress = bookingData.company_address || activeCompany.address || DEFAULT_COMPANY.address;
+      const companyPhone = bookingData.company_phone || activeCompany.phone || '';
+      const companyEmail = bookingData.company_email || activeCompany.email || '';
 
       // Top brand banner
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, pageWidth, 40, 'F');
+      doc.rect(0, 0, pageWidth, 42, 'F');
 
       // Accent stripe
       doc.setFillColor(245, 158, 11);
-      doc.rect(0, 40, pageWidth, 2.5, 'F');
+      doc.rect(0, 42, pageWidth, 2.5, 'F');
 
-      // Optional company logo
+      // Company DP / Logo
       const logoDataUrl = await loadLogoDataUrl();
       let textStartX = margin;
       if (logoDataUrl) {
         try {
           const logoFormat = String(logoDataUrl).startsWith('data:image/png') ? 'PNG' : 'JPEG';
-          doc.addImage(logoDataUrl, logoFormat, margin, 7, 25, 25);
-          textStartX = margin + 30;
+          doc.addImage(logoDataUrl, logoFormat, margin, 7, 26, 26);
+          textStartX = margin + 31;
         } catch (error) {
           console.warn('Could not add logo to receipt:', error);
         }
@@ -882,15 +983,20 @@
 
       doc.setTextColor(245, 158, 11);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(15.5);
+      doc.setFontSize(15);
       const displayTitle = companyName.startsWith('M/S') ? companyName : `M/s. ${companyName}`;
-      doc.text(displayTitle, textStartX, 14.5);
+      doc.text(displayTitle, textStartX, 13.5);
 
       doc.setTextColor(226, 232, 240);
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      const addrLines = doc.splitTextToSize(companyAddress, pageWidth - textStartX - margin);
-      doc.text(addrLines.slice(0, 2), textStartX, 20.5);
+      doc.setFontSize(8.2);
+      const contactSuffix = [
+        companyPhone ? `Ph: ${companyPhone}` : '',
+        companyEmail ? `Email: ${companyEmail}` : ''
+      ].filter(Boolean).join(' | ');
+      const fullBannerAddr = contactSuffix ? `${companyAddress} (${contactSuffix})` : companyAddress;
+      const addrLines = doc.splitTextToSize(fullBannerAddr, pageWidth - textStartX - margin);
+      doc.text(addrLines.slice(0, 2), textStartX, 19);
 
       const subBannerLine = companyGstin
         ? `GSTIN: ${companyGstin} | PM - Surya Ghar: Muft Bijli Yojana`
@@ -900,10 +1006,10 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.8);
-      doc.text('SOLAR BOOKING ACKNOWLEDGEMENT RECEIPT', textStartX, 35.5);
+      doc.text('SOLAR BOOKING ACKNOWLEDGEMENT RECEIPT', textStartX, 36.5);
 
       // Receipt meta bar
-      let y = 48;
+      let y = 49.5;
       doc.setFillColor(241, 245, 249);
       doc.setDrawColor(203, 213, 225);
       doc.roundedRect(margin, y, contentWidth, 16, 2, 2, 'FD');
@@ -1199,6 +1305,8 @@
           company_name: activeCompany.company_name,
           company_gstin: activeCompany.gstin,
           company_address: activeCompany.address,
+          company_phone: activeCompany.phone,
+          company_email: activeCompany.email,
           receipt_no: savedRecord.id
             ? `RSS-${String(savedRecord.id).slice(0, 8).toUpperCase()}`
             : `RSS-${Date.now().toString().slice(-8)}`,
@@ -1248,7 +1356,7 @@
       event.target.value = event.target.value.toUpperCase();
     });
 
-    // Initialize company mode from dashboard session or fallback to default vendor
+    // Initialize company profile directly from Supabase database
     initDashboardCompany();
 
     // UI deterrent for context menu / devtools shortcuts
