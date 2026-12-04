@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>SRI RUDHRA SOLAR SOLUTIONS - Customer Booking Form</title>
+
+  <!-- External libraries are loaded from CDN; all application code is in this HTML file. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --secondary: #0f172a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .header {
+      width: 100%;
+      min-width: 0;
+      background: var(--secondary);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header img {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .header h1 span {
+      color: var(--primary);
+    }
+
+    .header small {
+      color: #cbd5e1;
+      display: block;
+      margin-top: 2px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .company-badge {
+      margin-left: auto;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--primary);
+      color: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .company-badge.active-gst {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 28px auto 48px;
+      padding: 0 16px;
+    }
+
+    .form-card {
+      width: 100%;
+      min-width: 0;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .required-note {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      margin: 22px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary);
+      font-size: 1.05rem;
+      color: var(--secondary);
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .form-group label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .form-group label .req {
+      color: var(--danger);
+    }
+
+    .form-group input,
+    .form-group select {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .form-group input[type="file"] {
+      padding: 7px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+      overflow: hidden;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .submit-btn {
+      margin-top: 26px;
+      width: 100%;
+      min-height: 48px;
+      padding: 13px;
+      background: var(--primary);
+      color: var(--secondary);
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      background: #94a3b8;
+      color: #ffffff;
+      cursor: wait;
+    }
+
+    .status-box {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .status-box.success {
+      display: block;
+      background: #dcfce7;
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .status-box.error {
+      display: block;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .receipt-actions {
+      margin-top: 12px;
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      background: var(--secondary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .receipt-btn:hover {
+      background: #1e293b;
+    }
+
+    /* Tablet layout */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 8px;
+      }
+
+      .form-card {
+        padding: 20px 16px;
+      }
+
+      .grid {
+        gap: 13px;
+      }
+
+      .company-badge {
+        display: none;
+      }
+    }
+
+    /* Mobile: edge-to-edge card and one full-width field per row */
+    @media (max-width: 600px) {
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      .header {
+        padding: 11px 10px;
+        gap: 10px;
+      }
+
+      .header img {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+      }
+
+      .header h1 {
+        font-size: 17px;
+      }
+
+      .header small {
+        font-size: 11px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .form-card {
+        width: 100%;
+        padding: 16px 12px 24px;
+        border-radius: 0;
+        box-shadow: none;
+        border: 0;
+      }
+
+      .required-note {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .section-title {
+        margin-top: 22px;
+        font-size: 16px;
+        line-height: 1.35;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+        width: 100%;
+      }
+
+      .form-group,
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .form-group label {
+        font-size: 14px;
+      }
+
+      .form-group input,
+      .form-group select {
+        height: 46px;
+        padding: 10px;
+        border-radius: 7px;
+        font-size: 16px;
+      }
+
+      .form-group input[type="file"] {
+        height: auto;
+        min-height: 46px;
+        padding: 8px;
+        font-size: 13px;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 14px 8px;
+        font-size: 14px;
+        line-height: 1.5;
+        border-radius: 7px;
+      }
+
+      .receipt-actions {
+        width: 100%;
+      }
+
+      .receipt-btn {
+        width: 100%;
+        font-size: 13px;
+      }
+
+      .status-box {
+        width: 100%;
+        font-size: 13px;
+      }
+    }
+
+    /* Very small phones */
+    @media (max-width: 360px) {
+      .header h1 {
+        font-size: 15px;
+      }
+
+      .form-card {
+        padding: 13px 9px 20px;
+      }
+
+      .section-title {
+        font-size: 15px;
+      }
+
+      .form-group label {
+        font-size: 13px;
+      }
+
+      .submit-btn {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img id="brandLogo" src="rudhra_logo.jpeg" alt="Company Logo" onerror="fallbackBucketLogo(this)" />
+    <div>
+      <h1><span id="headerCompanyName">SRI RUDHRA SOLAR SOLUTIONS</span> — BOOKING FORM</h1>
+      <small id="headerSubText">Submit Rooftop Solar Booking Details &amp; Documents</small>
+    </div>
+    <div class="company-badge" id="companyBadge">Default Vendor Mode</div>
+  </header>
+
+  <main class="container">
+    <form class="form-card" id="bookingForm">
+      <div class="required-note">All fields and document uploads marked with * are mandatory.</div>
+
+      <h2 class="section-title">Booking &amp; Customer Details</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label for="capacity">Capacity <span class="req">*</span></label>
+          <select id="capacity" required>
+            <option value="">-- Select Capacity --</option>
+            <option value="3kW">3 kW</option>
+            <option value="5kW">5 kW</option>
+            <option value="10kW">10 kW</option>
+            <option value="15kW">15 kW</option>
+            <option value="20kW">20 kW</option>
+            <option value="30kW">30 kW</option>
+            <option value="50kW">50 kW</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="agent_name">Agent Name <span class="req">*</span></label>
+          <select id="agent_name" required>
+            <option value="">-- Select Agent --</option>
+            <option value="RAVI">RAVI</option>
+            <option value="RAGAVENDRA">RAGAVENDRA</option>
+            <option value="SANTHOS">SANTHOS</option>
+            <option value="ASHOK">ASHOK</option>
+            <option value="ANIL">ANIL</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="full_name">Full Name <span class="req">*</span></label>
+          <input type="text" id="full_name" required autocomplete="name" placeholder="Enter full name" />
+        </div>
+
+        <div class="form-group">
+          <label for="mobile_no">Mobile Number <span class="req">*</span></label>
+          <input type="tel" id="mobile_no" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" title="Enter a valid 10-digit mobile number" placeholder="10-digit mobile number" />
+        </div>
+
+        <div class="form-group">
+          <label for="email_id">Email ID <span class="req">*</span></label>
+          <input type="email" id="email_id" required autocomplete="email" placeholder="Enter email address" />
+        </div>
+
+        <div class="form-group">
+          <label for="electricity_consumer_no">Electricity Consumer No <span class="req">*</span></label>
+          <input type="text" id="electricity_consumer_no" required placeholder="Enter consumer number" />
+        </div>
+      </div>
+
+      <h2 class="section-title">Address Details</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label for="house_no">House No <span class="req">*</span></label>
+          <input type="text" id="house_no" required placeholder="House / Door No" />
+        </div>
+
+        <div class="form-group">
+          <label for="village">Village / Town <span class="req">*</span></label>
+          <input type="text" id="village" required placeholder="Village or town" />
+        </div>
+
+        <div class="form-group">
+          <label for="mandal">Mandal <span class="req">*</span></label>
+          <input type="text" id="mandal" required placeholder="Mandal" />
+        </div>
+
+        <div class="form-group">
+          <label for="district">District <span class="req">*</span></label>
+          <input type="text" id="district" required placeholder="District" />
+        </div>
+
+        <div class="form-group">
+          <label for="state">State <span class="req">*</span></label>
+          <input type="text" id="state" required placeholder="State" />
+        </div>
+
+        <div class="form-group">
+          <label for="pincode">PIN Code <span class="req">*</span></label>
+          <input type="text" id="pincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="Enter a valid 6-digit PIN code" placeholder="6-digit PIN code" />
+        </div>
+      </div>
+
+      <h2 class="section-title">KYC &amp; Bank Details</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label for="aadhar_no">Aadhar Number <span class="req">*</span></label>
+          <input type="text" id="aadhar_no" required inputmode="numeric" pattern="[0-9]{12}" maxlength="12" title="Enter a valid 12-digit Aadhar number" placeholder="12-digit Aadhar number" />
+        </div>
+
+        <div class="form-group">
+          <label for="pan_no">PAN Number <span class="req">*</span></label>
+          <input type="text" id="pan_no" required maxlength="10" minlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" style="text-transform: uppercase;" title="Enter a valid 10-character PAN number" placeholder="Enter PAN number" />
+        </div>
+
+        <div class="form-group">
+          <label for="bank_ac_no">Bank Account No <span class="req">*</span></label>
+          <input type="text" id="bank_ac_no" required inputmode="numeric" placeholder="Enter bank account number" />
+        </div>
+
+        <div class="form-group">
+          <label for="ifsc_code">IFSC Code <span class="req">*</span></label>
+          <input type="text" id="ifsc_code" required maxlength="11" minlength="11" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" style="text-transform: uppercase;" title="Enter a valid 11-character IFSC code" placeholder="Enter IFSC code" />
+        </div>
+      </div>
+
+      <h2 class="section-title">Upload Documents &amp; Signature</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label for="aadhar_doc">Aadhar Document <span class="req">*</span></label>
+          <input type="file" id="aadhar_doc" required accept="image/*,.pdf" />
+        </div>
+
+        <div class="form-group">
+          <label for="pan_doc">PAN Document <span class="req">*</span></label>
+          <input type="file" id="pan_doc" required accept="image/*,.pdf" />
+        </div>
+
+        <div class="form-group">
+          <label for="bank_doc">Bank Proof (Passbook / Cheque) <span class="req">*</span></label>
+          <input type="file" id="bank_doc" required accept="image/*,.pdf" />
+        </div>
+
+        <div class="form-group">
+          <label for="site_photo">Site Photo <span class="req">*</span></label>
+          <input type="file" id="site_photo" required accept="image/*" />
+        </div>
+
+        <div class="form-group">
+          <label for="house_tax_doc">House Tax Document <span class="req">*</span></label>
+          <input type="file" id="house_tax_doc" required accept="image/*,.pdf" />
+        </div>
+
+        <div class="form-group">
+          <label for="customer_sign_doc">Customer Signature <span class="req">*</span></label>
+          <input type="file" id="customer_sign_doc" required accept="image/*,.pdf" />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">SUBMIT BOOKING &amp; DOWNLOAD RECEIPT</button>
+      <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
+      <div class="receipt-actions" id="receiptActions">
+        <button type="button" class="receipt-btn" id="reDownloadBtn">Download Receipt Again (PDF)</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Supabase project configuration
+    const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
+    const STORAGE_BUCKET = 'rudhra-docs';
+    const BOOKINGS_TABLE = 'rudhra_solar_bookings';
+    const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const DEFAULT_COMPANY = {
+      company_name: 'SRI RUDHRA SOLAR SOLUTIONS',
+      gstin: '',
+      address: 'HNO: 1-7-28/12/1, Near SBI Bank, Narsampeta Main Road, Dist: Mahabubabad - 506101, Telangana',
+      logo_data_url: null,
+      seal_data_url: null
+    };
+
+    // Active Logged-In Dashboard GST Company State
+    let activeCompany = { ...DEFAULT_COMPANY };
+
+    function fallbackBucketLogo(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      // Inline SVG solar emblem fallback if local/bucket logo image is unavailable
+      const svg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="32" fill="#0f172a"/>
+          <circle cx="32" cy="32" r="14" fill="#f59e0b"/>
+          <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+            <line x1="32" y1="6" x2="32" y2="13"/>
+            <line x1="32" y1="51" x2="32" y2="58"/>
+            <line x1="6" y1="32" x2="13" y2="32"/>
+            <line x1="51" y1="32" x2="58" y2="32"/>
+            <line x1="13.6" y1="13.6" x2="18.6" y2="18.6"/>
+            <line x1="45.4" y1="45.4" x2="50.4" y2="50.4"/>
+            <line x1="50.4" y1="13.6" x2="45.4" y2="18.6"/>
+            <line x1="18.6" y1="45.4" x2="13.6" y2="50.4"/>
+          </g>
+        </svg>`
+      );
+      imgEl.src = `data:image/svg+xml;charset=utf-8,${svg}`;
+    }
+
+    function applyDefaultCompany() {
+      activeCompany = { ...DEFAULT_COMPANY };
+      document.title = `${DEFAULT_COMPANY.company_name} - Customer Booking Form`;
+      document.getElementById('headerCompanyName').textContent = DEFAULT_COMPANY.company_name;
+      document.getElementById('headerSubText').textContent = 'Submit Rooftop Solar Booking Details & Documents';
+
+      const badge = document.getElementById('companyBadge');
+      badge.textContent = 'Default Vendor Mode';
+      badge.classList.remove('active-gst');
+
+      const logoEl = document.getElementById('brandLogo');
+      logoEl.dataset.fallbackApplied = '0';
+      logoEl.src = 'rudhra_logo.jpeg';
+    }
+
+    function applyDashboardCompany(c) {
+      if (!c || !c.gstin) {
+        applyDefaultCompany();
+        return;
+      }
+
+      const compName = (c.company_name || c.name || DEFAULT_COMPANY.company_name).toUpperCase().trim();
+      const gstin = String(c.gstin || '').toUpperCase().trim();
+      const compAddr = (c.address || c.company_address || DEFAULT_COMPANY.address).trim();
+      const logoSrc = c.logo_data_url || c.logo_url || c.logo || null;
+      const sealSrc = c.seal_data_url || c.seal_url || c.seal || null;
+
+      activeCompany = {
+        ...c,
+        company_name: compName,
+        gstin: gstin,
+        address: compAddr,
+        logo_data_url: logoSrc,
+        seal_data_url: sealSrc
+      };
+
+      document.title = `${compName} - Customer Booking Form`;
+      document.getElementById('headerCompanyName').textContent = compName;
+      document.getElementById('headerSubText').textContent = `GSTIN: ${gstin} • Rooftop Solar Booking & Documents`;
+
+      const badge = document.getElementById('companyBadge');
+      badge.textContent = `GSTIN: ${gstin}`;
+      badge.classList.add('active-gst');
+
+      const logoEl = document.getElementById('brandLogo');
+      if (logoSrc) {
+        logoEl.dataset.fallbackApplied = '0';
+        logoEl.src = logoSrc;
+      } else {
+        logoEl.dataset.fallbackApplied = '0';
+        logoEl.src = 'rudhra_logo.jpeg';
+      }
+    }
+
+    async function fetchCompanyByGstin(gstin) {
+      const cleanGstin = String(gstin || '').trim().toUpperCase();
+      if (!cleanGstin) return null;
+
+      // Check common company profile tables used with dashboard GST setups
+      const candidateTables = ['companies', 'gst_companies', 'company_profiles', 'vendor_companies'];
+      for (const tableName of candidateTables) {
+        try {
+          const { data, error } = await supabaseClient
+            .from(tableName)
+            .select('*')
+            .eq('gstin', cleanGstin)
+            .limit(1)
+            .maybeSingle();
+
+          if (!error && data) {
+            return data;
+          }
+        } catch (_) {
+          // Ignore missing table errors and try next candidate
+        }
+      }
+      return null;
+    }
+
+    async function initDashboardCompany() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlGstin = (params.get('gstin') || '').trim().toUpperCase();
+        const urlCompanyName = (params.get('company_name') || '').trim();
+        const urlAddress = (params.get('address') || '').trim();
+
+        // 1. Check browser storage set by the User Dashboard
+        const rawStored =
+          localStorage.getItem(COMPANY_SESSION_KEY) ||
+          sessionStorage.getItem(COMPANY_SESSION_KEY);
+
+        if (rawStored) {
+          let parsed = null;
+          try {
+            parsed = JSON.parse(rawStored);
+          } catch (_) {
+            parsed = { gstin: rawStored };
+          }
+
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.company_name && parsed.gstin) {
+              applyDashboardCompany(parsed);
+              return;
+            }
+            if (parsed.gstin) {
+              const dbRecord = await fetchCompanyByGstin(parsed.gstin);
+              if (dbRecord) {
+                applyDashboardCompany(dbRecord);
+              } else {
+                applyDashboardCompany(parsed);
+              }
+              return;
+            }
+          }
+        }
+
+        // 2. Check URL parameters (?gstin=...) if opened directly from a dashboard link
+        if (urlGstin) {
+          const dbRecord = await fetchCompanyByGstin(urlGstin);
+          if (dbRecord) {
+            applyDashboardCompany(dbRecord);
+          } else {
+            applyDashboardCompany({
+              gstin: urlGstin,
+              company_name: urlCompanyName || DEFAULT_COMPANY.company_name,
+              address: urlAddress || DEFAULT_COMPANY.address
+            });
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn('Could not load dashboard company state; falling back to default vendor:', err);
+      }
+
+      // 3. Fallback to Default Vendor Mode
+      applyDefaultCompany();
+    }
+
+    // Sync automatically if dashboard updates storage or sends postMessage while open
+    window.addEventListener('storage', (event) => {
+      if (event.key === COMPANY_SESSION_KEY) {
+        initDashboardCompany();
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (msg && typeof msg === 'object') {
+        if (msg.type === 'SET_DASHBOARD_COMPANY' && msg.company) {
+          applyDashboardCompany(msg.company);
+        } else if (msg.gstin) {
+          applyDashboardCompany(msg);
+        }
+      }
+    });
+
+    const UPLOAD_MAP = [
+      { inputId: 'aadhar_doc', column: 'aadhar_doc_url', folder: 'aadhar', label: 'Aadhar Document' },
+      { inputId: 'pan_doc', column: 'pan_doc_url', folder: 'pan', label: 'PAN Document' },
+      { inputId: 'bank_doc', column: 'bank_doc_url', folder: 'bank', label: 'Bank Proof' },
+      { inputId: 'site_photo', column: 'site_photo_url', folder: 'site', label: 'Site Photo' },
+      { inputId: 'house_tax_doc', column: 'house_tax_doc_url', folder: 'house_tax', label: 'House Tax Document' },
+      { inputId: 'customer_sign_doc', column: 'customer_sign_url', folder: 'customer_sign', label: 'Customer Signature' }
+    ];
+
+    let lastSubmittedReceiptData = null;
+
+    function showStatus(message, type) {
+      const box = document.getElementById('statusBox');
+      if (!message) {
+        box.style.display = 'none';
+        box.textContent = '';
+        box.className = 'status-box';
+        return;
+      }
+      box.textContent = message;
+      box.className = `status-box ${type}`;
+      box.style.display = 'block';
+    }
+
+    async function imageSrcToDataUrl(src) {
+      if (!src) return null;
+      if (String(src).startsWith('data:image/')) return src;
+      try {
+        const response = await fetch(src);
+        if (!response.ok) return null;
+        const blob = await response.blob();
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        });
+      } catch (error) {
+        console.warn('Image could not be converted for PDF:', error);
+        return null;
+      }
+    }
+
+    async function loadLogoDataUrl() {
+      if (activeCompany.logo_data_url) {
+        const customLogo = await imageSrcToDataUrl(activeCompany.logo_data_url);
+        if (customLogo) return customLogo;
+      }
+      return await imageSrcToDataUrl('rudhra_logo.jpeg');
+    }
+
+    async function generateAndDownloadReceipt(bookingData) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('PDF library did not load. Check your internet connection and try again.');
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const pageWidth = 210;
+      const margin = 14;
+      const contentWidth = pageWidth - margin * 2;
+
+      const companyName = (bookingData.company_name || activeCompany.company_name || DEFAULT_COMPANY.company_name).toUpperCase();
+      const companyGstin = (bookingData.company_gstin || activeCompany.gstin || '').toUpperCase();
+      const companyAddress = bookingData.company_address || activeCompany.address || DEFAULT_COMPANY.address;
+
+      // Top brand banner
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, pageWidth, 40, 'F');
+
+      // Accent stripe
+      doc.setFillColor(245, 158, 11);
+      doc.rect(0, 40, pageWidth, 2.5, 'F');
+
+      // Optional company logo
+      const logoDataUrl = await loadLogoDataUrl();
+      let textStartX = margin;
+      if (logoDataUrl) {
+        try {
+          const logoFormat = String(logoDataUrl).startsWith('data:image/png') ? 'PNG' : 'JPEG';
+          doc.addImage(logoDataUrl, logoFormat, margin, 7, 25, 25);
+          textStartX = margin + 30;
+        } catch (error) {
+          console.warn('Could not add logo to receipt:', error);
+        }
+      }
+
+      doc.setTextColor(245, 158, 11);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15.5);
+      const displayTitle = companyName.startsWith('M/S') ? companyName : `M/s. ${companyName}`;
+      doc.text(displayTitle, textStartX, 14.5);
+
+      doc.setTextColor(226, 232, 240);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      const addrLines = doc.splitTextToSize(companyAddress, pageWidth - textStartX - margin);
+      doc.text(addrLines.slice(0, 2), textStartX, 20.5);
+
+      const subBannerLine = companyGstin
+        ? `GSTIN: ${companyGstin} | PM - Surya Ghar: Muft Bijli Yojana`
+        : 'PM - Surya Ghar: Muft Bijli Yojana';
+      doc.text(subBannerLine, textStartX, 29.5);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.8);
+      doc.text('SOLAR BOOKING ACKNOWLEDGEMENT RECEIPT', textStartX, 35.5);
+
+      // Receipt meta bar
+      let y = 48;
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(margin, y, contentWidth, 16, 2, 2, 'FD');
+
+      const receiptNo = bookingData.receipt_no || `RSS-${Date.now().toString().slice(-8)}`;
+      const submittedAt = bookingData.submitted_at || new Date().toLocaleString('en-IN');
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Receipt / Ref No: ${receiptNo}`, margin + 4, y + 6.5);
+      doc.text(`Status: ${bookingData.status || 'Pending'}`, pageWidth - margin - 4, y + 6.5, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Date & Time: ${submittedAt}`, margin + 4, y + 12.5);
+      doc.text(`Assigned Agent: ${bookingData.agent_name || 'N/A'}`, pageWidth - margin - 4, y + 12.5, { align: 'right' });
+
+      y += 23;
+
+      const ensureSpace = (neededHeight) => {
+        if (y + neededHeight > 268) {
+          doc.addPage();
+          y = 18;
+        }
+      };
+
+      const drawSectionHeader = (title) => {
+        ensureSpace(10);
+        doc.setFillColor(15, 23, 42);
+        doc.rect(margin, y, contentWidth, 7.5, 'F');
+        doc.setTextColor(245, 158, 11);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.8);
+        doc.text(title, margin + 3.5, y + 5.2);
+        y += 7.5;
+      };
+
+      const drawRow = (label, value, isAlt = false) => {
+        const displayValue = String(value ?? '').trim() || 'N/A';
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        const wrappedLines = doc.splitTextToSize(displayValue, contentWidth - 72);
+        const rowHeight = Math.max(7.5, wrappedLines.length * 4.8 + 3);
+        ensureSpace(rowHeight);
+
+        doc.setFillColor(isAlt ? 248 : 255, isAlt ? 250 : 255, isAlt ? 252 : 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.rect(margin, y, contentWidth, rowHeight, 'FD');
+
+        doc.setTextColor(51, 65, 85);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.2);
+        doc.text(label, margin + 3.5, y + 5);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text(wrappedLines, margin + 68, y + 5);
+
+        y += rowHeight;
+      };
+
+      // Section 1: Customer and solar system details
+      drawSectionHeader('1. CUSTOMER & SYSTEM BOOKING DETAILS');
+      drawRow('Customer Full Name', bookingData.full_name, false);
+      drawRow('Mobile Number', bookingData.mobile_no, true);
+      drawRow('Email ID', bookingData.email_id, false);
+      drawRow('Selected Plant Capacity', bookingData.capacity, true);
+      drawRow('Electricity Consumer No.', bookingData.electricity_consumer_no, false);
+      drawRow('Assigned Executive / Agent', bookingData.agent_name, true);
+
+      y += 5;
+
+      // Section 2: Installation address
+      drawSectionHeader('2. INSTALLATION SITE ADDRESS');
+      const fullAddress = `${bookingData.house_no || ''}, ${bookingData.village || ''}, Mandal: ${bookingData.mandal || ''}, Dist: ${bookingData.district || ''}, ${bookingData.state || ''} - ${bookingData.pincode || ''}`;
+      drawRow('Complete Address', fullAddress, false);
+
+      y += 5;
+
+      // Section 3: KYC and bank details
+      drawSectionHeader('3. KYC & BANK ACCOUNT DETAILS');
+      drawRow('Aadhar Number', bookingData.aadhar_no, false);
+      drawRow('PAN Number', bookingData.pan_no, true);
+      drawRow('Bank Account Number', bookingData.bank_ac_no, false);
+      drawRow('IFSC Code', bookingData.ifsc_code, true);
+
+      y += 5;
+
+      // Section 4: Uploaded documents checklist
+      drawSectionHeader('4. SUBMITTED DOCUMENTS VERIFICATION');
+      const docsSummary = [
+        ['Aadhar Card Document', bookingData.aadhar_doc_url ? 'Uploaded' : 'Missing'],
+        ['PAN Card Document', bookingData.pan_doc_url ? 'Uploaded' : 'Missing'],
+        ['Bank Proof Document', bookingData.bank_doc_url ? 'Uploaded' : 'Missing'],
+        ['Site Installation Photo', bookingData.site_photo_url ? 'Uploaded' : 'Missing'],
+        ['House Tax Document', bookingData.house_tax_doc_url ? 'Uploaded' : 'Missing'],
+        ['Customer Signature', bookingData.customer_sign_url ? 'Uploaded' : 'Missing']
+      ];
+
+      docsSummary.forEach(([docName, statusText], index) => {
+        drawRow(docName, statusText, index % 2 === 1);
+      });
+
+      // Acknowledgement box
+      y += 8;
+      ensureSpace(23);
+      doc.setDrawColor(203, 213, 225);
+      doc.setFillColor(254, 249, 195);
+      doc.roundedRect(margin, y, contentWidth, 16, 2, 2, 'FD');
+      doc.setTextColor(113, 63, 18);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.8);
+      doc.text('Note:', margin + 4, y + 6);
+      doc.setFont('helvetica', 'normal');
+      const noteLines = doc.splitTextToSize(
+        `This is a system-generated booking receipt from ${displayTitle}. Please retain this receipt for future correspondence and subsidy processing.`,
+        contentWidth - 21
+      );
+      doc.text(noteLines, margin + 14, y + 6);
+
+      // Optional company seal above footer
+      if (activeCompany.seal_data_url) {
+        const sealDataUrl = await imageSrcToDataUrl(activeCompany.seal_data_url);
+        if (sealDataUrl) {
+          try {
+            const sealFormat = String(sealDataUrl).startsWith('data:image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(sealDataUrl, sealFormat, margin + 4, 256, 22, 18);
+          } catch (error) {
+            console.warn('Could not add seal to receipt:', error);
+          }
+        }
+      }
+
+      // Footer on the final page
+      const footerY = 282;
+      doc.setDrawColor(148, 163, 184);
+      doc.line(margin, footerY - 6, pageWidth - margin, footerY - 6);
+      doc.setTextColor(100, 116, 139);
+      doc.setFontSize(8.5);
+      doc.text(`Authorized Signatory - ${companyName}`, margin, footerY);
+      doc.text('Generated Automatically upon Submission', pageWidth - margin, footerY, { align: 'right' });
+
+      const safeName = (bookingData.full_name || 'Customer').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      const filePrefix = companyName.split(/\s+/)[0].replace(/[^a-zA-Z0-9_-]/g, '') || 'RUDHRA';
+      doc.save(`${filePrefix}_Receipt_${safeName}.pdf`);
+    }
+
+    async function uploadFileToBucket(file, folder) {
+      if (!file) {
+        throw new Error(`Please select the required ${folder.replace('_', ' ')} document.`);
+      }
+
+      const ext = (file.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '') || 'bin';
+      const safeFileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const path = `${folder}/${safeFileName}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, file, { upsert: false });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(path);
+
+      return { path, publicUrl: data.publicUrl };
+    }
+
+    // Re-download the most recently generated receipt without submitting again.
+    document.getElementById('reDownloadBtn').addEventListener('click', async () => {
+      if (!lastSubmittedReceiptData) return;
+      const button = document.getElementById('reDownloadBtn');
+      button.disabled = true;
+      button.textContent = 'Preparing PDF...';
+      try {
+        await generateAndDownloadReceipt(lastSubmittedReceiptData);
+      } catch (error) {
+        showStatus(`Could not generate receipt: ${error.message}`, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Download Receipt Again (PDF)';
+      }
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Strict check for every required text field, select, and file input.
+      const allRequiredFields = form.querySelectorAll('input[required], select[required]');
+      for (const field of allRequiredFields) {
+        if (field.type === 'file') {
+          if (!field.files || field.files.length === 0) {
+            showStatus('Please upload all required documents and customer signature before submitting.', 'error');
+            field.focus();
+            return;
+          }
+        } else if (!String(field.value || '').trim()) {
+          showStatus('Please fill in all mandatory fields before submitting.', 'error');
+          field.focus();
+          return;
+        }
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const receiptActions = document.getElementById('receiptActions');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading Documents & Generating Receipt...';
+      receiptActions.style.display = 'none';
+      showStatus('', '');
+
+      const uploadedPaths = [];
+      let bookingSaved = false;
+
+      try {
+        if (!window.supabase || !supabaseClient) {
+          throw new Error('Supabase library is unavailable. Check your internet connection.');
+        }
+
+        const docUrls = {};
+
+        // Upload all six documents before inserting the booking row.
+        for (const item of UPLOAD_MAP) {
+          const input = document.getElementById(item.inputId);
+          const file = input.files && input.files[0];
+          const uploaded = await uploadFileToBucket(file, item.folder);
+          uploadedPaths.push(uploaded.path);
+          docUrls[item.column] = uploaded.publicUrl;
+        }
+
+        const basePayload = {
+          capacity: document.getElementById('capacity').value,
+          agent_name: document.getElementById('agent_name').value,
+          full_name: document.getElementById('full_name').value.trim(),
+          mobile_no: document.getElementById('mobile_no').value.trim(),
+          email_id: document.getElementById('email_id').value.trim(),
+          electricity_consumer_no: document.getElementById('electricity_consumer_no').value.trim(),
+          house_no: document.getElementById('house_no').value.trim(),
+          village: document.getElementById('village').value.trim(),
+          mandal: document.getElementById('mandal').value.trim(),
+          pincode: document.getElementById('pincode').value.trim(),
+          district: document.getElementById('district').value.trim(),
+          state: document.getElementById('state').value.trim(),
+          aadhar_no: document.getElementById('aadhar_no').value.trim(),
+          pan_no: document.getElementById('pan_no').value.trim().toUpperCase(),
+          bank_ac_no: document.getElementById('bank_ac_no').value.trim(),
+          ifsc_code: document.getElementById('ifsc_code').value.trim().toUpperCase(),
+          aadhar_doc_url: docUrls.aadhar_doc_url,
+          pan_doc_url: docUrls.pan_doc_url,
+          bank_doc_url: docUrls.bank_doc_url,
+          site_photo_url: docUrls.site_photo_url,
+          house_tax_doc_url: docUrls.house_tax_doc_url,
+          customer_sign_url: docUrls.customer_sign_url,
+          status: 'Pending'
+        };
+
+        const extendedPayload = {
+          ...basePayload,
+          company_name: activeCompany.company_name,
+          company_gstin: activeCompany.gstin || null
+        };
+
+        let { data: insertedRows, error: insertError } = await supabaseClient
+          .from(BOOKINGS_TABLE)
+          .insert([extendedPayload])
+          .select();
+
+        // Fallback if optional company columns are not yet added to rudhra_solar_bookings
+        if (insertError && /company_(name|gstin)/i.test(insertError.message || '')) {
+          const fallbackRes = await supabaseClient
+            .from(BOOKINGS_TABLE)
+            .insert([basePayload])
+            .select();
+          insertedRows = fallbackRes.data;
+          insertError = fallbackRes.error;
+        }
+
+        if (insertError) throw insertError;
+        bookingSaved = true;
+
+        const savedRecord = (insertedRows && insertedRows[0]) || extendedPayload;
+        lastSubmittedReceiptData = {
+          ...savedRecord,
+          company_name: activeCompany.company_name,
+          company_gstin: activeCompany.gstin,
+          company_address: activeCompany.address,
+          receipt_no: savedRecord.id
+            ? `RSS-${String(savedRecord.id).slice(0, 8).toUpperCase()}`
+            : `RSS-${Date.now().toString().slice(-8)}`,
+          submitted_at: savedRecord.created_at
+            ? new Date(savedRecord.created_at).toLocaleString('en-IN')
+            : new Date().toLocaleString('en-IN')
+        };
+
+        // Generate the receipt after the database confirms the booking was saved.
+        await generateAndDownloadReceipt(lastSubmittedReceiptData);
+
+        form.reset();
+        showStatus('Booking submitted successfully! Your acknowledgement receipt PDF has been downloaded automatically.', 'success');
+        receiptActions.style.display = 'flex';
+      } catch (error) {
+        console.error('Booking submission failed:', error);
+
+        if (bookingSaved) {
+          form.reset();
+          receiptActions.style.display = 'flex';
+          showStatus(
+            `Booking saved successfully, but the receipt could not be generated: ${error.message || 'Unknown error'}. Use the Download Receipt Again button.`,
+            'error'
+          );
+        } else {
+          if (uploadedPaths.length > 0) {
+            const { error: cleanupError } = await supabaseClient.storage
+              .from(STORAGE_BUCKET)
+              .remove(uploadedPaths);
+            if (cleanupError) {
+              console.warn('Some uploaded files could not be removed:', cleanupError.message);
+            }
+          }
+          showStatus(`Submission failed: ${error.message || 'Unknown error'}`, 'error');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'SUBMIT BOOKING & DOWNLOAD RECEIPT';
+      }
+    });
+
+    // Uppercase PAN and IFSC as the user types.
+    document.getElementById('pan_no').addEventListener('input', (event) => {
+      event.target.value = event.target.value.toUpperCase();
+    });
+    document.getElementById('ifsc_code').addEventListener('input', (event) => {
+      event.target.value = event.target.value.toUpperCase();
+    });
+
+    // Initialize company mode from dashboard session or fallback to default vendor
+    initDashboardCompany();
+
+    // UI deterrent for context menu / devtools shortcuts
+    document.addEventListener('contextmenu', (event) => event.preventDefault());
+    document.addEventListener('keydown', (event) => {
+      const key = event.key.toUpperCase();
+      if (
+        event.key === 'F12' ||
+        (event.ctrlKey && event.shiftKey && ['I', 'J', 'C'].includes(key)) ||
+        (event.ctrlKey && key === 'U')
+      ) {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
