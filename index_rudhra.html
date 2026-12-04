@@ -304,6 +304,7 @@ textarea{resize:vertical;min-height:54px}
     </div>
     <div class="top-actions">
       <div class="top-pill" id="sessionPill">SUPABASE CONNECTED</div>
+      <div class="top-pill" id="logoutTimerPill">AUTO LOGOUT: 01:00:00</div>
       <button type="button" class="btn btn-home" onclick="goHome()">🏠 HOME</button>
       <button type="button" class="btn btn-danger" onclick="logoutCompany()">🚪 LOGOUT</button>
     </div>
@@ -391,9 +392,13 @@ textarea{resize:vertical;min-height:54px}
 const SUPABASE_URL = "https://gzqevoudbwttcdeglish.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN";
 const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+const SESSION_EXPIRY_KEY = "quotation_session_expires_at_v2";
+const AUTO_LOGOUT_MS = 60 * 60 * 1000; // 1 hour
 
 let db = null;
 let currentCompany = null;
+let logoutTimeoutId = null;
+let countdownIntervalId = null;
 const $ = id => document.getElementById(id);
 
 try {
@@ -417,6 +422,50 @@ function fileToDataUrl(file){
   });
 }
 
+/* =========================================
+   1-HOUR AUTO LOGOUT TIMER
+========================================= */
+function formatRemainingTime(ms){
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const secs = String(totalSec % 60).padStart(2, "0");
+  return `${hrs}:${mins}:${secs}`;
+}
+
+function clearAutoLogoutTimer(){
+  if (logoutTimeoutId) {
+    clearTimeout(logoutTimeoutId);
+    logoutTimeoutId = null;
+  }
+  if (countdownIntervalId) {
+    clearInterval(countdownIntervalId);
+    countdownIntervalId = null;
+  }
+  safeText("logoutTimerPill", "AUTO LOGOUT: 01:00:00");
+}
+
+function startAutoLogoutTimer(expiresAtMs){
+  clearAutoLogoutTimer();
+  const targetTime = typeof expiresAtMs === "number" ? expiresAtMs : (Date.now() + AUTO_LOGOUT_MS);
+  sessionStorage.setItem(SESSION_EXPIRY_KEY, String(targetTime));
+
+  const updateTick = () => {
+    const remaining = targetTime - Date.now();
+    if (remaining <= 0) {
+      logoutCompany("Session expired after 1 hour. Please log in again.");
+      return;
+    }
+    safeText("logoutTimerPill", "AUTO LOGOUT: " + formatRemainingTime(remaining));
+  };
+
+  updateTick();
+  countdownIntervalId = setInterval(updateTick, 1000);
+  logoutTimeoutId = setTimeout(() => {
+    logoutCompany("Session expired after 1 hour. Please log in again.");
+  }, Math.max(0, targetTime - Date.now()));
+}
+
 function switchAuthTab(tab){
   const isLogin = tab === "login";
   $("gstinLoginForm").style.display = isLogin ? "block" : "none";
@@ -428,14 +477,16 @@ function switchAuthTab(tab){
 function openAuthModal(){ $("authOverlay").classList.remove("hidden"); }
 function closeAuthModal(){ $("authOverlay").classList.add("hidden"); }
 
-function logoutCompany(){
+function logoutCompany(reasonMessage){
+  clearAutoLogoutTimer();
   sessionStorage.removeItem(COMPANY_SESSION_KEY);
+  sessionStorage.removeItem(SESSION_EXPIRY_KEY);
   currentCompany = null;
   $("dashboardView").classList.add("view-hidden");
   $("externalDocumentWorkspace").classList.add("view-hidden");
   $("externalDocumentFrame").src = "about:blank";
   openAuthModal();
-  showAuthStatus("authStatus", "Logged out. Enter a GSTIN to load another company.", "info");
+  showAuthStatus("authStatus", reasonMessage || "Logged out. Enter a GSTIN to load another company.", "info");
 }
 
 function applyCompanyProfile(c){
@@ -475,6 +526,7 @@ async function handleCompanyLogin(e){
     if(!data || !data.gstin) return showAuthStatus("authStatus", "No company registered with GSTIN: " + gstin, "error");
 
     sessionStorage.setItem(COMPANY_SESSION_KEY, data.gstin);
+    startAutoLogoutTimer(Date.now() + AUTO_LOGOUT_MS);
     applyCompanyProfile(data);
     showDashboard();
   } catch(err){
@@ -517,6 +569,7 @@ async function handleCompanyRegister(e){
     if(error) throw error;
 
     sessionStorage.setItem(COMPANY_SESSION_KEY, data.gstin);
+    startAutoLogoutTimer(Date.now() + AUTO_LOGOUT_MS);
     applyCompanyProfile(data);
     showDashboard();
   } catch(err){
@@ -563,14 +616,25 @@ function openExternalDocument(fileName, titleLabel){
 
 async function initialize(){
   const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+  const savedExpiry = Number(sessionStorage.getItem(SESSION_EXPIRY_KEY) || 0);
+
+  if (savedGstin && savedExpiry && Date.now() >= savedExpiry) {
+    logoutCompany("Session expired after 1 hour. Please log in again.");
+    return;
+  }
+
   if(savedGstin && db){
     try{
       const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
       if(!error && data && data.gstin){
         applyCompanyProfile(data);
+        startAutoLogoutTimer(savedExpiry || (Date.now() + AUTO_LOGOUT_MS));
         return showDashboard();
       }
-    } catch(e){ sessionStorage.removeItem(COMPANY_SESSION_KEY); }
+    } catch(e){
+      sessionStorage.removeItem(COMPANY_SESSION_KEY);
+      sessionStorage.removeItem(SESSION_EXPIRY_KEY);
+    }
   }
   openAuthModal();
 }
