@@ -60,27 +60,14 @@
       flex-wrap: wrap;
     }
 
-    .lookup-bar label {
-      font-weight: bold;
-      font-size: 12.5px;
-      color: #f3e5ab;
-    }
-
-    .mobile-input {
-      width: 200px;
-      padding: 7px 10px;
-      border: 2px solid #94a3b8;
+    .consumer-badge {
+      padding: 7px 11px;
+      border: 1.5px solid #d4af37;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
-      letter-spacing: 0.5px;
-      background: #fff;
-      color: #0f172a;
-    }
-
-    .mobile-input:focus {
-      outline: none;
-      border-color: #d4af37;
+      color: #f3e5ab;
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .booking-select {
@@ -355,27 +342,19 @@
   <div class="toolbar">
     <div>
       <h3>WCR PDF Generator (Annexure-IV)</h3>
-      <p>Enter customer's mobile number to fetch Applicant details, or click any cell on the report to edit directly.</p>
+      <p>Applicant details load automatically from the selected/entered consumer mobile number in the dashboard top bar.</p>
     </div>
     <div class="btn-group">
       <button type="button" class="btn-clear" onclick="clearCustomerAndTechFields()">Clear Fields</button>
       <button type="button" class="btn-print" onclick="window.print()">Print / Save as PDF</button>
     </div>
 
-    <form class="lookup-bar" id="lookupForm">
-      <label for="mobileSearchInput">Customer Mobile No:</label>
-      <input
-        type="tel"
-        id="mobileSearchInput"
-        class="mobile-input"
-        maxlength="15"
-        placeholder="Enter 10-digit mobile no"
-        required
-      />
-      <button type="submit" class="btn-fetch" id="fetchBtn">Fetch Customer</button>
+    <div class="lookup-bar" id="lookupBar">
+      <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+      <button type="button" class="btn-fetch" id="fetchBtn" onclick="fetchConsumerBySelectedMobile()">Reload Consumer</button>
       <select id="bookingMatchSelect" class="booking-select" onchange="applySelectedMatch(this.value)"></select>
-      <span id="dbStatus" class="db-status">Vendor details synced with Dashboard</span>
-    </form>
+      <span id="dbStatus" class="db-status">Waiting for selected/entered consumer mobile number</span>
+    </div>
   </div>
 
   <!-- A4 Printable Sheet -->
@@ -405,12 +384,12 @@
       <tr>
         <td class="col-sn">3</td>
         <td class="col-label">Name of The Applicant</td>
-        <td class="col-value"><input type="text" id="applicant_name" class="bold-input" placeholder="Fetched via mobile number"></td>
+        <td class="col-value"><input type="text" id="applicant_name" class="bold-input" placeholder="Loaded from selected consumer mobile"></td>
       </tr>
       <tr>
         <td class="col-sn">4</td>
         <td class="col-label">Service Number</td>
-        <td class="col-value"><input type="text" id="service_number" placeholder="Fetched via mobile number"></td>
+        <td class="col-value"><input type="text" id="service_number" placeholder="Loaded from selected consumer mobile"></td>
       </tr>
       <tr>
         <td class="col-sn">5</td>
@@ -420,7 +399,7 @@
       <tr>
         <td class="col-sn">6</td>
         <td class="col-label">Load in KW</td>
-        <td class="col-value"><input type="text" id="load_kw" placeholder="Fetched via mobile number"></td>
+        <td class="col-value"><input type="text" id="load_kw" placeholder="Loaded from selected consumer mobile"></td>
       </tr>
 
       <!-- SECTION B: Synced with Dashboard GST Company -->
@@ -588,11 +567,12 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const BOOKINGS_TABLE = 'rudhra_solar_bookings';
     const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
+    const CONSUMER_SESSION_KEY = 'quotation_selected_consumer_v2';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let matchedRecords = [];
+    let activeConsumerMobile = '';
 
-    // Sync Logged-In Dashboard GST Company Details into Section B & Vendor Seal
     function applyDashboardCompany(c) {
       if (!c || !c.gstin) return;
       const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
@@ -616,24 +596,7 @@
       if (c.seal_data_url) {
         document.getElementById('vendorSealImg').src = c.seal_data_url;
       }
-
-      const statusEl = document.getElementById('dbStatus');
-      statusEl.style.color = '#86efac';
-      statusEl.textContent = `Loaded Vendor: ${compName} (${gstin})`;
     }
-
-    window.addEventListener('message', e => {
-      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
-        applyDashboardCompany(e.data.company);
-      }
-    });
-
-    (async function initCompanyFromSession() {
-      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
-      if (!savedGstin) return;
-      const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
-      if (!error && data && data.gstin) applyDashboardCompany(data);
-    })();
 
     function formatDateDDMMYYYY(dateStr) {
       if (!dateStr) return '';
@@ -679,32 +642,53 @@
       populateCustomerFields(chosen);
     }
 
-    document.getElementById('lookupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const rawMobile = document.getElementById('mobileSearchInput').value.trim();
-      const digitsOnly = rawMobile.replace(/\D/g, '');
+    function resolveConsumerMobile() {
+      const urlMobile = new URLSearchParams(window.location.search).get('mobile_no');
+      if (urlMobile) return String(urlMobile).replace(/\D/g, '').slice(-10);
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+        if (stored && stored.mobile_no) return String(stored.mobile_no).replace(/\D/g, '').slice(-10);
+      } catch (_) {}
+      return '';
+    }
+
+    async function fetchConsumerBySelectedMobile(overrideMobile = '') {
+      const digitsOnly = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || '')
+        .replace(/\D/g, '')
+        .slice(-10);
       const statusEl = document.getElementById('dbStatus');
+      const badgeEl = document.getElementById('selectedConsumerBadge');
       const fetchBtn = document.getElementById('fetchBtn');
       const matchSelect = document.getElementById('bookingMatchSelect');
 
       if (!digitsOnly) {
+        badgeEl.textContent = 'CONSUMER MOBILE: NONE SELECTED';
         statusEl.style.color = '#fca5a5';
-        statusEl.textContent = 'Enter a valid mobile number.';
+        statusEl.textContent = 'No consumer mobile selected in dashboard top bar.';
         return;
       }
+
+      activeConsumerMobile = digitsOnly;
+      badgeEl.textContent = `CONSUMER MOBILE: ${digitsOnly}`;
 
       fetchBtn.disabled = true;
       fetchBtn.textContent = 'Searching...';
       statusEl.style.color = '#93c5fd';
-      statusEl.textContent = 'Fetching customer details...';
+      statusEl.textContent = `Fetching customer details for ${digitsOnly}...`;
       matchSelect.style.display = 'none';
 
       try {
-        const searchTerm = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : digitsOnly;
+        try {
+          const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+          if (stored && String(stored.mobile_no || '').replace(/\D/g, '').slice(-10) === digitsOnly) {
+            populateCustomerFields(stored);
+          }
+        } catch (_) {}
+
         const { data, error } = await supabaseClient
           .from(BOOKINGS_TABLE)
           .select('*')
-          .ilike('mobile_no', `%${searchTerm}%`)
+          .ilike('mobile_no', `%${digitsOnly}%`)
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -714,7 +698,7 @@
         if (matchedRecords.length === 0) {
           populateCustomerFields(null);
           statusEl.style.color = '#fca5a5';
-          statusEl.textContent = `No customer found for mobile number "${rawMobile}".`;
+          statusEl.textContent = `No customer found for mobile number "${digitsOnly}".`;
           return;
         }
 
@@ -728,19 +712,32 @@
 
         populateCustomerFields(matchedRecords[0]);
         statusEl.style.color = '#86efac';
-        statusEl.textContent = `Loaded: ${matchedRecords[0].full_name || 'Customer'} (${matchedRecords[0].mobile_no || rawMobile})`;
+        statusEl.textContent = `Loaded: ${matchedRecords[0].full_name || 'Customer'} (${matchedRecords[0].mobile_no || digitsOnly})`;
       } catch (err) {
         statusEl.style.color = '#fca5a5';
         statusEl.textContent = 'Error: ' + err.message;
       } finally {
         fetchBtn.disabled = false;
-        fetchBtn.textContent = 'Fetch Customer';
+        fetchBtn.textContent = 'Reload Consumer';
+      }
+    }
+
+    window.addEventListener('message', async e => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+      if (e.data.type === 'QUOTATION_CONSUMER_PROFILE') {
+        if (e.data.consumer) populateCustomerFields(e.data.consumer);
+        const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+        if (mobile) await fetchConsumerBySelectedMobile(mobile);
       }
     });
 
     function clearCustomerAndTechFields() {
       if (confirm('Clear customer and technical fields (keeping active company details & vendor seal)?')) {
-        document.getElementById('mobileSearchInput').value = '';
+        activeConsumerMobile = '';
+        document.getElementById('selectedConsumerBadge').textContent = 'CONSUMER MOBILE: CLEARED';
         document.getElementById('bookingMatchSelect').style.display = 'none';
         document.getElementById('dbStatus').textContent = '';
         const inputs = document.querySelectorAll('#wcrTable input:not(.vendor-fixed), #wcrTable textarea');
@@ -750,13 +747,22 @@
         signImg.src = '';
       }
     }
+
+    (async function initWcrSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (savedGstin) {
+        const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
+        if (!error && data && data.gstin) applyDashboardCompany(data);
+      }
+      await fetchConsumerBySelectedMobile();
+    })();
   </script>
   <script>
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("keydown", function(e) {
       if (
         e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) ||
         (e.ctrlKey && e.key.toUpperCase() === "U")
       ) {
         e.preventDefault();
