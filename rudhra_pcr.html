@@ -36,16 +36,14 @@
       box-shadow: 0 4px 14px rgba(0,0,0,0.25);
     }
 
-    .toolbar input {
-      padding: 8px 12px;
+    .consumer-badge {
+      padding: 7px 11px;
       border-radius: 5px;
-      border: 2px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      font-weight: 700;
-      font-size: 13px;
-      width: 210px;
-      letter-spacing: 0.5px;
+      border: 1.5px solid #d4af37;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3e5ab;
+      font-weight: 800;
+      font-size: 12.5px;
     }
 
     .toolbar button {
@@ -341,16 +339,10 @@
 <body>
 
   <div class="toolbar">
-    <input
-      id="searchMobile"
-      type="tel"
-      maxlength="15"
-      placeholder="Enter Mobile Number"
-      onkeydown="if(event.key==='Enter') fetchByMobileOnly()"
-    />
-    <button onclick="fetchByMobileOnly()">Fetch Details</button>
+    <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+    <button onclick="fetchByMobileOnly()">Reload Details</button>
     <button class="pdf-btn" onclick="generateSinglePagePDF()">Generate A4 PDF</button>
-    <div id="statusMsg">Enter customer mobile number or click any field to edit</div>
+    <div id="statusMsg">Waiting for selected/entered consumer mobile number</div>
   </div>
 
   <div class="pcr-sheet" id="pcrSheet">
@@ -552,10 +544,11 @@
     const BUCKET_NAME = 'rudhra-docs';
     const FIXED_SEAL_FILE = 'rudhra_seal.jpeg';
     const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
+    const CONSUMER_SESSION_KEY = 'quotation_selected_consumer_v2';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let activeConsumerMobile = '';
 
-    // Sync Logged-In Dashboard GST Company Details
     function applyDashboardCompany(c) {
       if (!c || !c.gstin) return;
       const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
@@ -567,21 +560,7 @@
         sealImg.onerror = null;
         sealImg.src = c.seal_data_url;
       }
-      document.getElementById('statusMsg').textContent = `Active Vendor: ${compName} (${gstin})`;
     }
-
-    window.addEventListener('message', e => {
-      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
-        applyDashboardCompany(e.data.company);
-      }
-    });
-
-    (async function initCompanyFromSession() {
-      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
-      if (!savedGstin) return;
-      const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
-      if (!error && data && data.gstin) applyDashboardCompany(data);
-    })();
 
     function fallbackBucketSeal(imgEl) {
       imgEl.onerror = null;
@@ -611,42 +590,14 @@
       return match ? match[0] : String(capStr).trim();
     }
 
-    async function fetchByMobileOnly() {
-      const statusEl = document.getElementById('statusMsg');
-      const mobile = document.getElementById('searchMobile').value.replace(/\D/g, '').trim();
-      document.getElementById('searchMobile').value = mobile;
-
-      if (!mobile) {
-        statusEl.textContent = 'Please enter a mobile number.';
-        return;
-      }
-
-      statusEl.textContent = `Fetching details for ${mobile}...`;
-
-      const lastTen = mobile.slice(-10);
-      const { data, error } = await supabaseClient
-        .from(TABLE_NAME)
-        .select('*')
-        .ilike('mobile_no', `%${lastTen}%`)
-        .order('created_at', { ascending: false })
-        .limit(1);
-
-      if (error) {
-        statusEl.textContent = `Error: ${error.message}`;
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        statusEl.textContent = `No record found for ${mobile}.`;
-        return;
-      }
-
-      const row = data[0];
+    function populatePcrRow(row, fallbackMobile = '') {
+      if (!row) return;
       const ownerName = (row.full_name || '').trim();
       const capValue = cleanCapacity(row.capacity);
+      const mobileVal = row.mobile_no || fallbackMobile;
 
       document.getElementById('f_owner_name').value = ownerName;
-      document.getElementById('f_mobile').value = row.mobile_no || mobile;
+      document.getElementById('f_mobile').value = mobileVal;
       document.getElementById('f_email').value = row.email_id || '';
       document.getElementById('f_address').value = buildAddress(row);
       document.getElementById('f_district').value = row.district || '';
@@ -676,13 +627,89 @@
         custSignImg.style.display = 'none';
       }
 
-      document.title = `Part_B_${ownerName || mobile}`.replace(/\s+/g, '_');
-      statusEl.textContent = `Loaded: ${ownerName || mobile} (${row.status || 'Pending'})`;
+      document.title = `Part_B_${ownerName || mobileVal}`.replace(/\s+/g, '_');
     }
+
+    function resolveConsumerMobile() {
+      const urlMobile = new URLSearchParams(window.location.search).get('mobile_no');
+      if (urlMobile) return String(urlMobile).replace(/\D/g, '').slice(-10);
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+        if (stored && stored.mobile_no) return String(stored.mobile_no).replace(/\D/g, '').slice(-10);
+      } catch (_) {}
+      return '';
+    }
+
+    async function fetchByMobileOnly(overrideMobile = '') {
+      const statusEl = document.getElementById('statusMsg');
+      const badgeEl = document.getElementById('selectedConsumerBadge');
+      const mobile = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || '')
+        .replace(/\D/g, '')
+        .slice(-10);
+
+      if (!mobile) {
+        badgeEl.textContent = 'CONSUMER MOBILE: NONE SELECTED';
+        statusEl.textContent = 'No consumer mobile selected in dashboard top bar.';
+        return;
+      }
+
+      activeConsumerMobile = mobile;
+      badgeEl.textContent = `CONSUMER MOBILE: ${mobile}`;
+      statusEl.textContent = `Fetching details for ${mobile}...`;
+
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+        if (stored && String(stored.mobile_no || '').replace(/\D/g, '').slice(-10) === mobile) {
+          populatePcrRow(stored, mobile);
+        }
+      } catch (_) {}
+
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select('*')
+        .ilike('mobile_no', `%${mobile}%`)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        statusEl.textContent = `Error: ${error.message}`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        statusEl.textContent = `No record found for ${mobile}.`;
+        return;
+      }
+
+      const row = data[0];
+      populatePcrRow(row, mobile);
+      statusEl.textContent = `Loaded: ${(row.full_name || '').trim() || mobile} (${row.status || 'Pending'})`;
+    }
+
+    window.addEventListener('message', async e => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+      if (e.data.type === 'QUOTATION_CONSUMER_PROFILE') {
+        const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+        if (e.data.consumer) populatePcrRow(e.data.consumer, mobile || '');
+        if (mobile) await fetchByMobileOnly(mobile);
+      }
+    });
 
     function generateSinglePagePDF() {
       window.print();
     }
+
+    (async function initPcrSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (savedGstin) {
+        const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', { p_gstin: savedGstin });
+        if (!error && data && data.gstin) applyDashboardCompany(data);
+      }
+      await fetchByMobileOnly();
+    })();
   </script>
   <script>
     document.addEventListener('contextmenu', (e) => e.preventDefault());
