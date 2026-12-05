@@ -482,7 +482,7 @@ textarea{resize:vertical;min-height:58px}
     </div>
 
     <div class="topbar-center">
-      <button type="button" class="btn btn-consumer-reg" onclick="window.open('rudhra_booking_form.html', '_blank', 'noopener')">⚡📝 CONSUMER REGISTRATION</button>
+      <button type="button" class="btn btn-consumer-reg" onclick="openExternalDocument('rudhra_booking_form.html', 'CONSUMER REGISTRATION')">⚡📝 CONSUMER REGISTRATION</button>
     </div>
 
     <div class="top-actions">
@@ -771,10 +771,6 @@ function showDashboard(){
 }
 
 function goHome(){ showDashboard(); }
-
-function openConsumerRegistration(){
-  openExternalDocument("rudhra_booking_form.html", "CONSUMER REGISTRATION");
-}
 
 function openExternalDocument(fileName, titleLabel){
   if(!currentCompany || !currentCompany.gstin){
