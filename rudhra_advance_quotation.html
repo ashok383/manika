@@ -56,13 +56,14 @@
       flex-wrap: wrap;
   }
 
-  .fetch-group input {
-      padding: 8px 12px;
-      border: 2px solid #94a3b8;
+  .consumer-badge {
+      padding: 7px 11px;
+      border: 1.5px solid #d4af37;
       border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      width: 220px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f3e5ab;
+      background: rgba(255, 255, 255, 0.08);
   }
 
   .btn {
@@ -257,12 +258,12 @@
 </head>
 <body>
 
-<!-- TOP TOOLBAR (NO SIDEBAR INPUT BOXES) -->
+<!-- TOP TOOLBAR (AUTO-LOADED FROM SELECTED/ENTERED CONSUMER MOBILE NO) -->
 <div class="top-controls">
   <div class="fetch-group">
-    <input id="search_mobile" type="tel" maxlength="15" placeholder="Enter Customer Mobile No" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchByMobile();}"/>
-    <button class="btn btn-fetch" id="fetchMobileBtn" onclick="fetchByMobile()">🔍 Fetch Customer</button>
-    <span class="fetch-status" id="fetchStatus">Click any text on the sheets below to edit directly</span>
+    <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+    <button class="btn btn-fetch" id="fetchMobileBtn" onclick="fetchByMobile()">🔄 Reload Consumer</button>
+    <span class="fetch-status" id="fetchStatus">Waiting for selected/entered consumer mobile number from dashboard top bar</span>
   </div>
   <div style="display:flex; gap:8px;">
     <button class="btn btn-add no-print" onclick="addBomItem()">+ Add BOM Row</button>
@@ -496,7 +497,10 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
   const SOLAR_TABLE = "rudhra_solar_bookings";
   const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+  const CONSUMER_SESSION_KEY = "quotation_selected_consumer_v2";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let activeConsumerMobile = "";
 
   let bomItems = [
     { desc: "Solar PV module: Bifacial/ADANI/PREMIER/WAREE/SATVIK/EQUIVALENT DCR/SET Module", qty: "-" },
@@ -561,7 +565,6 @@
     document.getElementById('out3_total_cost_head').textContent = `${kw} - ${cost}`;
   }
 
-  // Apply Logged-In Dashboard Company Details
   function applyDashboardCompany(c) {
     if (!c || !c.gstin) return;
     const comp = (c.company_name || "SRI RUDHRA SOLAR SOLUTIONS").toUpperCase();
@@ -601,88 +604,121 @@
     }
   }
 
-  window.addEventListener("message", e => {
-    if (e.data && e.data.type === "QUOTATION_COMPANY_PROFILE") applyDashboardCompany(e.data.company);
-  });
-
-  (async function initCompanyFromSession() {
-    const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
-    if (!savedGstin) return;
-    const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
-    if (!error && data && data.gstin) applyDashboardCompany(data);
-  })();
-
   function normalizeCapacity(value) {
     if (!value) return "";
     const raw = String(value).trim().toUpperCase();
     return /KW$/.test(raw) ? raw : raw.replace(/\s+/g, "") + "KW";
   }
 
-  async function fetchByMobile() {
-    const rawMobile = (document.getElementById("search_mobile").value || "").trim();
-    const cleanMobile = rawMobile.replace(/[^0-9]/g, "");
+  function populateFromRow(row) {
+    if (!row) return;
+    const regDate = row.created_at ? new Date(row.created_at).toLocaleDateString("en-IN") : "";
+    const kw = normalizeCapacity(row.capacity) || "3KW";
+    const addr1 = [row.house_no ? `House No: ${row.house_no}` : "", row.village ? `Village: ${row.village}` : ""].filter(Boolean).join(", ");
+    const addr2 = [row.mandal ? `Mandal: ${row.mandal}` : "", row.district ? `District: ${row.district}` : "", row.state ? `State: ${row.state}` : "", row.pincode ? `PIN: ${row.pincode}` : ""].filter(Boolean).join(", ");
+
+    document.getElementById("out_cust_name").textContent = row.full_name || "";
+    document.getElementById("out_cust_addr1").textContent = addr1;
+    document.getElementById("out_cust_addr2").textContent = addr2;
+    document.getElementById("out_cust_mobile").textContent = row.mobile_no || activeConsumerMobile;
+    document.getElementById("out_cust_email").textContent = row.email_id || "";
+    document.getElementById("out_cust_reg_date").textContent = regDate;
+    document.getElementById("out_kw").textContent = kw;
+
+    document.getElementById("out_salutation").textContent = document.getElementById("out_salutation").textContent.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw);
+    document.getElementById("out_bom_title").textContent = document.getElementById("out_bom_title").textContent.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw);
+    bomItems.forEach(item => item.desc = item.desc.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw));
+    renderBomTable();
+
+    syncText("out_kw", ["out_kw_p2", "out3_kw"]);
+    syncText("out_cust_name", ["out3_cust_name"]);
+    syncText("out_cust_mobile", ["out3_cust_mobile"]);
+    syncText("out_cust_email", ["out3_cust_email"]);
+    syncText("out_cust_reg_date", ["out_date_p2", "out3_date", "out3_cust_reg_date", "out3_advance_date", "out3_rec_date"]);
+    syncAddress();
+  }
+
+  function resolveConsumerMobile() {
+    const urlMobile = new URLSearchParams(window.location.search).get("mobile_no");
+    if (urlMobile) return String(urlMobile).replace(/\D/g, "").slice(-10);
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+      if (stored && stored.mobile_no) return String(stored.mobile_no).replace(/\D/g, "").slice(-10);
+    } catch (_) {}
+    return "";
+  }
+
+  async function fetchByMobile(overrideMobile = "") {
+    const cleanMobile = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || "")
+      .replace(/\D/g, "")
+      .slice(-10);
     const statusEl = document.getElementById("fetchStatus");
+    const badgeEl = document.getElementById("selectedConsumerBadge");
 
     if (!cleanMobile) {
-      statusEl.textContent = "Please enter a mobile number.";
+      badgeEl.textContent = "CONSUMER MOBILE: NONE SELECTED";
+      statusEl.textContent = "No consumer mobile selected in dashboard top bar.";
       return;
     }
 
+    activeConsumerMobile = cleanMobile;
+    badgeEl.textContent = `CONSUMER MOBILE: ${cleanMobile}`;
+
     const btn = document.getElementById("fetchMobileBtn");
     btn.disabled = true; btn.textContent = "Fetching...";
-    statusEl.textContent = "Searching Supabase...";
+    statusEl.textContent = `Fetching booking for ${cleanMobile}...`;
 
     try {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+        if (stored && String(stored.mobile_no || "").replace(/\D/g, "").slice(-10) === cleanMobile) {
+          populateFromRow(stored);
+        }
+      } catch (_) {}
+
       const { data, error } = await db
         .from(SOLAR_TABLE)
         .select("*")
-        .or(`mobile_no.eq.${cleanMobile},mobile_no.eq.${rawMobile}`)
+        .ilike("mobile_no", `%${cleanMobile}%`)
         .order("created_at", { ascending: false })
         .limit(1);
 
       if (error) throw error;
       if (!data || !data.length) {
-        statusEl.textContent = "No record found for this mobile number.";
+        statusEl.textContent = `No record found for mobile ${cleanMobile}.`;
         return;
       }
 
       const row = data[0];
-      const regDate = row.created_at ? new Date(row.created_at).toLocaleDateString("en-IN") : "";
-      const kw = normalizeCapacity(row.capacity) || "3KW";
-      const addr1 = [row.house_no ? `House No: ${row.house_no}` : "", row.village ? `Village: ${row.village}` : ""].filter(Boolean).join(", ");
-      const addr2 = [row.mandal ? `Mandal: ${row.mandal}` : "", row.district ? `District: ${row.district}` : "", row.state ? `State: ${row.state}` : "", row.pincode ? `PIN: ${row.pincode}` : ""].filter(Boolean).join(", ");
-
-      document.getElementById("out_cust_name").textContent = row.full_name || "";
-      document.getElementById("out_cust_addr1").textContent = addr1;
-      document.getElementById("out_cust_addr2").textContent = addr2;
-      document.getElementById("out_cust_mobile").textContent = row.mobile_no || rawMobile;
-      document.getElementById("out_cust_email").textContent = row.email_id || "";
-      document.getElementById("out_cust_reg_date").textContent = regDate;
-      document.getElementById("out_kw").textContent = kw;
-
-      // Update BOM & Proposal strings for capacity
-      document.getElementById("out_salutation").textContent = document.getElementById("out_salutation").textContent.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw);
-      document.getElementById("out_bom_title").textContent = document.getElementById("out_bom_title").textContent.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw);
-      bomItems.forEach(item => item.desc = item.desc.replace(/\b\d+(?:\.\d+)?\s*KW?\b/ig, kw));
-      renderBomTable();
-
-      // Sync to Page 2 & Page 3
-      syncText("out_kw", ["out_kw_p2", "out3_kw"]);
-      syncText("out_cust_name", ["out3_cust_name"]);
-      syncText("out_cust_mobile", ["out3_cust_mobile"]);
-      syncText("out_cust_email", ["out3_cust_email"]);
-      syncText("out_cust_reg_date", ["out_date_p2", "out3_date", "out3_cust_reg_date", "out3_advance_date", "out3_rec_date"]);
-      syncAddress();
-
-      statusEl.textContent = `Loaded: ${row.full_name} (${kw}) — Click any text on paper to edit`;
+      populateFromRow(row);
+      statusEl.textContent = `Loaded: ${row.full_name} (${normalizeCapacity(row.capacity) || "3KW"}) — Click any text on paper to edit`;
     } catch (err) {
       statusEl.textContent = "Fetch error: " + err.message;
     } finally {
-      btn.disabled = false; btn.textContent = "🔍 Fetch Customer";
+      btn.disabled = false; btn.textContent = "🔄 Reload Consumer";
     }
   }
 
+  window.addEventListener("message", e => {
+    if (!e.data || typeof e.data !== "object") return;
+    if (e.data.type === "QUOTATION_COMPANY_PROFILE") applyDashboardCompany(e.data.company);
+    if (e.data.type === "QUOTATION_CONSUMER_PROFILE") {
+      if (e.data.consumer) populateFromRow(e.data.consumer);
+      const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+      if (mobile) fetchByMobile(mobile);
+    }
+  });
+
   renderBomTable();
+
+  (async function initSessionData() {
+    const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+    if (savedGstin) {
+      const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
+      if (!error && data && data.gstin) applyDashboardCompany(data);
+    }
+    await fetchByMobile();
+  })();
 </script>
 <script>
 document.addEventListener("contextmenu", e => e.preventDefault());
