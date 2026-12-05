@@ -63,8 +63,73 @@ html, body{
   display:flex;
   align-items:center;
   justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
   flex:0 1 auto;
 }
+
+/* Consumer Quick Fetch Box in Topbar Center */
+.consumer-fetch-box{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(7, 25, 54, 0.85);
+  border:2px solid var(--gold);
+  border-radius:10px;
+  padding:4px 6px;
+  box-shadow:0 0 12px rgba(212,175,55,0.35);
+}
+.consumer-fetch-box input{
+  width:210px;
+  padding:7px 10px;
+  border:1.5px solid #38bdf8;
+  border-radius:7px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:0.6px;
+  background:#ffffff;
+  color:#0f172a;
+}
+.consumer-fetch-box input::placeholder{
+  color:#64748b;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+.btn-fetch-consumer{
+  background:linear-gradient(135deg, #fde047, #f59e0b);
+  color:#071936;
+  border:1.5px solid #fef08a;
+  border-radius:7px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:900;
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:0.4px;
+  white-space:nowrap;
+  box-shadow:0 2px 0 #78350f;
+}
+.btn-fetch-consumer:hover{filter:brightness(1.08)}
+.btn-fetch-consumer:active{transform:translateY(1px)}
+.btn-fetch-consumer:disabled{opacity:0.6;cursor:not-allowed}
+
+.consumer-loaded-pill{
+  background:rgba(4, 120, 87, 0.25);
+  border:1.5px solid #34d399;
+  color:#a7f3d0;
+  border-radius:20px;
+  padding:5px 11px;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+  display:none;
+}
+.consumer-loaded-pill.error{
+  background:rgba(185, 28, 28, 0.3);
+  border-color:#f87171;
+  color:#fecaca;
+}
+
 .brand{
   display:flex;
   align-items:center;
@@ -165,7 +230,7 @@ html, body{
   background:linear-gradient(135deg,#38bdf8,#0284c7,#1d4ed8);
   color:#ffffff;border-color:#bae6fd;
   box-shadow:0 0 11px rgba(56,189,248,.7),0 3px 0 #1e3a8a;
-  padding:9px 16px;
+  padding:9px 14px;
 }
 .btn-consumer-reg:hover{
   filter:brightness(1.1);
@@ -335,7 +400,7 @@ textarea{resize:vertical;min-height:58px}
   box-shadow:0 0 12px rgba(212,175,55,.75),0 0 26px rgba(34,211,238,.3),0 14px 35px rgba(0,0,0,.32);
 }
 
-@media(max-width:1120px){
+@media(max-width:1220px){
   .topbar-center{order:3;width:100%;justify-content:center}
   .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -343,7 +408,9 @@ textarea{resize:vertical;min-height:58px}
   .topbar{padding:10px 12px}
   .topbar-inner{align-items:flex-start}
   .topbar-left{width:100%;justify-content:space-between}
-  .topbar-center{order:unset;width:auto}
+  .topbar-center{order:3;width:100%;justify-content:center}
+  .consumer-fetch-box{width:100%}
+  .consumer-fetch-box input{flex:1;width:auto}
   .brand img{width:44px;height:44px}
   .brand h1{white-space:normal;line-height:1.15}
   .brand p{white-space:normal;line-height:1.25}
@@ -482,6 +549,20 @@ textarea{resize:vertical;min-height:58px}
     </div>
 
     <div class="topbar-center">
+      <!-- CONSUMER MOBILE ENTRY BOX IN MIDDLE OF TOP BAR -->
+      <div class="consumer-fetch-box">
+        <input
+          type="tel"
+          id="topConsumerMobileInput"
+          maxlength="10"
+          inputmode="numeric"
+          placeholder="Enter Consumer Mobile No"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); fetchConsumerByMobile(); }"
+        >
+        <button type="button" id="fetchConsumerBtn" class="btn-fetch-consumer" onclick="fetchConsumerByMobile()">🔍 FETCH</button>
+      </div>
+      <div id="consumerLoadedPill" class="consumer-loaded-pill"></div>
+
       <button type="button" class="btn btn-consumer-reg" onclick="openExternalDocument('rudhra_booking_form.html', 'CONSUMER REGISTRATION')">⚡📝 CONSUMER REGISTRATION</button>
     </div>
 
@@ -563,12 +644,15 @@ textarea{resize:vertical;min-height:58px}
 <script>
 const SUPABASE_URL = "https://gzqevoudbwttcdeglish.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN";
+const BOOKINGS_TABLE = "rudhra_solar_bookings";
 const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+const CONSUMER_SESSION_KEY = "quotation_selected_consumer_v2";
 const SESSION_EXPIRY_KEY = "quotation_session_expires_at_v2";
 const AUTO_LOGOUT_MS = 60 * 60 * 1000; // 1 hour
 
 let db = null;
 let currentCompany = null;
+let currentConsumer = null;
 let logoutTimeoutId = null;
 let countdownIntervalId = null;
 const $ = id => document.getElementById(id);
@@ -596,6 +680,89 @@ function fileToDataUrl(file){
     r.onerror = () => rej(new Error("Failed to read " + file.name));
     r.readAsDataURL(file);
   });
+}
+
+/* =========================================
+   FETCH CONSUMER BY MOBILE (FROM RUDHRA_ADMIN TABLE)
+========================================= */
+function showConsumerPill(message, isError = false){
+  const pill = $("consumerLoadedPill");
+  if (!pill) return;
+  pill.textContent = message;
+  pill.classList.toggle("error", isError);
+  pill.style.display = "inline-block";
+}
+
+function sendContextToActiveFrame(){
+  const frame = $("externalDocumentFrame");
+  if (!frame || !frame.contentWindow || frame.src === "about:blank") return;
+  try {
+    if (currentCompany) {
+      frame.contentWindow.postMessage({
+        type: "QUOTATION_COMPANY_PROFILE",
+        company: currentCompany
+      }, "*");
+    }
+    if (currentConsumer) {
+      frame.contentWindow.postMessage({
+        type: "QUOTATION_CONSUMER_PROFILE",
+        consumer: currentConsumer,
+        mobile_no: currentConsumer.mobile_no
+      }, "*");
+    }
+  } catch (err) {
+    console.warn("postMessage failed:", err);
+  }
+}
+
+async function fetchConsumerByMobile(){
+  if (!db) return showConsumerPill("Supabase not connected", true);
+
+  const rawInput = ($("topConsumerMobileInput").value || "").replace(/\D/g, "");
+  if (rawInput.length < 10) {
+    showConsumerPill("Enter valid 10-digit Mobile No", true);
+    $("topConsumerMobileInput").focus();
+    return;
+  }
+
+  const mobileNo = rawInput.slice(-10);
+  $("topConsumerMobileInput").value = mobileNo;
+
+  const btn = $("fetchConsumerBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳...";
+  showConsumerPill("Fetching consumer...", false);
+
+  try {
+    const { data, error } = await db
+      .from(BOOKINGS_TABLE)
+      .select("*")
+      .eq("mobile_no", mobileNo)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      currentConsumer = null;
+      sessionStorage.removeItem(CONSUMER_SESSION_KEY);
+      showConsumerPill("No consumer found: " + mobileNo, true);
+      return;
+    }
+
+    currentConsumer = data[0];
+    sessionStorage.setItem(CONSUMER_SESSION_KEY, JSON.stringify(currentConsumer));
+    showConsumerPill(`✅ ${currentConsumer.full_name || "Consumer"} (${currentConsumer.capacity || mobileNo})`, false);
+
+    // Push consumer details immediately into any currently open dashboard form
+    sendContextToActiveFrame();
+  } catch (err) {
+    console.error(err);
+    showConsumerPill("Fetch error: " + (err.message || "Failed"), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔍 FETCH";
+  }
 }
 
 /* =========================================
@@ -656,8 +823,12 @@ function closeAuthModal(){ $("authOverlay").classList.add("hidden"); }
 function logoutCompany(reasonMessage){
   clearAutoLogoutTimer();
   sessionStorage.removeItem(COMPANY_SESSION_KEY);
+  sessionStorage.removeItem(CONSUMER_SESSION_KEY);
   sessionStorage.removeItem(SESSION_EXPIRY_KEY);
   currentCompany = null;
+  currentConsumer = null;
+  $("topConsumerMobileInput").value = "";
+  $("consumerLoadedPill").style.display = "none";
   $("dashboardView").classList.add("view-hidden");
   $("externalDocumentWorkspace").classList.add("view-hidden");
   $("externalDocumentFrame").src = "about:blank";
@@ -784,20 +955,32 @@ function openExternalDocument(fileName, titleLabel){
   const frame = $("externalDocumentFrame");
   frame.title = titleLabel || "Embedded Form";
   frame.onload = function(){
-    try{
-      frame.contentWindow.postMessage({
-        type: "QUOTATION_COMPANY_PROFILE",
-        company: currentCompany
-      }, "*");
-    }catch(err){ console.warn("postMessage failed:", err); }
+    sendContextToActiveFrame();
   };
-  frame.src = fileName;
+
+  // Append consumer mobile as query parameter so forms without postMessage listeners can also read it
+  const targetUrl = currentConsumer && currentConsumer.mobile_no
+    ? `${fileName}?mobile_no=${encodeURIComponent(currentConsumer.mobile_no)}`
+    : fileName;
+
+  frame.src = targetUrl;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
 async function initialize(){
   const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
   const savedExpiry = Number(sessionStorage.getItem(SESSION_EXPIRY_KEY) || 0);
+  const savedConsumerRaw = sessionStorage.getItem(CONSUMER_SESSION_KEY);
+
+  if (savedConsumerRaw) {
+    try {
+      currentConsumer = JSON.parse(savedConsumerRaw);
+      if (currentConsumer && currentConsumer.mobile_no) {
+        $("topConsumerMobileInput").value = currentConsumer.mobile_no;
+        showConsumerPill(`✅ ${currentConsumer.full_name || "Consumer"} (${currentConsumer.capacity || currentConsumer.mobile_no})`, false);
+      }
+    } catch (_) {}
+  }
 
   if (savedGstin && savedExpiry && Date.now() >= savedExpiry) {
     logoutCompany("Session expired after 1 hour. Please log in again.");
