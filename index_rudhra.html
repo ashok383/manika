@@ -59,6 +59,12 @@ html, body{
   min-width:0;
   flex:1 1 auto;
 }
+.topbar-center{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 1 auto;
+}
 .brand{
   display:flex;
   align-items:center;
@@ -87,6 +93,7 @@ html, body{
 .top-actions{
   display:flex;
   align-items:center;
+  justify-content:flex-end;
   gap:8px;
   flex-wrap:wrap;
 }
@@ -113,9 +120,30 @@ html, body{
 }
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
 .btn:disabled{opacity:0.6;cursor:not-allowed}
-.btn-primary{background:linear-gradient(135deg, var(--navy-mid), var(--teal-dark));color:white;flex:1}
+.btn-primary{
+  background:linear-gradient(135deg, #2563eb, var(--navy-mid), var(--teal-dark));
+  color:#ffffff;
+  border-color:#93c5fd;
+  box-shadow:0 0 12px rgba(59,130,246,.45),0 3px 0 #071936;
+  flex:1;
+  padding:11px 16px;
+  font-size:12.5px;
+}
+.btn-primary:hover{
+  filter:brightness(1.08);
+  box-shadow:0 0 18px rgba(96,165,250,.75),0 3px 0 #071936;
+}
 .btn-light{background:#e2e8f0;color:#0f172a}
-.btn-gold{background:linear-gradient(135deg, #f59e0b, #d97706);color:#000}
+.btn-gold{
+  background:linear-gradient(135deg, #fde047, #f59e0b, #d97706);
+  color:#071936;
+  border-color:#fef08a;
+  box-shadow:0 0 12px rgba(251,191,36,.45),0 3px 0 #78350f;
+}
+.btn-gold:hover{
+  filter:brightness(1.06);
+  box-shadow:0 0 18px rgba(253,224,71,.75),0 3px 0 #78350f;
+}
 .btn-pink{
   background:linear-gradient(135deg, #f472b6, var(--pink-logout), var(--pink-dark));
   color:#ffffff;
@@ -133,50 +161,114 @@ html, body{
   box-shadow:0 0 8px rgba(34,197,94,.65),0 3px 0 #064e3b;
 }
 .btn-home:hover{filter:brightness(1.12);box-shadow:0 0 16px rgba(34,197,94,.9),0 3px 0 #064e3b}
-
-.field{margin-bottom:11px}
-label{display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;color:var(--navy-dark);text-transform:uppercase}
-input,textarea{
-  width:100%;padding:8px 10px;
-  border:2px solid #94a3b8;border-radius:6px;
-  font-size:13px;font-weight:700;
-  background:#f8fafc;color:#000;font-family:inherit;
+.btn-consumer-reg{
+  background:linear-gradient(135deg,#38bdf8,#0284c7,#1d4ed8);
+  color:#ffffff;border-color:#bae6fd;
+  box-shadow:0 0 11px rgba(56,189,248,.7),0 3px 0 #1e3a8a;
+  padding:9px 16px;
 }
-input:focus,textarea:focus{outline:none;border-color:var(--navy-mid);background:#fff;box-shadow:0 0 0 3px rgba(15,44,89,0.15)}
-textarea{resize:vertical;min-height:54px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-consumer-reg:hover{
+  filter:brightness(1.1);
+  box-shadow:0 0 18px rgba(125,211,252,.95),0 3px 0 #1e3a8a;
+}
 
-.status{margin-top:9px;padding:9px;border-radius:6px;font-size:12px;font-weight:800;border:1.5px solid transparent}
+.field{margin-bottom:12px}
+label{display:block;font-size:11px;font-weight:800;margin-bottom:5px;color:#0f2c59;text-transform:uppercase;letter-spacing:0.4px}
+input,textarea{
+  width:100%;padding:9px 12px;
+  border:2px solid #cbd5e1;border-radius:8px;
+  font-size:13px;font-weight:700;
+  background:#f8fafc;color:#0f172a;font-family:inherit;
+  transition:border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+input:focus,textarea:focus{outline:none;border-color:#0284c7;background:#ffffff;box-shadow:0 0 0 3px rgba(2,132,199,0.18)}
+textarea{resize:vertical;min-height:58px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+.status{margin-top:11px;padding:10px 12px;border-radius:8px;font-size:12px;font-weight:800;border:1.5px solid transparent}
 .status.success{background:#dcfce7;color:#14532d;border-color:#16a34a}
 .status.error{background:#fee2e2;color:#7f1d1d;border-color:#dc2626}
-.status.info{background:#dbeafe;color:#1e3a8a;border-color:#2563eb}
+.status.info{background:#eff6ff;color:#1e3a8a;border-color:#93c5fd}
 
-/* ================= LOGIN OVERLAY MODAL ================= */
+/* ================= ATTRACTIVE LOGIN OVERLAY MODAL ================= */
 .auth-overlay{
-  position:fixed;inset:0;background:rgba(7, 25, 54, 0.92);
-  backdrop-filter:blur(6px);z-index:9999;
+  position:fixed;inset:0;
+  background:radial-gradient(circle at top, rgba(15,44,89,0.88), rgba(7,15,32,0.96));
+  backdrop-filter:blur(10px);z-index:9999;
   display:flex;align-items:center;justify-content:center;
-  padding:14px;overflow-y:auto;
+  padding:16px;overflow-y:auto;
 }
 .auth-overlay.hidden{display:none}
 .auth-card{
-  background:#ffffff;border:4px solid var(--gold);border-radius:14px;
-  width:100%;max-width:520px;overflow:hidden;
-  box-shadow:0 25px 60px rgba(0,0,0,0.65);margin:auto;
+  background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border:3px solid var(--gold);
+  border-radius:20px;
+  width:100%;max-width:540px;overflow:hidden;
+  box-shadow:0 0 28px rgba(212,175,55,0.35), 0 28px 65px rgba(0,0,0,0.72);
+  margin:auto;
 }
 .auth-card-head{
-  background:linear-gradient(90deg, var(--navy-dark), var(--navy-mid), var(--teal-dark));
-  color:#fff;padding:16px 20px;border-bottom:4px solid var(--gold);
+  background:linear-gradient(135deg, #06142b 0%, #0f2c59 55%, #004744 100%);
+  color:#fff;padding:20px 22px;border-bottom:3px solid var(--gold);
+  position:relative;
 }
-.auth-card-head h2{margin:0;font-size:18px;font-weight:900;color:var(--gold-light)}
-.auth-card-head p{margin:5px 0 0;font-size:12px;color:#e2e8f0;font-weight:600}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#0f172a;border-bottom:3px solid var(--navy-dark)}
+.auth-badge-row{
+  display:flex;align-items:center;gap:12px;
+}
+.auth-emblem{
+  width:46px;height:46px;border-radius:12px;
+  background:linear-gradient(135deg, #fde047, #f59e0b);
+  color:#071936;display:grid;place-items:center;
+  font-size:22px;font-weight:900;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(245,158,11,0.45);
+}
+.auth-card-head h2{margin:0;font-size:19px;font-weight:900;color:#fef08a;letter-spacing:0.4px}
+.auth-card-head p{margin:4px 0 0;font-size:12px;color:#dbeafe;font-weight:600;line-height:1.4}
+
+.auth-tabs{
+  display:grid;grid-template-columns:1fr 1fr;
+  background:#0f172a;padding:6px;gap:6px;
+  border-bottom:2px solid #e2e8f0;
+}
 .auth-tab{
-  padding:11px;border:0;background:#1e293b;color:#cbd5e1;
-  font-weight:900;font-size:12px;cursor:pointer;letter-spacing:0.5px;text-transform:uppercase;
+  padding:10px 12px;border:0;border-radius:10px;
+  background:transparent;color:#94a3b8;
+  font-weight:900;font-size:12px;cursor:pointer;
+  letter-spacing:0.5px;text-transform:uppercase;
+  transition:all 0.2s ease;
 }
-.auth-tab.active{background:#ffffff;color:var(--navy-dark);border-bottom:3px solid var(--crimson)}
-.auth-body{padding:18px 20px;max-height:78vh;overflow-y:auto}
+.auth-tab:hover{color:#f8fafc;background:rgba(255,255,255,0.06)}
+.auth-tab.active{
+  background:linear-gradient(135deg, #f59e0b, #d97706);
+  color:#071936;
+  box-shadow:0 3px 10px rgba(245,158,11,0.35);
+}
+.auth-body{padding:20px 22px 22px;max-height:76vh;overflow-y:auto}
+
+.gstin-helper-box{
+  background:#f1f5f9;
+  border:1.5px dashed #94a3b8;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:14px;
+  font-size:11.5px;
+  color:#334155;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.gstin-chip{
+  background:#0f2c59;
+  color:#fef08a;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0.6px;
+}
 
 /* ================= DASHBOARD VIEW ================= */
 .view-hidden{display:none !important}
@@ -243,13 +335,15 @@ textarea{resize:vertical;min-height:54px}
   box-shadow:0 0 12px rgba(212,175,55,.75),0 0 26px rgba(34,211,238,.3),0 14px 35px rgba(0,0,0,.32);
 }
 
-@media(max-width:1100px){
+@media(max-width:1120px){
+  .topbar-center{order:3;width:100%;justify-content:center}
   .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:768px){
   .topbar{padding:10px 12px}
   .topbar-inner{align-items:flex-start}
   .topbar-left{width:100%;justify-content:space-between}
+  .topbar-center{order:unset;width:auto}
   .brand img{width:44px;height:44px}
   .brand h1{white-space:normal;line-height:1.15}
   .brand p{white-space:normal;line-height:1.25}
@@ -273,29 +367,38 @@ textarea{resize:vertical;min-height:54px}
 </head>
 <body>
 
-<!-- ================= GSTIN LOGIN & REGISTRATION MODAL ================= -->
+<!-- ================= ATTRACTIVE GSTIN LOGIN & REGISTRATION MODAL ================= -->
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
     <div class="auth-card-head">
-      <h2>COMPANY GSTIN LOGIN</h2>
-      <p>Enter your 15-character GSTIN to load company profile, logo, seal, and bank details.</p>
+      <div class="auth-badge-row">
+        <div class="auth-emblem">☀️</div>
+        <div>
+          <h2>COMPANY GSTIN WORKSPACE</h2>
+          <p>Sign in with your 15-character GSTIN to load company branding, seal, and solar tools.</p>
+        </div>
+      </div>
     </div>
 
     <div class="auth-tabs">
-      <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">GSTIN Login</button>
-      <button type="button" id="tabRegBtn" class="auth-tab" onclick="switchAuthTab('register')">Register Company</button>
+      <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">🔐 GSTIN Login</button>
+      <button type="button" id="tabRegBtn" class="auth-tab" onclick="switchAuthTab('register')">🏢 Register Company</button>
     </div>
 
     <!-- LOGIN FORM -->
     <form id="gstinLoginForm" class="auth-body" onsubmit="handleCompanyLogin(event)">
+      <div class="gstin-helper-box">
+        <span>15-Character Format</span>
+        <span class="gstin-chip">22AAAAA0000A1Z5</span>
+      </div>
       <div class="field">
-        <label>Company GSTIN (15 Characters)</label>
-        <input id="loginGstin" type="text" maxlength="15" placeholder="e.g. 36APAPB0361C1ZS" style="text-transform:uppercase" required>
+        <label>Company GSTIN</label>
+        <input id="loginGstin" type="text" maxlength="15" placeholder="e.g. 36APAPB0361C1ZS" style="text-transform:uppercase;letter-spacing:1.2px;font-size:14px;padding:11px 13px" required>
       </div>
-      <div style="display:flex;gap:10px;margin-top:14px">
-        <button type="submit" id="loginSubmitBtn" class="btn btn-primary">FETCH COMPANY BY GSTIN</button>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary">🚀 FETCH COMPANY BY GSTIN</button>
       </div>
-      <div id="authStatus" class="status info">Enter the registered company GSTIN.</div>
+      <div id="authStatus" class="status info">Enter the registered company GSTIN to continue.</div>
     </form>
 
     <!-- REGISTER NEW COMPANY FORM -->
@@ -356,8 +459,8 @@ textarea{resize:vertical;min-height:54px}
           <input id="regSealFile" type="file" accept="image/*" required>
         </div>
       </div>
-      <div style="display:flex;gap:10px;margin-top:12px">
-        <button type="submit" id="regSubmitBtn" class="btn btn-gold" style="flex:1">REGISTER & LOAD COMPANY</button>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button type="submit" id="regSubmitBtn" class="btn btn-gold" style="flex:1">✨ REGISTER & LOAD COMPANY</button>
       </div>
       <div id="regStatus" class="status info">Select a company logo and seal image.</div>
     </form>
@@ -377,6 +480,11 @@ textarea{resize:vertical;min-height:54px}
         </div>
       </div>
     </div>
+
+    <div class="topbar-center">
+      <button type="button" class="btn btn-consumer-reg" onclick="window.open('rudhra_booking_form.html', '_blank', 'noopener')">⚡📝 CONSUMER REGISTRATION</button>
+    </div>
+
     <div class="top-actions">
       <div class="top-pill" id="sessionPill">SUPABASE CONNECTED</div>
       <div class="top-pill" id="logoutTimerPill">AUTO LOGOUT: 01:00:00</div>
@@ -397,7 +505,7 @@ textarea{resize:vertical;min-height:54px}
   </div>
 
   <div class="module-grid">
-    <button class="module-card" type="button" onclick="openExternalDocument('rudhra_booking_form.html', 'CUSTOMER PROFILE UPDATE')">
+    <button class="module-card" type="button" onclick="openExternalDocument('rudhra_admin.html', 'CUSTOMER PROFILE UPDATE')">
       <div class="module-icon">👤</div>
       <div><h3>👤 UPDATE CUSTOMER</h3><p>Search by mobile number and edit customer address, capacity, or contact details.</p></div>
       <div class="module-open">OPEN FORM →</div>
@@ -607,7 +715,7 @@ async function handleCompanyLogin(e){
   } catch(err){
     showAuthStatus("authStatus", err.message || "Lookup failed.", "error");
   } finally{
-    btn.disabled = false; btn.textContent = "FETCH COMPANY BY GSTIN";
+    btn.disabled = false; btn.textContent = "🚀 FETCH COMPANY BY GSTIN";
   }
 }
 
@@ -650,7 +758,7 @@ async function handleCompanyRegister(e){
   } catch(err){
     showAuthStatus("regStatus", err.message || "Registration failed.", "error");
   } finally{
-    btn.disabled = false; btn.textContent = "REGISTER & LOAD COMPANY";
+    btn.disabled = false; btn.textContent = "✨ REGISTER & LOAD COMPANY";
   }
 }
 
@@ -663,6 +771,10 @@ function showDashboard(){
 }
 
 function goHome(){ showDashboard(); }
+
+function openConsumerRegistration(){
+  openExternalDocument("rudhra_booking_form.html", "CONSUMER REGISTRATION");
+}
 
 function openExternalDocument(fileName, titleLabel){
   if(!currentCompany || !currentCompany.gstin){
