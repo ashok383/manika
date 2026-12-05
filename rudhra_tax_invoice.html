@@ -54,21 +54,14 @@ body{
   flex-wrap:wrap;
 }
 
-.control-bar input{
-  width:215px;
+.consumer-badge{
+  background:rgba(255,255,255,0.12);
+  border:1.5px solid var(--gold);
+  color:var(--gold-light);
+  border-radius:7px;
   padding:8px 12px;
-  border:2px solid #94a3b8;
-  border-radius:6px;
-  font-size:13px;
+  font-size:12px;
   font-weight:800;
-  background:#ffffff;
-  color:#0f172a;
-  font-family:inherit;
-}
-
-.control-bar input:focus{
-  outline:none;
-  border-color:var(--gold);
 }
 
 .btn{
@@ -529,22 +522,16 @@ body{
 
 <body>
 
-<!-- ================= TOP MOBILE FETCH & PRINT BAR ================= -->
+<!-- ================= TOP CONSUMER AUTO-FETCH & PRINT BAR ================= -->
 <div class="control-bar">
   <div class="control-left">
-    <input
-      id="searchMobile"
-      type="tel"
-      maxlength="15"
-      placeholder="Enter 10-digit Mobile Number"
-      onkeydown="if(event.key==='Enter'){event.preventDefault();fetchBooking();}"
-    />
-    <button class="btn btn-fetch" id="fetchBtn" type="button" onclick="fetchBooking()">FETCH BY MOBILE</button>
+    <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+    <button class="btn btn-fetch" id="fetchBtn" type="button" onclick="loadConsumerBooking()">RELOAD CONSUMER</button>
     <button class="btn btn-clear" type="button" onclick="clearCustomerFields()">CLEAR CUSTOMER</button>
   </div>
   <button class="btn btn-gold" type="button" onclick="window.print()">PRINT / SAVE A4 PDF</button>
   <div class="status-line" id="dbStatus">
-    Enter customer mobile number to fetch booking • Click any field on the invoice to edit directly
+    Waiting for selected/entered consumer mobile number from dashboard top bar • Click any field to edit
   </div>
 </div>
 
@@ -705,9 +692,11 @@ const SUPABASE_URL = "https://gzqevoudbwttcdeglish.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN";
 const TABLE_NAME = "rudhra_solar_bookings";
 const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+const CONSUMER_SESSION_KEY = "quotation_selected_consumer_v2";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
+let activeConsumerMobile = "";
 
 function safeText(id, value) {
   const el = $(id);
@@ -783,7 +772,6 @@ function applyDashboardCompany(c) {
     safeText("invPhoneBar", c.mobile_no.trim());
   }
 
-  // Bank Details Sync from Dashboard Company Profile
   safeText("bankAccountName", (c.bank_account_name || c.account_name || compName).toUpperCase());
   if (c.bank_account_no || c.account_no) {
     safeText("bankAccountNo", (c.bank_account_no || c.account_no).trim());
@@ -815,83 +803,116 @@ function applyDashboardCompany(c) {
   showStatus(`Active Company & Bank Synced: ${compName} (${gstin}) • Click any field to edit`);
 }
 
-window.addEventListener("message", e => {
-  if (e.data && e.data.type === "QUOTATION_COMPANY_PROFILE") {
-    applyDashboardCompany(e.data.company);
-  }
-});
+function populateInvoiceFromBooking(c) {
+  if (!c) return;
+  safeText("outCustomer", c.full_name || "");
+  safeText("outHouse", c.house_no || "");
+  safeText("outVillage", c.village || "");
+  safeText("outMandal", c.mandal || "");
+  safeText("outDistrict", c.district || "");
+  safeText("outState", c.state || "Telangana");
+  safeText("outPin", c.pincode || "");
+  safeText("outMobile", c.mobile_no || "");
+  safeText("outEmail", c.email_id || "");
+  safeText("outCapacity", c.capacity || "");
+  safeText("outAgent", c.agent_name || "");
 
-(async function initCompanyFromSession() {
-  const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
-  if (!savedGstin) return;
-  const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
-  if (!error && data && data.gstin) {
-    applyDashboardCompany(data);
-  }
-})();
+  const capLine = c.capacity ? `\nSOLAR SYSTEM CAPACITY: ${c.capacity}` : "";
+  $("outItem1").innerHTML = escapeHTML(`ADANI SOLAR PV MODULES\nPOLYCAB SOLAR INVERTER${capLine}`).replace(/\n/g, "<br>");
 
-/* =========================================
-   FETCH CUSTOMER BY MOBILE NUMBER ONLY
-========================================= */
-async function fetchBooking() {
-  const rawMobile = $("searchMobile").value.trim();
-  const digits = rawMobile.replace(/\D/g, "");
+  if (c.mobile_no) {
+    activeConsumerMobile = String(c.mobile_no).replace(/\D/g, "").slice(-10);
+    safeText("selectedConsumerBadge", `CONSUMER MOBILE: ${activeConsumerMobile}`);
+  }
+}
+
+function resolveConsumerMobile() {
+  const urlMobile = new URLSearchParams(window.location.search).get("mobile_no");
+  if (urlMobile) {
+    return String(urlMobile).replace(/\D/g, "").slice(-10);
+  }
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+    if (stored && stored.mobile_no) {
+      return String(stored.mobile_no).replace(/\D/g, "").slice(-10);
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function loadConsumerBooking(overrideMobile = "") {
+  const digits = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || "")
+    .replace(/\D/g, "")
+    .slice(-10);
 
   if (!digits) {
-    showStatus("Please enter a valid 10-digit mobile number.");
-    $("searchMobile").focus();
+    safeText("selectedConsumerBadge", "CONSUMER MOBILE: NONE SELECTED");
+    showStatus("No consumer mobile selected in top bar. Enter a consumer mobile number on the dashboard top bar.");
     return;
   }
 
+  activeConsumerMobile = digits;
+  safeText("selectedConsumerBadge", `CONSUMER MOBILE: ${digits}`);
+
   const btn = $("fetchBtn");
   btn.disabled = true;
-  btn.textContent = "FETCHING...";
-  showStatus(`Searching booking for ${digits}...`);
+  btn.textContent = "LOADING...";
+  showStatus(`Fetching booking for consumer mobile ${digits}...`);
 
   try {
-    const lastTen = digits.slice(-10);
+    // If full booking object is already stored in sessionStorage for this mobile, populate immediately
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+      if (stored && String(stored.mobile_no || "").replace(/\D/g, "").slice(-10) === digits) {
+        populateInvoiceFromBooking(stored);
+      }
+    } catch (_) {}
+
     const { data, error } = await db
       .from(TABLE_NAME)
       .select("id, created_at, capacity, agent_name, full_name, mobile_no, email_id, house_no, village, mandal, pincode, district, state")
-      .ilike("mobile_no", `%${lastTen}%`)
+      .ilike("mobile_no", `%${digits}%`)
       .order("created_at", { ascending: false })
       .limit(1);
 
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      showStatus(`No booking found for mobile number: ${rawMobile}`);
+      showStatus(`No booking found for consumer mobile: ${digits}`);
       return;
     }
 
-    const c = data[0];
-    safeText("outCustomer", c.full_name || "");
-    safeText("outHouse", c.house_no || "");
-    safeText("outVillage", c.village || "");
-    safeText("outMandal", c.mandal || "");
-    safeText("outDistrict", c.district || "");
-    safeText("outState", c.state || "Telangana");
-    safeText("outPin", c.pincode || "");
-    safeText("outMobile", c.mobile_no || "");
-    safeText("outEmail", c.email_id || "");
-    safeText("outCapacity", c.capacity || "");
-    safeText("outAgent", c.agent_name || "");
-
-    const capLine = c.capacity ? `\nSOLAR SYSTEM CAPACITY: ${c.capacity}` : "";
-    $("outItem1").innerHTML = escapeHTML(`ADANI SOLAR PV MODULES\nPOLYCAB SOLAR INVERTER${capLine}`).replace(/\n/g, "<br>");
-
-    showStatus(`Loaded: ${c.full_name} (${c.mobile_no}) • Click any field on the invoice to edit`);
+    const booking = data[0];
+    populateInvoiceFromBooking(booking);
+    showStatus(`Loaded: ${booking.full_name} (${booking.mobile_no}) • Click any field on the invoice to edit`);
   } catch (error) {
     console.error("Booking fetch error:", error);
     showStatus("Database error: " + (error.message || "Unable to fetch booking."));
   } finally {
     btn.disabled = false;
-    btn.textContent = "FETCH BY MOBILE";
+    btn.textContent = "RELOAD CONSUMER";
   }
 }
 
+window.addEventListener("message", e => {
+  if (!e.data || typeof e.data !== "object") return;
+  if (e.data.type === "QUOTATION_COMPANY_PROFILE") {
+    applyDashboardCompany(e.data.company);
+  }
+  if (e.data.type === "QUOTATION_CONSUMER_PROFILE") {
+    if (e.data.consumer) {
+      populateInvoiceFromBooking(e.data.consumer);
+    }
+    const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+    if (mobile) {
+      loadConsumerBooking(mobile);
+    }
+  }
+});
+
 function clearCustomerFields() {
-  $("searchMobile").value = "";
+  activeConsumerMobile = "";
+  safeText("selectedConsumerBadge", "CONSUMER MOBILE: CLEARED");
   [
     "outCustomer", "outHouse", "outVillage", "outMandal",
     "outDistrict", "outPin", "outMobile", "outEmail",
@@ -901,7 +922,7 @@ function clearCustomerFields() {
   showStatus("Customer fields cleared • Company & Bank details retained");
 }
 
-function initialize() {
+async function initialize() {
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -910,6 +931,16 @@ function initialize() {
   safeText("outDate", `${dd}-${mm}-${yyyy}`);
   safeText("outInvoice", `SRSS-${yyyy}${mm}${dd}`);
   recalcTotals();
+
+  const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+  if (savedGstin) {
+    const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
+    if (!error && data && data.gstin) {
+      applyDashboardCompany(data);
+    }
+  }
+
+  await loadConsumerBooking();
 }
 
 initialize();
