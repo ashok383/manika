@@ -44,13 +44,14 @@
       flex-wrap: wrap;
     }
 
-    .controls input {
-      padding: 8px 12px;
-      border: 2px solid #94a3b8;
+    .consumer-badge {
+      padding: 7px 11px;
+      border: 1.5px solid #d4af37;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: bold;
-      width: 230px;
+      color: #f3e5ab;
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .controls button {
@@ -289,15 +290,9 @@
   <!-- Control Panel -->
   <div class="controls">
     <div class="controls-left">
-      <input
-        type="tel"
-        id="mobile-input"
-        placeholder="Enter Mobile Number (e.g. 9550431332)"
-        maxlength="15"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();fetchByMobile();}"
-      />
-      <button class="btn-fetch" onclick="fetchByMobile()">Fetch by Mobile</button>
-      <span class="status" id="status-msg">Ready • Vendor synced with Dashboard</span>
+      <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+      <button class="btn-fetch" onclick="fetchByMobile()">Reload Consumer</button>
+      <span class="status" id="status-msg">Waiting for selected/entered consumer mobile number</span>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn-print" onclick="window.print()">Print</button>
@@ -479,14 +474,15 @@
   </div>
 
   <script>
-    // 1. INITIALIZE SUPABASE CLIENT
     const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
     const STORAGE_BUCKET = 'rudhra-docs';
     const COMPANY_SESSION_KEY = 'quotation_selected_gstin_v2';
+    const CONSUMER_SESSION_KEY = 'quotation_selected_consumer_v2';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let activeSealUrl = 'rudhra_seal.jpeg';
+    let activeConsumerMobile = '';
 
     function ensureSecondPartySeal() {
       const sealImg = document.getElementById('second_party_signature');
@@ -499,7 +495,6 @@
       }
     }
 
-    // Sync inline edits from Page 1 blanks to Page 4 party table
     function syncPartyFields() {
       document.getElementById('table_first_party_name').textContent = document.getElementById('consumer_name').textContent;
       document.getElementById('table_first_party_consumer_no').textContent = document.getElementById('electricity_consumer_no').textContent;
@@ -509,7 +504,6 @@
       document.getElementById('table_first_party_pincode').textContent = document.getElementById('consumer_pincode').textContent;
     }
 
-    // 2. LOAD LOGGED-IN DASHBOARD GST COMPANY DETAILS
     function applyDashboardCompany(c) {
       if (!c || !c.gstin) return;
 
@@ -538,39 +532,10 @@
         activeSealUrl = c.seal_data_url;
         ensureSecondPartySeal();
       }
-
-      const statusEl = document.getElementById('status-msg');
-      if (statusEl) {
-        statusEl.textContent = `Loaded Vendor: ${compName} (${gstin})`;
-      }
     }
-
-    window.addEventListener('message', function (e) {
-      if (e.data && e.data.type === 'QUOTATION_COMPANY_PROFILE') {
-        applyDashboardCompany(e.data.company);
-      }
-    });
-
-    async function initCompanyFromDashboardSession() {
-      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
-      if (!savedGstin) return;
-
-      try {
-        const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', {
-          p_gstin: savedGstin
-        });
-        if (!error && data && data.gstin) {
-          applyDashboardCompany(data);
-        }
-      } catch (err) {
-        console.warn('Company session lookup failed:', err);
-      }
-    }
-
-    initCompanyFromDashboardSession();
 
     function normalizeMobile(raw) {
-      return (raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      return (raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(-10);
     }
 
     function formatDate(isoString) {
@@ -596,7 +561,6 @@
       return data?.publicUrl || '';
     }
 
-    // Convert remote image to safe Data URL so html2canvas never taints or fails
     async function toSafeDataUrl(url) {
       if (!url) return '';
       if (url.startsWith('data:')) return url;
@@ -633,19 +597,57 @@
       }
     }
 
-    // 3. FETCH BOOKING FROM rudhra_solar_bookings BY mobile_no
-    async function fetchByMobile() {
-      const mobile = normalizeMobile(document.getElementById('mobile-input').value);
+    async function populateAgreementRow(data) {
+      if (!data) return;
+      const agreementDate = formatDate(data.created_at);
+      const fullAddress = buildFullAddress(data);
+
+      document.getElementById('agreement_date').textContent = agreementDate;
+      document.getElementById('consumer_name').textContent = data.full_name || '';
+      document.getElementById('electricity_consumer_no').textContent = data.electricity_consumer_no || '';
+      document.getElementById('consumer_address').textContent = fullAddress;
+      document.getElementById('consumer_district').textContent = data.district || '';
+      document.getElementById('consumer_state').textContent = data.state || '';
+      document.getElementById('consumer_pincode').textContent = data.pincode || '';
+
+      syncPartyFields();
+      await setSignatureImage('first_party_signature', data.customer_sign_url || '');
+      ensureSecondPartySeal();
+    }
+
+    function resolveConsumerMobile() {
+      const urlMobile = new URLSearchParams(window.location.search).get('mobile_no');
+      if (urlMobile) return normalizeMobile(urlMobile);
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+        if (stored && stored.mobile_no) return normalizeMobile(stored.mobile_no);
+      } catch (_) {}
+      return '';
+    }
+
+    async function fetchByMobile(overrideMobile = '') {
+      const mobile = normalizeMobile(overrideMobile || activeConsumerMobile || resolveConsumerMobile());
       const statusEl = document.getElementById('status-msg');
+      const badgeEl = document.getElementById('selectedConsumerBadge');
 
       if (!mobile || mobile.length < 10) {
-        statusEl.textContent = 'Please enter a valid 10-digit mobile number.';
+        badgeEl.textContent = 'CONSUMER MOBILE: NONE SELECTED';
+        statusEl.textContent = 'No consumer mobile selected in dashboard top bar.';
         return;
       }
 
+      activeConsumerMobile = mobile;
+      badgeEl.textContent = `CONSUMER MOBILE: ${mobile}`;
       statusEl.textContent = `Fetching booking for Mobile No. ${mobile}...`;
 
       try {
+        try {
+          const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || 'null');
+          if (stored && normalizeMobile(stored.mobile_no) === mobile) {
+            await populateAgreementRow(stored);
+          }
+        } catch (_) {}
+
         const { data, error } = await supabaseClient
           .from('rudhra_solar_bookings')
           .select('*')
@@ -661,25 +663,7 @@
           return;
         }
 
-        const agreementDate = formatDate(data.created_at);
-        const fullAddress = buildFullAddress(data);
-
-        // Populate Page 1 Blanks
-        document.getElementById('agreement_date').textContent = agreementDate;
-        document.getElementById('consumer_name').textContent = data.full_name || '';
-        document.getElementById('electricity_consumer_no').textContent = data.electricity_consumer_no || '';
-        document.getElementById('consumer_address').textContent = fullAddress;
-        document.getElementById('consumer_district').textContent = data.district || '';
-        document.getElementById('consumer_state').textContent = data.state || '';
-        document.getElementById('consumer_pincode').textContent = data.pincode || '';
-
-        // Populate Page 4 Table
-        syncPartyFields();
-
-        // Populate Customer Sign safely & keep active Company Seal
-        await setSignatureImage('first_party_signature', data.customer_sign_url || '');
-        ensureSecondPartySeal();
-
+        await populateAgreementRow(data);
         statusEl.textContent = `Loaded booking for ${data.full_name} (Consumer No: ${data.electricity_consumer_no || 'N/A'})`;
       } catch (err) {
         console.error('Supabase Error:', err);
@@ -687,9 +671,35 @@
       }
     }
 
+    window.addEventListener('message', async function (e) {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'QUOTATION_COMPANY_PROFILE') {
+        applyDashboardCompany(e.data.company);
+      }
+      if (e.data.type === 'QUOTATION_CONSUMER_PROFILE') {
+        if (e.data.consumer) await populateAgreementRow(e.data.consumer);
+        const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+        if (mobile) await fetchByMobile(mobile);
+      }
+    });
+
     ensureSecondPartySeal();
 
-    // 4. CLEAN, STANDARDS-COMPLIANT PDF GENERATION
+    (async function initAgreementSession() {
+      const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+      if (savedGstin) {
+        try {
+          const { data, error } = await supabaseClient.rpc('get_quotation_company_by_gstin', {
+            p_gstin: savedGstin
+          });
+          if (!error && data && data.gstin) applyDashboardCompany(data);
+        } catch (err) {
+          console.warn('Company session lookup failed:', err);
+        }
+      }
+      await fetchByMobile();
+    })();
+
     async function downloadPDF() {
       const btn = document.getElementById('btn-pdf');
       const statusEl = document.getElementById('status-msg');
@@ -699,7 +709,6 @@
       try {
         ensureSecondPartySeal();
 
-        // Ensure seal is converted to safe Data URL if loaded from file/URL
         const sealImg = document.getElementById('second_party_signature');
         if (sealImg && sealImg.src && !sealImg.src.startsWith('data:')) {
           const safeSeal = await toSafeDataUrl(sealImg.src);
@@ -739,7 +748,6 @@
           .toPdf()
           .get('pdf')
           .then(function (pdf) {
-            // Embed standard PDF document properties so AV & Chrome recognize a valid document
             pdf.setProperties({
               title: `Annexure 2 - RTS Agreement (${rawName})`,
               subject: 'PM Surya Ghar: Muft Bijli Yojana - Consumer & Vendor Agreement',
@@ -758,7 +766,6 @@
       }
     }
 
-    // Basic right-click / shortcut deterrent without DOM-wiping scripts
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
     });
