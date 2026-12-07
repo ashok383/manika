@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Advance Payment Receipt Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+      --primary-red: #b91c1c;
+      --accent-green: #15803d;
+      --accent-blue: #1d4ed8;
+      --accent-cyan: #0e7490;
+      --dark-border: #0f172a;
+      --accent-red: #dc2626;
+  }
+
+  * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+      background-color: #475569;
+      color: #1e293b;
+      padding: 18px;
+  }
+
+  /* Top Control Bar */
+  .top-controls {
+      max-width: 210mm;
+      margin: 0 auto 20px auto;
+      background: #071936;
+      color: #fff;
+      border: 3px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  .fetch-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+  }
+
+  .consumer-badge {
+      padding: 7px 11px;
+      border: 1.5px solid #d4af37;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f3e5ab;
+      background: rgba(255, 255, 255, 0.08);
+  }
+
+  .btn {
+      padding: 8px 14px;
+      border: 2px solid #000;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      box-shadow: 0 2px 0 #000;
+  }
+  .btn-fetch { background: #0284c7; color: #fff; }
+  .btn-print { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+
+  .fetch-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f3e5ab;
+  }
+
+  /* Direct On-Sheet Editing Highlight */
+  [contenteditable="true"] {
+      outline: none;
+      border-bottom: 1px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.05);
+      padding: 0 3px;
+      cursor: text;
+  }
+  [contenteditable="true"]:focus {
+      background: #fef9c3;
+      border-bottom: 1.5px solid #dc2626;
+  }
+
+  /* Workspace & Sheet */
+  .preview-workspace {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+  }
+
+  .pdf-page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      background: white;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      color: #000;
+      border: 2px solid var(--dark-border);
+      border-top: 4px solid transparent;
+      border-image: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-blue), var(--accent-cyan)) 1;
+  }
+
+  .header {
+      text-align: center;
+      border-bottom: 3px solid transparent;
+      border-image: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-blue), var(--accent-cyan)) 1;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      position: relative;
+  }
+
+  .gstin-top { font-size: 8.8pt; font-weight: 800; color: #000; position: absolute; top: 0; left: 0; }
+  .proprietor-top { font-size: 8.8pt; font-weight: 800; color: #000; position: absolute; top: 0; right: 0; }
+
+  .logo-img {
+      width: 74px; height: 74px; object-fit: contain; border-radius: 50%;
+      border: 2.5px solid var(--dark-border); margin: 0 auto 4px auto; display: block; background: #fff;
+  }
+
+  .tagline {
+      display: inline-block; padding: 2px 7px; border-radius: 3px;
+      background: #f0fdf4; border-left: 3px solid var(--accent-green);
+      font-size: 9pt; font-weight: bold; color: #1e3a8a; margin-top: 2px;
+  }
+
+  /* Receipt Styles */
+  .receipt-page { padding: 10mm 13mm !important; gap: 8px !important; justify-content: flex-start !important; font-size: 9.8pt !important; }
+  .receipt-page .company-title { font-size: 16.5pt !important; font-weight: 900; color: #b91c1c !important; letter-spacing: 0.4px; }
+  .receipt-title-box { text-align:center; margin:2px 0; }
+  .receipt-title { font-size:12pt; font-weight:900; text-decoration:underline; }
+  .receipt-subtitle { font-size:9pt; font-weight:800; color:#1d4ed8; margin-top:2px; }
+  .info-table, .items-table, .payment-table { width:100%; border-collapse:collapse; font-size:8.8pt; border:2px solid #0f172a; }
+  .info-table td, .items-table td, .items-table th, .payment-table td { border:1.5px solid #0f172a; padding:5px 8px; }
+  .info-table td.label, .payment-table td.label { font-weight:800; background:#e2e8f0; }
+  .items-table th { background:#0f172a !important; color:#fff !important; font-weight:800; text-align:center; }
+  .payment-terms-box { border:2px solid #0f172a; border-left:5px solid #1d4ed8; padding:6px 8px; font-size:8.5pt; background:#eff6ff; font-weight:600; }
+  .received-box { border:2px solid #0f172a; border-left:5px solid #15803d; background:#dcfce7; padding:7px 8px; font-weight:900; font-size:9.8pt; }
+  .reason-box { border:2px solid #0f172a; border-left:5px solid #0e7490; padding:6px 8px; font-size:8.6pt; background:#ecfeff; font-weight:600; }
+  .footer-section { margin-top:auto; display:flex; flex-direction:column; gap:6px; }
+  .footer-grid { display:grid; grid-template-columns:1.4fr .6fr; border:2px solid #0f172a; font-size:8.6pt; }
+  .footer-left { border-right:2px solid #0f172a; padding:6px 8px; background:#f8fafc; }
+  .footer-left td { padding:3px 2px; border:none; }
+  .footer-right { display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:6px; text-align:center; font-weight:800; font-size:8.2pt; }
+  .stamp-space { height:55px; width:100%; display:flex; align-items:center; justify-content:center; }
+  .office-address { text-align:center; font-size:8pt; font-weight:800; border-top:2px solid #0f172a; padding-top:5px; }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+      body { background: white !important; padding: 0 !important; }
+      .top-controls, .no-print { display: none !important; }
+      [contenteditable="true"] { background: transparent !important; border-bottom: none !important; }
+      .pdf-page {
+          box-shadow: none !important; margin: 0 !important;
+          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-controls">
+  <div class="fetch-group">
+    <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+    <button class="btn btn-fetch" id="fetchMobileBtn" onclick="fetchByMobile()">🔄 Reload Consumer</button>
+    <span class="fetch-status" id="fetchStatus">Waiting for selected/entered consumer mobile number from dashboard top bar</span>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="preview-workspace">
+  <div class="pdf-page receipt-page">
+    <div class="header">
+      <div class="gstin-top">GSTIN: <span id="out3_gstin">36APAPB0361C1ZS</span></div>
+      <div class="proprietor-top"><strong>PROPRIETOR: <span id="out3_proprietor_top">B. RAVI KUMAR</span></strong></div>
+      <img alt="Logo" class="logo-img" id="out3_dp" src="rudhra_logo.jpeg"/>
+      <div class="company-title" id="out3_company">SRI RUDHRA SOLAR SOLUTIONS</div>
+      <div class="tagline">ENERGIZING A BRIGHTER FUTURE</div>
+    </div>
+
+    <div class="receipt-title-box">
+      <div class="receipt-title">ADVANCE PAYMENT RECEIPT</div>
+      <div class="receipt-subtitle">ON-GRID SOLAR SYSTEM (<span id="out3_kw" contenteditable="true" oninput="syncHeaderCost()">3KW</span>)</div>
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">Customer Name Mr./Mrs.</td>
+        <td><strong id="out3_cust_name" contenteditable="true"></strong></td>
+        <td class="label" style="width: 14%;">Date</td>
+        <td id="out3_date" contenteditable="true" style="width: 24%; font-weight: 700;"></td>
+      </tr>
+      <tr>
+        <td class="label">Customer Address</td>
+        <td id="out3_cust_addr" contenteditable="true"></td>
+        <td class="label">Receipt No:</td>
+        <td id="out3_receipt_no" contenteditable="true" style="font-weight: 700;">SRSS/3K/2026/</td>
+      </tr>
+      <tr>
+        <td class="label">Mobile Number</td>
+        <td id="out3_cust_mobile" contenteditable="true" style="font-weight: 700;"></td>
+        <td class="label">Email Id</td>
+        <td id="out3_cust_email" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td class="label">Reg. Date</td>
+        <td colspan="3" id="out3_cust_reg_date" contenteditable="true" style="font-weight: 700;" oninput="syncDates()"></td>
+      </tr>
+    </table>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">S.No</th>
+          <th style="width: 42%;">Total Project Cost</th>
+          <th id="out3_total_cost_head" contenteditable="true" style="width: 50%;">3KW - 2,25,000</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:center; font-weight:700;">1</td><td><strong>Solar Panels</strong></td><td>Produce electricity</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">2</td><td><strong>Solar Inverter</strong></td><td>DC TO AC Converter</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">3</td><td><strong>Mounting Structure</strong></td><td>Holds the panels</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">4</td><td><strong>ACDB</strong></td><td>Protects the system</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">5</td><td><strong>DCDB</strong></td><td>Protects the system</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">6</td><td><strong>4 SQ 1 Core DC Cable</strong></td><td>Transfers power</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">7</td><td><strong>4 SQ 2 Core AC Cable</strong></td><td>Transfers power</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">8</td><td><strong>MC4 Connectors</strong></td><td>Connects cables</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">9</td><td><strong>Earthing Kit</strong></td><td>Provides safety</td></tr>
+        <tr><td style="text-align:center; font-weight:700;">10</td><td><strong>Lightning Arrester</strong></td><td>Protects from lightning</td></tr>
+      </tbody>
+    </table>
+
+    <table class="payment-table">
+      <tr>
+        <td class="label">Advance Payment (<span id="out3_advance_date" contenteditable="true"></span>)</td>
+        <td id="out3_advance" contenteditable="true" style="text-align: right; font-weight: 900; color: var(--primary-red); font-size: 9.5pt;">25,000.00</td>
+      </tr>
+      <tr>
+        <td class="label">2nd Payment</td>
+        <td id="out3_payment2" contenteditable="true" style="text-align: right; font-weight: 700;">00.00</td>
+      </tr>
+    </table>
+
+    <div class="payment-terms-box">
+      <strong style="color: var(--accent-blue);">Payment Terms:</strong>
+      The remaining balance amount of <strong id="out3_balance" contenteditable="true">2,00,000.00</strong> must be paid before or at the time of dispatch of the materials.
+    </div>
+
+    <div class="received-box">
+      Amount (Received): ₹ <span id="out3_total_rec" contenteditable="true">25,000/-</span>
+    </div>
+
+    <div class="reason-box">
+      <strong style="color: var(--accent-cyan);">Reason for Payment:</strong> <span id="out3_reason" contenteditable="true">Advance payment towards the enhancement of the contract load and feasibility approval process.</span>
+    </div>
+
+    <div class="footer-section">
+      <div class="footer-grid">
+        <div class="footer-left">
+          <table>
+            <tr><td style="width: 38%;"><strong>Payment Mode</strong></td><td><strong>: <span id="out3_pay_mode" contenteditable="true">Cash / Online Transfer/Cheque/</span></strong></td></tr>
+            <tr><td><strong>Vendor / Company</strong></td><td><strong>: <span id="out3_receiver_name">SRI RUDHRA SOLAR SOLUTIONS</span></strong></td></tr>
+            <tr><td><strong>Proprietor Name</strong></td><td><strong>: <span id="out3_proprietor_footer">B. RAVI KUMAR</span></strong></td></tr>
+            <tr><td><strong>Vendor Phone No</strong></td><td><strong>: <span id="out3_receiver_phone">9110328712, 9866903175</span></strong></td></tr>
+            <tr><td><strong>Received Date</strong></td><td><strong>: <span id="out3_rec_date" contenteditable="true"></span></strong></td></tr>
+          </table>
+        </div>
+        <div class="footer-right">
+          <div>For <strong id="out3_for_company">SRI RUDHRA SOLAR SOLUTIONS</strong></div>
+          <div class="stamp-space"><img alt="Seal" id="out3_signature" src="rudhra_seal.jpeg" style="max-height:48px;max-width:150px;object-fit:contain;"/></div>
+          <div><strong>Authorized Signatory / Proprietor</strong></div>
+        </div>
+      </div>
+      <div class="office-address" id="out3_office" contenteditable="true">
+        Office: 1-7-28/12.1, Near SBI Bank Gudur Branch, Indira Nagar, Mahabubabad Urban, Mahabubabad Dist.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://gzqevoudbwttcdeglish.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN';
+  const SOLAR_TABLE = "rudhra_solar_bookings";
+  const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+  const CONSUMER_SESSION_KEY = "quotation_selected_consumer_v2";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let activeConsumerMobile = "";
+
+  function syncHeaderCost() {
+    const kw = document.getElementById('out3_kw').textContent.trim();
+    const headEl = document.getElementById('out3_total_cost_head');
+    const currentParts = headEl.textContent.split('-');
+    const amountPart = currentParts.length > 1 ? currentParts.slice(1).join('-').trim() : '2,25,000';
+    headEl.textContent = `${kw} - ${amountPart}`;
+  }
+
+  function syncDates() {
+    const regDate = document.getElementById('out3_cust_reg_date').textContent;
+    ["out3_date", "out3_advance_date", "out3_rec_date"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = regDate;
+    });
+  }
+
+  function applyDashboardCompany(c) {
+    if (!c || !c.gstin) return;
+    const comp = (c.company_name || "SRI RUDHRA SOLAR SOLUTIONS").toUpperCase();
+    const gstin = (c.gstin || "").toUpperCase();
+    const vendor = (c.vendor_name || "B. RAVI KUMAR").toUpperCase();
+
+    ["out3_company", "out3_receiver_name", "out3_for_company"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.textContent = comp;
+    });
+    document.getElementById("out3_gstin").textContent = gstin;
+    ["out3_proprietor_top", "out3_proprietor_footer"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.textContent = vendor;
+    });
+
+    if (c.address) document.getElementById('out3_office').textContent = "Office: " + c.address;
+    if (c.mobile_no) document.getElementById('out3_receiver_phone').textContent = c.mobile_no;
+    if (c.logo_data_url) document.getElementById('out3_dp').src = c.logo_data_url;
+    if (c.seal_data_url) document.getElementById('out3_signature').src = c.seal_data_url;
+  }
+
+  function normalizeCapacity(value) {
+    if (!value) return "";
+    const raw = String(value).trim().toUpperCase();
+    return /KW$/.test(raw) ? raw : raw.replace(/\s+/g, "") + "KW";
+  }
+
+  function populateFromRow(row) {
+    if (!row) return;
+    const regDate = row.created_at ? new Date(row.created_at).toLocaleDateString("en-IN") : "";
+    const kw = normalizeCapacity(row.capacity) || "3KW";
+    const fullAddr = [
+      row.house_no ? `House No: ${row.house_no}` : "",
+      row.village ? `Village: ${row.village}` : "",
+      row.mandal ? `Mandal: ${row.mandal}` : "",
+      row.district ? `District: ${row.district}` : "",
+      row.state ? `State: ${row.state}` : "",
+      row.pincode ? `PIN: ${row.pincode}` : ""
+    ].filter(Boolean).join(", ");
+
+    document.getElementById("out3_cust_name").textContent = row.full_name || "";
+    document.getElementById("out3_cust_addr").textContent = fullAddr;
+    document.getElementById("out3_cust_mobile").textContent = row.mobile_no || activeConsumerMobile;
+    document.getElementById("out3_cust_email").textContent = row.email_id || "";
+    document.getElementById("out3_cust_reg_date").textContent = regDate;
+    document.getElementById("out3_kw").textContent = kw;
+
+    syncHeaderCost();
+    syncDates();
+  }
+
+  function resolveConsumerMobile() {
+    const urlMobile = new URLSearchParams(window.location.search).get("mobile_no");
+    if (urlMobile) return String(urlMobile).replace(/\D/g, "").slice(-10);
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+      if (stored && stored.mobile_no) return String(stored.mobile_no).replace(/\D/g, "").slice(-10);
+    } catch (_) {}
+    return "";
+  }
+
+  async function fetchByMobile(overrideMobile = "") {
+    const cleanMobile = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || "")
+      .replace(/\D/g, "")
+      .slice(-10);
+    const statusEl = document.getElementById("fetchStatus");
+    const badgeEl = document.getElementById("selectedConsumerBadge");
+
+    if (!cleanMobile) {
+      badgeEl.textContent = "CONSUMER MOBILE: NONE SELECTED";
+      statusEl.textContent = "No consumer mobile selected in dashboard top bar.";
+      return;
+    }
+
+    activeConsumerMobile = cleanMobile;
+    badgeEl.textContent = `CONSUMER MOBILE: ${cleanMobile}`;
+
+    const btn = document.getElementById("fetchMobileBtn");
+    btn.disabled = true; btn.textContent = "Fetching...";
+    statusEl.textContent = `Fetching booking for ${cleanMobile}...`;
+
+    try {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+        if (stored && String(stored.mobile_no || "").replace(/\D/g, "").slice(-10) === cleanMobile) {
+          populateFromRow(stored);
+        }
+      } catch (_) {}
+
+      const { data, error } = await db
+        .from(SOLAR_TABLE)
+        .select("*")
+        .ilike("mobile_no", `%${cleanMobile}%`)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) throw error;
+      if (!data || !data.length) {
+        statusEl.textContent = `No record found for mobile ${cleanMobile}.`;
+        return;
+      }
+
+      const row = data[0];
+      populateFromRow(row);
+      statusEl.textContent = `Loaded: ${row.full_name} (${normalizeCapacity(row.capacity) || "3KW"}) — Click any text on paper to edit`;
+    } catch (err) {
+      statusEl.textContent = "Fetch error: " + err.message;
+    } finally {
+      btn.disabled = false; btn.textContent = "🔄 Reload Consumer";
+    }
+  }
+
+  window.addEventListener("message", e => {
+    if (!e.data || typeof e.data !== "object") return;
+    if (e.data.type === "QUOTATION_COMPANY_PROFILE") applyDashboardCompany(e.data.company);
+    if (e.data.type === "QUOTATION_CONSUMER_PROFILE") {
+      if (e.data.consumer) populateFromRow(e.data.consumer);
+      const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+      if (mobile) fetchByMobile(mobile);
+    }
+  });
+
+  (async function initSessionData() {
+    const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+    if (savedGstin) {
+      const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
+      if (!error && data && data.gstin) applyDashboardCompany(data);
+    }
+    await fetchByMobile();
+  })();
+</script>
+<script>
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", function(e) {
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === "U")) {
+        e.preventDefault();
+    }
+});
+</script>
+</body>
+</html>
