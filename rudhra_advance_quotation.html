@@ -29,13 +29,13 @@
   body {
       background-color: #475569;
       color: #1e293b;
-      padding: 18px;
+      padding: 16px;
   }
 
   /* Top Control Bar */
   .top-controls {
       max-width: 210mm;
-      margin: 0 auto 20px auto;
+      margin: 0 auto 18px auto;
       background: #071936;
       color: #fff;
       border: 3px solid #d4af37;
@@ -100,12 +100,12 @@
       border-bottom: 1.5px solid #dc2626;
   }
 
-  /* Workspace & Sheets */
+  /* Workspace & Larger Fit-to-Page A4 Sheets */
   .preview-workspace {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
   }
 
   .pdf-page {
@@ -114,95 +114,144 @@
       height: 297mm;
       background: white;
       box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-      padding: 14mm;
+      padding: 9mm 10mm;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 10.5pt;
+      font-size: 11.2pt;
       color: #000;
-      border: 2px solid var(--dark-border);
-      border-top: 4px solid transparent;
+      border: 3px solid var(--dark-border);
+      border-top: 5px solid transparent;
       border-image: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-blue), var(--accent-cyan)) 1;
+      overflow: hidden;
+  }
+
+  .page-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
   }
 
   .header {
       text-align: center;
-      border-bottom: 3px solid transparent;
+      border-bottom: 3.5px solid transparent;
       border-image: linear-gradient(90deg, var(--accent-red), var(--accent-green), var(--accent-blue), var(--accent-cyan)) 1;
       padding-bottom: 8px;
-      margin-bottom: 10px;
       position: relative;
   }
 
   .logo-img {
-      width: 74px; height: 74px; object-fit: contain; border-radius: 50%;
-      border: 2.5px solid var(--dark-border); margin: 0 auto 4px auto; display: block; background: #fff;
+      width: 84px; height: 84px; object-fit: contain; border-radius: 50%;
+      border: 3px solid var(--dark-border); margin: 0 auto 5px auto; display: block; background: #fff;
   }
 
-  .company-title { font-size: 16pt; font-weight: 900; color: #1e3a8a; letter-spacing: 0.4px; }
+  .company-title { font-size: 19pt; font-weight: 900; color: #1e3a8a; letter-spacing: 0.6px; }
   .gstin {
-      display: inline-block; margin-top: 3px; padding: 2px 7px; border-radius: 3px;
-      background: #eff6ff; border-left: 3px solid var(--accent-blue); font-size: 9pt; font-weight: bold;
+      display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 4px;
+      background: #eff6ff; border-left: 4px solid var(--accent-blue); font-size: 10pt; font-weight: 900;
   }
   .tagline {
-      display: inline-block; padding: 2px 7px; border-radius: 3px;
-      background: #f0fdf4; border-left: 3px solid var(--accent-green);
-      font-size: 9pt; font-weight: bold; color: #1e3a8a; margin-top: 2px;
+      display: inline-block; padding: 3px 10px; border-radius: 4px;
+      background: #f0fdf4; border-left: 4px solid var(--accent-green);
+      font-size: 10pt; font-weight: 900; color: #1e3a8a; margin-top: 4px;
   }
   .doc-title {
-      font-size: 10pt; font-weight: 900; text-align: center; margin: 8px 0;
-      text-decoration: underline; line-height: 1.3; padding: 5px 7px;
-      border-left: 3px solid var(--accent-red); border-right: 3px solid var(--accent-cyan);
+      font-size: 11.4pt; font-weight: 900; text-align: center;
+      text-decoration: underline; line-height: 1.35; padding: 8px 10px;
+      border-left: 4px solid var(--accent-red); border-right: 4px solid var(--accent-cyan);
+      border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
       background: linear-gradient(90deg, #fff7f7, #f4fff6 35%, #f4f7ff 70%, #f0fdff);
   }
-  .contact-info { text-align: center; font-size: 9pt; margin-bottom: 10px; line-height: 1.3; font-weight: 750; }
+  .contact-info { text-align: center; font-size: 10.2pt; line-height: 1.4; font-weight: 800; }
 
-  .details-box { border: 1px solid #000; margin-bottom: 10px; }
+  .details-box { border: 2px solid #000; border-radius: 4px; overflow: hidden; }
   .details-box-header {
       background: linear-gradient(90deg, #fff1f2, #f0fdf4 38%, #eff6ff 70%, #ecfeff);
-      border-left: 4px solid var(--accent-blue); font-weight: 900;
-      padding: 4px 8px; border-bottom: 1px solid #000; font-size: 9.5pt;
+      border-left: 5px solid var(--accent-blue); font-weight: 900;
+      padding: 6px 10px; border-bottom: 1.5px solid #000; font-size: 10.5pt;
   }
-  .details-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-  .details-table td { padding: 4.5px 8px; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
-  .details-table td.label-col { width: 28%; font-weight: 900; border-right: 1px solid #000; color: #111; }
-  .details-table td.val-col { width: 72%; font-weight: 800; color: #000; }
+  .details-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  .details-table td { padding: 6.5px 10px; vertical-align: middle; border-bottom: 1px solid #cbd5e1; }
+  .details-table tr:last-child td { border-bottom: none; }
+  .details-table td.label-col { width: 30%; font-weight: 900; border-right: 1.5px solid #000; color: #111; background: #f8fafc; }
+  .details-table td.val-col { width: 70%; font-weight: 800; color: #000; }
 
+  /* Proprietor + Company Seal Flex Box */
   .proprietor-details-box {
-      border: 3px solid #172554 !important; border-radius: 5px; overflow: hidden;
+      border: 3px solid #172554 !important; border-radius: 6px; overflow: hidden;
       background: linear-gradient(90deg, #fff1f2, #eff6ff 55%, #ecfeff);
   }
   .proprietor-details-box .details-box-header {
       color: #fff !important; background: linear-gradient(90deg, #b91c1c, #1d4ed8, #0891b2) !important;
-      border-bottom: 3px solid #172554 !important; font-size: 10pt !important; padding: 6px 9px !important;
+      border-bottom: 3px solid #172554 !important; font-size: 10.6pt !important; padding: 7px 10px !important;
   }
-  .proprietor-details-box .proprietor-content {
-      padding: 8px 10px !important; font-size: 9.2pt !important; line-height: 1.5 !important;
-      font-weight: 800 !important; border-left: 6px solid #dc2626;
+  .proprietor-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-left: 6px solid #dc2626;
+  }
+  .proprietor-content {
+      font-size: 10pt;
+      line-height: 1.65;
+      font-weight: 800;
+      flex: 1;
   }
   .proprietor-value {
       font-weight: 900 !important; color: #1e3a8a !important; background: #dbeafe;
-      border: 1.5px solid #2563eb; border-radius: 3px; padding: 1px 4px;
+      border: 1.5px solid #2563eb; border-radius: 4px; padding: 1px 6px;
+      display: inline-block;
+  }
+  .seal-box-p1 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 155px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px dashed #1e3a8a;
+      border-radius: 6px;
+      padding: 6px 8px;
+  }
+  .seal-img {
+      max-height: 62px;
+      max-width: 145px;
+      object-fit: contain;
+      display: block;
+      margin: 2px auto;
+  }
+  .seal-caption {
+      font-size: 8pt;
+      font-weight: 900;
+      color: #172554;
+      text-transform: uppercase;
   }
 
-  .bank-details-box { border: 3px solid #172554; border-radius: 5px; overflow: hidden; }
+  /* Bank Details */
+  .bank-details-box { border: 3px solid #172554; border-radius: 6px; overflow: hidden; }
   .bank-details-box .details-box-header {
       color: #fff; background: linear-gradient(90deg, #dc2626 0%, #16a34a 34%, #2563eb 68%, #06b6d4 100%);
-      border-bottom: 3px solid #172554; padding: 6px 9px; font-size: 9.8pt;
+      border-bottom: 3px solid #172554; padding: 7px 10px; font-size: 10.6pt;
   }
-  .bank-details-box .details-table td { padding: 6.5px 9px; border-bottom: 2px solid #fff; font-size: 9.2pt; }
-  .bank-details-box .details-table td.label-col { color: #fff; font-weight: 800; border-right: 3px solid #fff; }
+  .bank-details-box .details-table td { padding: 7.5px 10px; border-bottom: 2px solid #fff; font-size: 10.2pt; }
+  .bank-details-box .details-table td.label-col { color: #fff; font-weight: 900; border-right: 3px solid #fff; }
   .bank-row-red td.label-col { background: #dc2626; } .bank-row-red td.val-col { background: #fee2e2; }
   .bank-row-green td.label-col { background: #15803d; } .bank-row-green td.val-col { background: #dcfce7; }
   .bank-row-blue td.label-col { background: #1d4ed8; } .bank-row-blue td.val-col { background: #dbeafe; }
   .bank-row-cyan td.label-col { background: #0891b2; } .bank-row-cyan td.val-col { background: #cffafe; }
 
-  .bom-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 5px; }
-  .bom-table th, .bom-table td { border: 1.5px solid #111; padding: 5px; text-align: left; font-weight: 750; }
+  /* Page 2 BOM & Seal Footer */
+  .bom-table { width: 100%; border-collapse: collapse; font-size: 9.6pt; }
+  .bom-table th, .bom-table td { border: 1.5px solid #111; padding: 6.5px 8px; text-align: left; font-weight: 750; line-height: 1.3; }
   .bom-table th {
       background: linear-gradient(90deg, #fee2e2, #dcfce7 36%, #dbeafe 70%, #cffafe);
-      border: 2px solid #111; font-weight: 900; text-align: center;
+      border: 2px solid #111; font-weight: 900; text-align: center; font-size: 10.2pt;
   }
   .bom-table td.center { text-align: center; }
   .bom-table td.right { text-align: right; }
@@ -210,12 +259,47 @@
   .bom-table tbody tr:nth-child(4n+2) { background: var(--accent-soft-green); }
   .bom-table tbody tr:nth-child(4n+3) { background: var(--accent-soft-blue); }
   .bom-table tbody tr:nth-child(4n) { background: var(--accent-soft-cyan); }
-  .highlight-row td { font-weight: 900; border-top: 2px solid #111; border-bottom: 2px solid #111; background: #eff6ff; }
+  .highlight-row td { font-weight: 900; border-top: 2px solid #111; border-bottom: 2px solid #111; background: #eff6ff; font-size: 10.2pt; padding: 7px 8px; }
 
   .subsidy-note {
-      margin-top: 14px; font-weight: 900; font-size: 9.5pt; text-align: center;
-      padding: 6px; border: 4px dashed var(--accent-green);
+      font-weight: 900; font-size: 10.6pt; text-align: center;
+      padding: 8px 10px; border: 3.5px dashed var(--accent-green); border-radius: 6px;
       background: linear-gradient(90deg, #fff7f7, #f0fdf4 38%, #eff6ff 70%, #ecfeff);
+  }
+
+  .p2-sign-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border: 2px solid #172554;
+      border-radius: 6px;
+      padding: 8px 14px;
+      background: #f8fafc;
+  }
+  .p2-terms {
+      font-size: 9pt;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #1e293b;
+      max-width: 65%;
+  }
+  .p2-seal-block {
+      text-align: center;
+      font-size: 9pt;
+      font-weight: 900;
+      color: #0f172a;
+  }
+
+  .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      font-weight: 800;
+      border-top: 1.5px solid #94a3b8;
+      padding-top: 4px;
+      margin-top: 6px;
+      color: #334155;
   }
 
   @page { size: A4 portrait; margin: 0; }
@@ -250,7 +334,7 @@
 
   <!-- ==================== PAGE 1 ==================== -->
   <div class="pdf-page">
-    <div>
+    <div class="page-body">
       <div class="header">
         <img alt="Logo" class="logo-img" id="out_dp" src="rudhra_logo.jpeg"/>
         <div class="company-title" id="out_company">SRI RUDHRA SOLAR SOLUTIONS</div>
@@ -282,11 +366,17 @@
 
       <div class="details-box proprietor-details-box">
         <div class="details-box-header">OFFER SUBMITTED BY / VENDOR &amp; PROPRIETOR DETAILS:</div>
-        <div class="proprietor-content">
-          GST is Included at Project cost.<br/>
-          Purchase Order (PO) is to be made in the favor of: <strong>M/s <span id="out_po_company">SRI RUDHRA SOLAR SOLUTIONS</span></strong><br/>
-          VENDOR EPC REG NO: - <span class="proprietor-value" id="out_epc_no">TSRE261046</span>
-          VENDOR / PROPRIETOR NAME: - <span class="proprietor-value" id="out_vendor_name">B. RAVI KUMAR</span>
+        <div class="proprietor-flex">
+          <div class="proprietor-content">
+            GST is Included at Project cost.<br/>
+            Purchase Order (PO) is to be made in the favor of: <strong>M/s <span id="out_po_company">SRI RUDHRA SOLAR SOLUTIONS</span></strong><br/>
+            VENDOR EPC REG NO: - <span class="proprietor-value" id="out_epc_no">TSRE261046</span><br/>
+            VENDOR / PROPRIETOR NAME: - <span class="proprietor-value" id="out_vendor_name">B. RAVI KUMAR</span>
+          </div>
+          <div class="seal-box-p1">
+            <img alt="Company Seal" class="seal-img" id="out_seal_p1" src="rudhra_seal.jpeg"/>
+            <span class="seal-caption">Authorized Seal &amp; Sign</span>
+          </div>
         </div>
       </div>
 
@@ -300,24 +390,28 @@
         </table>
       </div>
     </div>
-    <div style="text-align: right; font-size: 8pt; border-top: 1px solid #ccc; padding-top: 4px;">Page 1 of 2</div>
+
+    <div class="page-footer">
+      <span>SRI RUDHRA SOLAR SOLUTIONS — PM Surya Ghar Registered Vendor</span>
+      <span>Page 1 of 2</span>
+    </div>
   </div>
 
   <!-- ==================== PAGE 2 ==================== -->
   <div class="pdf-page">
-    <div>
+    <div class="page-body">
       <div class="header">
         <div class="company-title" id="out_company_p2">SRI RUDHRA SOLAR SOLUTIONS</div>
         <div class="gstin">GSTIN: <span id="out_gstin_p2">36APAPB0361C1ZS</span></div>
         <div class="tagline">ENERGIZING A BRIGHTER FUTURE</div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; font-size:8.8pt; font-weight:800; margin-bottom:6px;">
-        <span>Capacity: <span id="out_kw_p2" contenteditable="true">3KW</span></span>
-        <span>Date: <span id="out_date_p2" contenteditable="true"></span></span>
+      <div style="display:flex; justify-content:space-between; font-size:9.8pt; font-weight:900; padding: 3px 6px; background: #f1f5f9; border-radius: 4px;">
+        <span>System Capacity: <span id="out_kw_p2" contenteditable="true">3KW</span></span>
+        <span>Quotation Date: <span id="out_date_p2" contenteditable="true"></span></span>
       </div>
 
-      <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.4;">
+      <div style="font-size: 10pt; line-height: 1.4;">
         <strong>RESPECTED SIR/MADAM,</strong><br/>
         <span id="out_salutation" contenteditable="true">With reference to your requirements and discussion with us, our proposal for a 3Kw Power Grid connected Solar Power Generating System is with below stated prices:</span>
       </div>
@@ -351,8 +445,26 @@
       <div class="subsidy-note">
         SUBSIDY AMOUNT: <span id="out_subsidy_amount" contenteditable="true">78,000/-</span> Directly Credited To Customer Bank Account
       </div>
+
+      <div class="p2-sign-strip">
+        <div class="p2-terms" contenteditable="true">
+          <strong>Terms &amp; Warranty:</strong><br/>
+          • 25 Years Linear Performance Warranty on DCR Solar PV Modules.<br/>
+          • 5–8 Years Standard Manufacturer Warranty on On-Grid Solar Inverter.<br/>
+          • Net Metering &amp; PM Surya Ghar Portal Documentation Support Included.
+        </div>
+        <div class="p2-seal-block">
+          <div>For <span id="out_for_company_p2">SRI RUDHRA SOLAR SOLUTIONS</span></div>
+          <img alt="Company Seal" class="seal-img" id="out_seal_p2" src="rudhra_seal.jpeg"/>
+          <div>Authorized Signatory / Proprietor</div>
+        </div>
+      </div>
     </div>
-    <div style="text-align: right; font-size: 8pt; border-top: 1px solid #ccc; padding-top: 4px;">Page 2 of 2</div>
+
+    <div class="page-footer">
+      <span>SRI RUDHRA SOLAR SOLUTIONS — Official Solar Quotation</span>
+      <span>Page 2 of 2</span>
+    </div>
   </div>
 
 </div>
@@ -423,7 +535,7 @@
     const gstin = (c.gstin || "").toUpperCase();
     const vendor = (c.vendor_name || "B. RAVI KUMAR").toUpperCase();
 
-    ["out_company", "out_company_sub", "out_po_company", "out_company_p2"].forEach(id => {
+    ["out_company", "out_company_sub", "out_po_company", "out_company_p2", "out_for_company_p2"].forEach(id => {
       const el = document.getElementById(id); if (el) el.textContent = comp;
     });
     ["out_gstin", "out_gstin_p2"].forEach(id => {
@@ -441,6 +553,10 @@
     if (c.bank_name) document.getElementById('out_bank').textContent = c.bank_name;
 
     if (c.logo_data_url) document.getElementById('out_dp').src = c.logo_data_url;
+    if (c.seal_data_url) {
+      document.getElementById('out_seal_p1').src = c.seal_data_url;
+      document.getElementById('out_seal_p2').src = c.seal_data_url;
+    }
   }
 
   function normalizeCapacity(value) {
