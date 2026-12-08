@@ -1,1 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel GST Login & Live Supabase POS Billing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+      #printableReceiptArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 80mm;
+        margin: 0 auto;
+        padding: 10px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
 
+  <!-- ==================== SCREEN 1: GSTIN AUTHENTICATION ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
+      <div class="text-center">
+        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">SUPABASE CLOUD POS</span>
+        <h1 class="text-xl font-bold mt-2">Hotel & Restaurant GST Login</h1>
+        <p class="text-xs text-slate-500 mt-1">Authenticate with your 15-digit registered GSTIN</p>
+      </div>
+
+      <form onsubmit="loginWithGST(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Registered GSTIN *</label>
+          <input id="loginGstInput" type="text" maxlength="15" required value="36AABCU9603R1ZM"
+            placeholder="e.g. 36AABCU9603R1ZM"
+            class="w-full border-2 border-slate-300 focus:border-slate-900 rounded-xl px-4 py-2.5 font-mono uppercase text-sm tracking-wider" />
+        </div>
+        <button id="loginBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">
+          Verify GST & Open Dashboard
+        </button>
+      </form>
+
+      <div class="bg-slate-50 p-3 rounded-lg border text-xs text-slate-600 flex justify-between items-center">
+        <span>Register a new hotel GST first?</span>
+        <a href="admin-dashboard.html" class="text-indigo-600 font-bold hover:underline">Open Admin ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: HOTEL POS & BILLING WORKSPACE ==================== -->
+  <div id="hotelWorkspace" class="hidden">
+    <header class="bg-slate-900 text-white shadow">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img id="posLogo" src="" class="w-11 h-11 rounded-lg object-cover bg-white p-0.5" />
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="posHotelName" class="font-bold text-base md:text-lg"></h1>
+              <span id="posGstBadge" class="text-[11px] font-mono bg-emerald-600 px-2 py-0.5 rounded"></span>
+            </div>
+            <p id="posHotelMeta" class="text-xs text-slate-300"></p>
+          </div>
+        </div>
+        <button onclick="logoutHotel()" class="bg-rose-600 hover:bg-rose-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Left: Tables & Menu Selection -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-sm uppercase text-slate-600">Select Dining Table</h2>
+            <button onclick="addLocalTable()" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold">+ Add Table</button>
+          </div>
+          <div id="posTablesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h2 class="font-bold text-sm uppercase text-slate-600">Available Indian Menu Items</h2>
+            <input id="posMenuSearch" oninput="renderPosMenu()" type="text" placeholder="Filter dishes..." class="border rounded-lg px-3 py-1.5 text-xs w-52" />
+          </div>
+          <div id="posMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Right: Active Order Cart & GST Bill Generator -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between h-fit space-y-4">
+        <div>
+          <div class="flex justify-between items-center border-b pb-2 mb-3">
+            <h2 class="font-bold text-base">Current Table Order</h2>
+            <span id="selectedTableBadge" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded">Table 01</span>
+          </div>
+
+          <div id="orderItemsList" class="space-y-2 text-sm max-h-64 overflow-y-auto">
+            <p class="text-xs text-slate-400 text-center py-6">Tap menu items to add to bill</p>
+          </div>
+        </div>
+
+        <div class="border-t pt-3 space-y-2 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span id="billSubtotal">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-600 text-xs">
+            <span>CGST (2.5%) + SGST (2.5%)</span>
+            <span id="billGst">₹0.00</span>
+          </div>
+          <div class="flex justify-between font-bold text-base border-t pt-2">
+            <span>Grand Total</span>
+            <span id="billGrandTotal" class="text-emerald-700">₹0.00</span>
+          </div>
+
+          <div class="pt-2 grid grid-cols-2 gap-2">
+            <select id="billPayMode" class="border rounded-lg px-3 py-2 text-sm font-medium">
+              <option value="UPI">UPI / QR</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+            </select>
+            <button id="genBillBtn" onclick="generateAndPrintBill()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg py-2 text-sm">
+              Generate & Print
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== PRINTABLE GST INVOICE MODAL ==================== -->
+  <div id="printModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-2xl">
+      <div id="printableReceiptArea" class="text-xs font-mono text-slate-900 space-y-2">
+        <div class="text-center border-b border-dashed border-slate-400 pb-2">
+          <img id="pLogo" src="" class="w-12 h-12 mx-auto rounded object-cover mb-1" />
+          <h2 id="pHotelName" class="font-bold text-sm uppercase"></h2>
+          <p id="pAddress" class="text-[11px]"></p>
+          <p id="pContact" class="text-[11px]"></p>
+          <p id="pGst" class="font-bold text-[11px] mt-0.5"></p>
+          <p class="text-[11px] font-bold uppercase mt-1 tracking-wider">*** TAX INVOICE ***</p>
+        </div>
+
+        <div class="flex justify-between text-[11px] border-b border-dashed border-slate-400 pb-1.5">
+          <span id="pInvNo"></span>
+          <span id="pDate"></span>
+        </div>
+        <div class="flex justify-between text-[11px]">
+          <span id="pTable"></span>
+          <span id="pMode"></span>
+        </div>
+
+        <table class="w-full text-[11px] border-t border-b border-dashed border-slate-400 my-1">
+          <thead>
+            <tr class="text-left border-b border-dashed border-slate-300">
+              <th class="py-1">Item</th>
+              <th class="py-1 text-center">Qty</th>
+              <th class="py-1 text-right">Amt</th>
+            </tr>
+          </thead>
+          <tbody id="pItemsBody"></tbody>
+        </table>
+
+        <div class="space-y-0.5 text-[11px]">
+          <div class="flex justify-between"><span>Sub Total:</span><span id="pSub"></span></div>
+          <div class="flex justify-between"><span>CGST @ 2.5%:</span><span id="pCgst"></span></div>
+          <div class="flex justify-between"><span>SGST @ 2.5%:</span><span id="pSgst"></span></div>
+          <div class="flex justify-between font-bold text-xs border-t border-dashed border-slate-400 pt-1 mt-1">
+            <span>NET PAYABLE:</span><span id="pTotal"></span>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-between">
+          <span class="text-[10px]">Thank you! Visit again.</span>
+          <div class="text-center">
+            <img id="pSeal" src="" class="w-12 h-12 rounded-full object-cover mx-auto" />
+            <span class="text-[9px] block">Authorized Seal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print flex gap-2 mt-4 pt-3 border-t">
+        <button onclick="window.print()" class="flex-1 bg-slate-900 text-white py-2 rounded-lg text-xs font-bold">Print Receipt</button>
+        <button onclick="closePrintModal()" class="flex-1 bg-slate-200 py-2 rounded-lg text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Your Supabase Configuration
+    const SUPABASE_URL = "https://hecozzzeasnefcrpgjrt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vsp39BuZDOugE0l0zvabrA_fTxgyoG5";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let activeHotel = null;
+    let hotelTables = [];
+    let menuItems = [];
+    let selectedTable = "Table 01";
+    let cart = [];
+
+    async function loginWithGST(e) {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const gstInput = document.getElementById("loginGstInput").value.trim().toUpperCase();
+
+      btn.disabled = true;
+      btn.textContent = "Verifying GSTIN...";
+
+      const { data: hotel, error } = await sb.from("hotels").select("*").eq("gstin", gstInput).maybeSingle();
+      btn.disabled = false;
+      btn.textContent = "Verify GST & Open Dashboard";
+
+      if (error) return alert("Database Error: " + error.message);
+      if (!hotel) return alert("GSTIN not found! Please register this GSTIN in Admin Dashboard first.");
+
+      activeHotel = hotel;
+
+      // Load tables for this specific hotel & active master menu
+      const [tablesRes, menuRes] = await Promise.all([
+        sb.from("dining_tables").select("*").eq("hotel_id", activeHotel.hotel_id).order("table_id", { ascending: true }),
+        sb.from("master_menu_items").select("*").eq("is_available", true).order("item_name", { ascending: true })
+      ]);
+
+      hotelTables = tablesRes.data || [];
+      menuItems = menuRes.data || [];
+      selectedTable = hotelTables[0]?.table_name || "Table 01";
+      document.getElementById("selectedTableBadge").textContent = selectedTable;
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("hotelWorkspace").classList.remove("hidden");
+
+      document.getElementById("posLogo").src = activeHotel.logo_url || "https://via.placeholder.com/80?text=LOGO";
+      document.getElementById("posHotelName").textContent = activeHotel.hotel_name;
+      document.getElementById("posGstBadge").textContent = `GSTIN: ${activeHotel.gstin}`;
+      document.getElementById("posHotelMeta").textContent = `${activeHotel.address} • ${activeHotel.contact_number}`;
+
+      renderPosTables();
+      renderPosMenu();
+    }
+
+    function logoutHotel() {
+      activeHotel = null;
+      cart = [];
+      document.getElementById("hotelWorkspace").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function selectTable(name) {
+      selectedTable = name;
+      document.getElementById("selectedTableBadge").textContent = name;
+      renderPosTables();
+    }
+
+    async function addLocalTable() {
+      const nextNum = hotelTables.length + 1;
+      const newName = `Table 0${nextNum}`;
+      const { data, error } = await sb.from("dining_tables")
+        .insert([{ hotel_id: activeHotel.hotel_id, table_name: newName, seating_capacity: 4, status: "Available" }])
+        .select().single();
+
+      if (error) return alert("Error adding table: " + error.message);
+      hotelTables.push(data);
+      renderPosTables();
+    }
+
+    function renderPosTables() {
+      document.getElementById("posTablesGrid").innerHTML = hotelTables.map(t => {
+        const isSel = t.table_name === selectedTable;
+        return `
+          <button onclick="selectTable('${t.table_name}')" class="p-3 rounded-xl border-2 text-left transition ${isSel ? 'border-slate-900 bg-amber-50' : 'border-slate-200 bg-white hover:border-slate-400'}">
+            <div class="font-bold text-sm">${t.table_name}</div>
+            <div class="text-[11px] text-slate-500">${t.seating_capacity} Seater</div>
+          </button>`;
+      }).join("");
+    }
+
+    function renderPosMenu() {
+      const q = document.getElementById("posMenuSearch").value.toLowerCase();
+      const filtered = menuItems.filter(m => m.item_name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q));
+      document.getElementById("posMenuGrid").innerHTML = filtered.map(m => `
+        <div onclick="addToBill(${m.item_id})" class="cursor-pointer border rounded-xl p-3 hover:border-amber-500 hover:bg-amber-50/40 transition flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${m.food_type === 'Veg' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${m.food_type}</span>
+            <h3 class="font-bold text-sm mt-1">${m.item_name}</h3>
+            <p class="text-[11px] text-slate-400">${m.category}</p>
+          </div>
+          <div class="mt-2 font-bold text-slate-900 text-sm">₹${Number(m.base_price).toFixed(2)}</div>
+        </div>
+      `).join("");
+    }
+
+    function addToBill(itemId) {
+      const item = menuItems.find(m => m.item_id === itemId);
+      if (!item) return;
+      const existing = cart.find(c => c.item_id === itemId);
+      if (existing) existing.qty += 1;
+      else cart.push({ item_id: item.item_id, name: item.item_name, price: Number(item.base_price), qty: 1 });
+      renderBill();
+    }
+
+    function changeQty(itemId, delta) {
+      const idx = cart.findIndex(c => c.item_id === itemId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderBill();
+    }
+
+    function renderBill() {
+      const list = document.getElementById("orderItemsList");
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Tap menu items to add to bill</p>`;
+        document.getElementById("billSubtotal").textContent = "₹0.00";
+        document.getElementById("billGst").textContent = "₹0.00";
+        document.getElementById("billGrandTotal").textContent = "₹0.00";
+        return;
+      }
+      let sub = 0;
+      list.innerHTML = cart.map(c => {
+        sub += c.price * c.qty;
+        return `
+          <div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
+            <div>
+              <p class="font-semibold text-xs">${c.name}</p>
+              <p class="text-[11px] text-slate-500">₹${c.price} × ${c.qty}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeQty(${c.item_id}, -1)" class="w-6 h-6 bg-slate-200 rounded font-bold">-</button>
+              <span class="text-xs font-bold w-4 text-center">${c.qty}</span>
+              <button onclick="changeQty(${c.item_id}, 1)" class="w-6 h-6 bg-slate-800 text-white rounded font-bold">+</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      const gst = sub * 0.05;
+      const total = sub + gst;
+      document.getElementById("billSubtotal").textContent = `₹${sub.toFixed(2)}`;
+      document.getElementById("billGst").textContent = `₹${gst.toFixed(2)}`;
+      document.getElementById("billGrandTotal").textContent = `₹${total.toFixed(2)}`;
+    }
+
+    async function generateAndPrintBill() {
+      if (cart.length === 0) return alert("Please add at least one item to generate a GST bill.");
+
+      const btn = document.getElementById("genBillBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving Bill...";
+
+      const sub = +(cart.reduce((s, c) => s + c.price * c.qty, 0)).toFixed(2);
+      const cgst = +(sub * 0.025).toFixed(2);
+      const sgst = +(sub * 0.025).toFixed(2);
+      const totalGst = +(cgst + sgst).toFixed(2);
+      const grandTotal = +(sub + totalGst).toFixed(2);
+      const mode = document.getElementById("billPayMode").value;
+      const invoiceNo = "GST-" + Math.floor(100000 + Math.random() * 900000);
+
+      // 1. Insert Transaction Header in Supabase
+      const { data: txData, error: txErr } = await sb.from("transactions").insert([{
+        invoice_number: invoiceNo,
+        hotel_id: activeHotel.hotel_id,
+        gstin_snapshot: activeHotel.gstin,
+        table_name: selectedTable,
+        payment_mode: mode,
+        subtotal: sub,
+        cgst_amount: cgst,
+        sgst_amount: sgst,
+        total_gst: totalGst,
+        grand_total: grandTotal
+      }]).select().single();
+
+      if (txErr) {
+        btn.disabled = false;
+        btn.textContent = "Generate & Print";
+        return alert("Error saving transaction: " + txErr.message);
+      }
+
+      // 2. Insert Line Items in Supabase
+      const lineItemsPayload = cart.map(item => ({
+        transaction_id: txData.transaction_id,
+        item_id: item.item_id,
+        item_name: item.name,
+        quantity: item.qty,
+        unit_price: item.price,
+        line_total: +(item.price * item.qty).toFixed(2)
+      }));
+
+      await sb.from("transaction_items").insert(lineItemsPayload);
+
+      btn.disabled = false;
+      btn.textContent = "Generate & Print";
+
+      // 3. Populate Printable Receipt
+      const dateStr = new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" });
+      document.getElementById("pLogo").src = activeHotel.logo_url || "https://via.placeholder.com/80?text=LOGO";
+      document.getElementById("pSeal").src = activeHotel.seal_url || "https://via.placeholder.com/80?text=SEAL";
+      document.getElementById("pHotelName").textContent = activeHotel.hotel_name;
+      document.getElementById("pAddress").textContent = activeHotel.address;
+      document.getElementById("pContact").textContent = "Ph: " + activeHotel.contact_number;
+      document.getElementById("pGst").textContent = "GSTIN: " + activeHotel.gstin;
+      document.getElementById("pInvNo").textContent = "Bill: " + invoiceNo;
+      document.getElementById("pDate").textContent = dateStr;
+      document.getElementById("pTable").textContent = "Table: " + selectedTable;
+      document.getElementById("pMode").textContent = "Paid: " + mode;
+
+      document.getElementById("pItemsBody").innerHTML = cart.map(i => `
+        <tr>
+          <td class="py-1">${i.name}</td>
+          <td class="py-1 text-center">${i.qty}</td>
+          <td class="py-1 text-right">${(i.price * i.qty).toFixed(2)}</td>
+        </tr>`).join("");
+
+      document.getElementById("pSub").textContent = "₹" + sub.toFixed(2);
+      document.getElementById("pCgst").textContent = "₹" + cgst.toFixed(2);
+      document.getElementById("pSgst").textContent = "₹" + sgst.toFixed(2);
+      document.getElementById("pTotal").textContent = "₹" + grandTotal.toFixed(2);
+
+      document.getElementById("printModal").classList.remove("hidden");
+      document.getElementById("printModal").classList.add("flex");
+
+      cart = [];
+      renderBill();
+    }
+
+    function closePrintModal() {
+      document.getElementById("printModal").classList.add("hidden");
+      document.getElementById("printModal").classList.remove("flex");
+    }
+  </script>
+</body>
+</html>

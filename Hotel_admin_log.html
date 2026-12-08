@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Dashboard — Live Supabase Multi-Hotel GST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
+
+  <!-- Top Navigation -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-wide text-amber-400">HOTEL NETWORK SUPER ADMIN</h1>
+          <span id="dbStatusBadge" class="text-[10px] bg-emerald-600 px-2 py-0.5 rounded-full font-semibold">● Supabase Connected</span>
+        </div>
+        <p class="text-xs text-slate-300">Live GST Hotel Registration, Indian Master Menu & Transaction Audit</p>
+      </div>
+      <nav class="flex flex-wrap gap-2 text-xs md:text-sm font-medium">
+        <button onclick="switchAdminTab('hotels')" class="adm-tab bg-amber-500 text-slate-900 px-3 py-1.5 rounded-md font-semibold" data-tab="hotels">1. Register & Manage Hotels</button>
+        <button onclick="switchAdminTab('menu')" class="adm-tab bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md" data-tab="menu">2. Master Indian Menu & Prices</button>
+        <button onclick="switchAdminTab('transactions')" class="adm-tab bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md" data-tab="transactions">3. Individual Hotel Transactions</button>
+        <a href="hotel-login.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-md font-semibold">Open Hotel POS Login ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6">
+
+    <!-- ==================== TAB 1: HOTEL GST REGISTRATION ==================== -->
+    <section id="adm-tab-hotels" class="adm-section grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold border-b pb-2 mb-4">Register New Hotel (Supabase Cloud)</h2>
+        <form id="hotelRegForm" onsubmit="registerHotel(event)" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">GSTIN (15-Character Login ID) *</label>
+            <input id="hGst" type="text" maxlength="15" required placeholder="36AABCU9603R1ZM" class="w-full border rounded-lg px-3 py-2 uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hotel / Restaurant Name *</label>
+            <input id="hName" type="text" required placeholder="Sri Balaji Grand Family Restaurant" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Contact Number *</label>
+            <input id="hContact" type="tel" required placeholder="+91 98490 54321" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Registered Address *</label>
+            <textarea id="hAddress" rows="2" required placeholder="Main Road, Mahabubabad, Telangana - 506101" class="w-full border rounded-lg px-3 py-2"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="border border-dashed rounded-lg p-2 text-center">
+              <p class="text-[11px] font-bold mb-1">Hotel Logo</p>
+              <img id="prevLogo" src="https://via.placeholder.com/64?text=LOGO" class="w-14 h-14 mx-auto rounded object-cover border mb-1" />
+              <input id="fileLogo" type="file" accept="image/*" onchange="previewFile(event, 'prevLogo')" class="text-[10px] w-full" />
+            </div>
+            <div class="border border-dashed rounded-lg p-2 text-center">
+              <p class="text-[11px] font-bold mb-1">Authorized Seal</p>
+              <img id="prevSeal" src="https://via.placeholder.com/64?text=SEAL" class="w-14 h-14 mx-auto rounded-full object-cover border mb-1" />
+              <input id="fileSeal" type="file" accept="image/*" onchange="previewFile(event, 'prevSeal')" class="text-[10px] w-full" />
+            </div>
+          </div>
+          <button id="regSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg mt-2">
+            + Register Hotel in Supabase
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+          <h2 class="text-base font-bold">Registered Hotels Directory</h2>
+          <button onclick="loadAllData()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded font-semibold">↻ Refresh Data</button>
+        </div>
+        <div id="registeredHotelsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <p class="text-xs text-slate-400">Loading hotels from Supabase...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INDIAN MENU CATALOG & PRICE EDITING ==================== -->
+    <section id="adm-tab-menu" class="adm-section hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit">
+        <h2 class="text-base font-bold border-b pb-2 mb-4">Add Indian Menu Item</h2>
+        <form onsubmit="addMasterMenuItem(event)" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name *</label>
+            <input id="mName" type="text" required placeholder="e.g., Masala Dosa / Chicken 65" class="w-full border rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Indian Cuisine Category *</label>
+            <select id="mCategory" class="w-full border rounded-lg px-3 py-2">
+              <option>South Indian Tiffins</option>
+              <option>Starters (Veg & Non-Veg)</option>
+              <option>Main Course Curries</option>
+              <option>Biryani & Pulao</option>
+              <option>Indian Breads (Roti/Naan)</option>
+              <option>Thali & Meals</option>
+              <option>Beverages & Lassi</option>
+              <option>Indian Sweets & Desserts</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+              <select id="mType" class="w-full border rounded-lg px-3 py-2">
+                <option value="Veg">Veg</option>
+                <option value="Non-Veg">Non-Veg</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Base Price (₹) *</label>
+              <input id="mPrice" type="number" step="0.01" min="1" required placeholder="180" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-lg">
+            + Save Item to Master Menu
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
+          <h2 class="text-base font-bold">All-India Available Menu Catalog (<span id="menuTotalCount">0</span> Items)</h2>
+          <input id="menuSearch" oninput="renderAdminMenu()" type="text" placeholder="Search biryani, dosa, paneer..." class="border rounded-lg px-3 py-1.5 text-xs w-56" />
+        </div>
+        <div class="overflow-x-auto max-h-[540px]">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0">
+              <tr>
+                <th class="p-2.5">Item Name</th>
+                <th class="p-2.5">Category</th>
+                <th class="p-2.5">Type</th>
+                <th class="p-2.5">Price (₹)</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminMenuBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INDIVIDUAL HOTEL TRANSACTIONS ==================== -->
+    <section id="adm-tab-transactions" class="adm-section hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-3">
+        <div>
+          <h2 class="text-base font-bold">Individual Hotel Transaction Ledger</h2>
+          <p class="text-xs text-slate-500">Live GST billing records synced from each hotel POS</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="txHotelFilter" onchange="renderAdminTransactions()" class="border rounded-lg px-3 py-2 text-sm font-medium bg-slate-50">
+            <option value="ALL">All Registered Hotels</option>
+          </select>
+          <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-right">
+            <p class="text-[10px] uppercase font-bold text-emerald-700">Filtered Revenue</p>
+            <p id="adminFilteredRev" class="text-sm font-bold text-emerald-800">₹0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="p-2.5">Invoice #</th>
+              <th class="p-2.5">Hotel Name & GSTIN</th>
+              <th class="p-2.5">Date & Time</th>
+              <th class="p-2.5">Table</th>
+              <th class="p-2.5">Items Ordered</th>
+              <th class="p-2.5">Mode</th>
+              <th class="p-2.5">GST (5%)</th>
+              <th class="p-2.5">Total Bill</th>
+            </tr>
+          </thead>
+          <tbody id="adminTxBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Your Supabase Configuration
+    const SUPABASE_URL = "https://hecozzzeasnefcrpgjrt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vsp39BuZDOugE0l0zvabrA_fTxgyoG5";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let hotelsList = [];
+    let masterMenuList = [];
+    let transactionsList = [];
+    let editRowId = null;
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".adm-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("adm-tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".adm-tab").forEach(b => {
+        b.classList.toggle("bg-amber-500", b.dataset.tab === tab);
+        b.classList.toggle("text-slate-900", b.dataset.tab === tab);
+        b.classList.toggle("bg-slate-800", b.dataset.tab !== tab);
+      });
+    }
+
+    function previewFile(event, imgId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById(imgId).src = URL.createObjectURL(file);
+    }
+
+    async function uploadAssetToBucket(fileInputId, folder, gst) {
+      const file = document.getElementById(fileInputId).files[0];
+      if (!file) return null;
+      const ext = file.name.split(".").pop();
+      const filePath = `${folder}/${gst}_${Date.now()}.${ext}`;
+
+      const { error } = await sb.storage.from("hotel-assets").upload(filePath, file, { upsert: true });
+      if (error) {
+        console.warn("Storage upload warning:", error.message);
+        return null;
+      }
+      const { data } = sb.storage.from("hotel-assets").getPublicUrl(filePath);
+      return data.publicUrl;
+    }
+
+    async function registerHotel(e) {
+      e.preventDefault();
+      const btn = document.getElementById("regSubmitBtn");
+      const gst = document.getElementById("hGst").value.trim().toUpperCase();
+      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+      if (!gstRegex.test(gst)) {
+        return alert("Invalid 15-character GSTIN format (Example: 36AABCU9603R1ZM)");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Uploading & Saving...";
+
+      const logoUrl = (await uploadAssetToBucket("fileLogo", "logos", gst)) || "https://via.placeholder.com/80?text=LOGO";
+      const sealUrl = (await uploadAssetToBucket("fileSeal", "seals", gst)) || "https://via.placeholder.com/80?text=SEAL";
+
+      const { data: newHotel, error } = await sb.from("hotels").insert([{
+        gstin: gst,
+        hotel_name: document.getElementById("hName").value.trim(),
+        contact_number: document.getElementById("hContact").value.trim(),
+        address: document.getElementById("hAddress").value.trim(),
+        logo_url: logoUrl,
+        seal_url: sealUrl
+      }]).select().single();
+
+      btn.disabled = false;
+      btn.textContent = "+ Register Hotel in Supabase";
+
+      if (error) return alert("Registration Error: " + error.message);
+
+      // Automatically create 4 starter dining tables for the new hotel
+      await sb.from("dining_tables").insert([
+        { hotel_id: newHotel.hotel_id, table_name: "Table 01", seating_capacity: 4, status: "Available" },
+        { hotel_id: newHotel.hotel_id, table_name: "Table 02", seating_capacity: 4, status: "Available" },
+        { hotel_id: newHotel.hotel_id, table_name: "Table 03", seating_capacity: 6, status: "Available" },
+        { hotel_id: newHotel.hotel_id, table_name: "Family AC-1", seating_capacity: 8, status: "Available" }
+      ]);
+
+      e.target.reset();
+      document.getElementById("prevLogo").src = "https://via.placeholder.com/64?text=LOGO";
+      document.getElementById("prevSeal").src = "https://via.placeholder.com/64?text=SEAL";
+      await loadAllData();
+      alert(`Hotel Registered in Supabase! Login GSTIN: ${gst}`);
+    }
+
+    async function addMasterMenuItem(e) {
+      e.preventDefault();
+      const { error } = await sb.from("master_menu_items").insert([{
+        item_name: document.getElementById("mName").value.trim(),
+        category: document.getElementById("mCategory").value,
+        food_type: document.getElementById("mType").value,
+        base_price: parseFloat(document.getElementById("mPrice").value),
+        is_available: true
+      }]);
+
+      if (error) return alert("Error adding item: " + error.message);
+      e.target.reset();
+      await loadAllData();
+    }
+
+    async function saveEditRow(itemId) {
+      const updatedName = document.getElementById(`ename-${itemId}`).value.trim();
+      const updatedPrice = parseFloat(document.getElementById(`eprice-${itemId}`).value);
+      const updatedAvail = document.getElementById(`eavail-${itemId}`).value === "true";
+
+      const { error } = await sb.from("master_menu_items")
+        .update({ item_name: updatedName, base_price: updatedPrice, is_available: updatedAvail, updated_at: new Date().toISOString() })
+        .eq("item_id", itemId);
+
+      if (error) return alert("Update failed: " + error.message);
+      editRowId = null;
+      await loadAllData();
+    }
+
+    async function deleteMenu(itemId) {
+      if (!confirm("Delete this item from the master menu?")) return;
+      const { error } = await sb.from("master_menu_items").delete().eq("item_id", itemId);
+      if (error) return alert("Delete failed: " + error.message);
+      await loadAllData();
+    }
+
+    function renderAdminMenu() {
+      const query = document.getElementById("menuSearch").value.toLowerCase();
+      const filtered = masterMenuList.filter(m =>
+        m.item_name.toLowerCase().includes(query) || m.category.toLowerCase().includes(query)
+      );
+      document.getElementById("menuTotalCount").textContent = masterMenuList.length;
+
+      document.getElementById("adminMenuBody").innerHTML = filtered.map(item => {
+        if (editRowId === item.item_id) {
+          return `
+            <tr class="bg-amber-50">
+              <td class="p-2"><input id="ename-${item.item_id}" value="${item.item_name}" class="border rounded px-2 py-1 text-xs w-full" /></td>
+              <td class="p-2 text-xs text-slate-500">${item.category}</td>
+              <td class="p-2 text-xs">${item.food_type}</td>
+              <td class="p-2"><input id="eprice-${item.item_id}" type="number" step="0.01" value="${item.base_price}" class="border rounded px-2 py-1 text-xs w-20" /></td>
+              <td class="p-2">
+                <select id="eavail-${item.item_id}" class="border rounded px-2 py-1 text-xs">
+                  <option value="true" ${item.is_available ? "selected" : ""}>Available</option>
+                  <option value="false" ${!item.is_available ? "selected" : ""}>Unavailable</option>
+                </select>
+              </td>
+              <td class="p-2 text-right space-x-1">
+                <button onclick="saveEditRow(${item.item_id})" class="bg-emerald-600 text-white px-2 py-1 rounded text-xs">Save</button>
+                <button onclick="editRowId=null;renderAdminMenu()" class="bg-slate-300 px-2 py-1 rounded text-xs">Cancel</button>
+              </td>
+            </tr>`;
+        }
+        return `
+          <tr>
+            <td class="p-2.5 font-medium">${item.item_name}</td>
+            <td class="p-2.5 text-xs text-slate-500">${item.category}</td>
+            <td class="p-2.5 text-xs"><span class="px-1.5 py-0.5 rounded ${item.food_type === 'Veg' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${item.food_type}</span></td>
+            <td class="p-2.5 font-bold">₹${Number(item.base_price).toFixed(2)}</td>
+            <td class="p-2.5 text-xs">${item.is_available ? '<span class="text-emerald-600 font-semibold">● In Stock</span>' : '<span class="text-rose-500">● Out</span>'}</td>
+            <td class="p-2.5 text-right space-x-2">
+              <button onclick="editRowId=${item.item_id};renderAdminMenu()" class="text-indigo-600 font-semibold text-xs hover:underline">Edit Price</button>
+              <button onclick="deleteMenu(${item.item_id})" class="text-rose-600 text-xs hover:underline">Delete</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderAdminTransactions() {
+      const selectedGst = document.getElementById("txHotelFilter").value;
+      const list = selectedGst === "ALL"
+        ? transactionsList
+        : transactionsList.filter(t => t.gstin_snapshot === selectedGst);
+
+      const total = list.reduce((s, t) => s + Number(t.grand_total), 0);
+      document.getElementById("adminFilteredRev").textContent = `₹${total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+
+      document.getElementById("adminTxBody").innerHTML = list.length ? list.map(tx => {
+        const hotelName = tx.hotels?.hotel_name || "Registered Hotel";
+        const itemsText = (tx.transaction_items || []).map(i => `${i.item_name} ×${i.quantity}`).join(", ");
+        const dateFormatted = new Date(tx.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+        return `
+          <tr>
+            <td class="p-2.5 font-mono font-bold text-indigo-600">${tx.invoice_number}</td>
+            <td class="p-2.5"><div class="font-semibold">${hotelName}</div><div class="text-[11px] font-mono text-slate-500">GST: ${tx.gstin_snapshot}</div></td>
+            <td class="p-2.5 text-xs text-slate-500">${dateFormatted}</td>
+            <td class="p-2.5 text-xs">${tx.table_name}</td>
+            <td class="p-2.5 text-xs">${itemsText}</td>
+            <td class="p-2.5 text-xs">${tx.payment_mode}</td>
+            <td class="p-2.5 text-xs text-slate-600">₹${Number(tx.total_gst).toFixed(2)}</td>
+            <td class="p-2.5 font-bold text-emerald-700">₹${Number(tx.grand_total).toFixed(2)}</td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">No transactions recorded yet.</td></tr>`;
+    }
+
+    async function loadAllData() {
+      const [hotelsRes, menuRes, txRes] = await Promise.all([
+        sb.from("hotels").select("*").order("created_at", { ascending: false }),
+        sb.from("master_menu_items").select("*").order("item_id", { ascending: false }),
+        sb.from("transactions").select("*, hotels(hotel_name), transaction_items(item_name, quantity)").order("created_at", { ascending: false })
+      ]);
+
+      if (hotelsRes.error || menuRes.error || txRes.error) {
+        document.getElementById("dbStatusBadge").textContent = "● Schema Missing (Run SQL First)";
+        document.getElementById("dbStatusBadge").className = "text-[10px] bg-rose-600 px-2 py-0.5 rounded-full font-semibold";
+        return;
+      }
+
+      hotelsList = hotelsRes.data || [];
+      masterMenuList = menuRes.data || [];
+      transactionsList = txRes.data || [];
+
+      document.getElementById("registeredHotelsList").innerHTML = hotelsList.map(h => `
+        <div class="border rounded-xl p-4 flex items-start justify-between gap-3 bg-slate-50">
+          <div class="flex gap-3">
+            <img src="${h.logo_url || 'https://via.placeholder.com/80?text=LOGO'}" class="w-12 h-12 rounded-lg object-cover border bg-white" />
+            <div>
+              <span class="text-[11px] font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">GST: ${h.gstin}</span>
+              <h3 class="font-bold text-sm mt-1">${h.hotel_name}</h3>
+              <p class="text-xs text-slate-600">${h.address}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Tel: ${h.contact_number}</p>
+            </div>
+          </div>
+          <img src="${h.seal_url || 'https://via.placeholder.com/80?text=SEAL'}" title="Official Seal" class="w-10 h-10 rounded-full object-cover border bg-white" />
+        </div>
+      `).join("");
+
+      const filterSelect = document.getElementById("txHotelFilter");
+      const currentVal = filterSelect.value;
+      filterSelect.innerHTML = `<option value="ALL">All Registered Hotels (${hotelsList.length})</option>` +
+        hotelsList.map(h => `<option value="${h.gstin}">${h.hotel_name} (${h.gstin})</option>`).join("");
+      filterSelect.value = currentVal || "ALL";
+
+      renderAdminMenu();
+      renderAdminTransactions();
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
