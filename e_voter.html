@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PVC Card Print Studio — Drag X / Y / Z Axis</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@600;700&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #334155;
+    --accent: #f97316;
+    --accent2: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    min-height: 100vh;
+  }
+
+  /* LEFT FORM SIDEBAR */
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+  .sidebar h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    color: #fff;
+    font-size: 13px;
+    font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* AXIS INSPECTOR BOX */
+  .xyz-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .xyz-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+  .xyz-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .xyz-grid label {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .xyz-grid input {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-print { background: var(--accent2); color: #fff; flex: 1; }
+  .btn-reset { background: var(--card); color: #fff; }
+  .btn-save { background: var(--accent); color: #fff; }
+
+  /* RIGHT WORKSPACE STAGE */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: auto;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  /* PVC CARD SHEET (FRONT + BACK SIDE BY SIDE) */
+  /* Standard CR80 PVC Card: 85.6mm x 54mm each -> Scaled 4x on screen = 685px + gap + 685px */
+  #pvcSheet {
+    position: relative;
+    width: 1000px;
+    height: 315px;
+    background-color: #ffffff;
+    background-image: url('suport.jpeg');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* DRAGGABLE ELEMENTS */
+  .drag-item {
+    position: absolute;
+    cursor: grab;
+    color: #111111;
+    font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 2px 4px;
+    border: 1px dashed transparent;
+    white-space: pre-wrap;
+  }
+  .drag-item:hover {
+    border-color: rgba(249, 115, 22, 0.7);
+    background: rgba(249, 115, 22, 0.08);
+  }
+  .drag-item.selected {
+    border: 1.5px solid #f97316;
+    background: rgba(249, 115, 22, 0.12);
+  }
+  .drag-item:active {
+    cursor: grabbing;
+  }
+
+  #el_photo {
+    padding: 0;
+    overflow: hidden;
+    background: rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #el_photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* PRINT STYLES: EXACT CR80 DUAL PVC CARD SIZE (176mm x 55mm) */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+    body {
+      background: #fff !important;
+      display: block !important;
+    }
+    .sidebar, .hint {
+      display: none !important;
+    }
+    .stage {
+      padding: 0 !important;
+      display: block !important;
+    }
+    #pvcSheet {
+      width: 176mm !important;
+      height: 55mm !important;
+      box-shadow: none !important;
+      border: 0.2mm solid #999 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .drag-item {
+      border: none !important;
+      background: transparent !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT INPUT & X,Y,Z CONTROLS -->
+<aside class="sidebar">
+  <h2>
+    <span>🪪 PVC Card Print Studio</span>
+    <span style="font-size:11px;color:#94a3b8;">suport.jpeg</span>
+  </h2>
+
+  <div class="field">
+    <label>Backup Background Image (if suport.jpeg is in another folder)</label>
+    <input type="file" id="in_bg" accept="image/*">
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label>EPIC No (Front)</label>
+      <input type="text" id="in_epic_front" value="SJJ2362705" oninput="syncText()">
+    </div>
+    <div class="field">
+      <label>EPIC No (Back)</label>
+      <input type="text" id="in_epic_back" value="SJJ2362705" oninput="syncText()">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Upload Photo</label>
+    <input type="file" id="in_photo" accept="image/*">
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label>Name in Telugu</label>
+      <input type="text" id="in_name_te" value="పేరు: పద్మ కేలోత్" oninput="syncText()">
+    </div>
+    <div class="field">
+      <label>Name in English</label>
+      <input type="text" id="in_name_en" value="Name: Padma Keloth" oninput="syncText()">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label>Father/Husband Name (Telugu)</label>
+      <input type="text" id="in_father_te" value="భర్త పేరు: అశోక్ గూగులోత్" oninput="syncText()">
+    </div>
+    <div class="field">
+      <label>Father/Husband Name (English)</label>
+      <input type="text" id="in_father_en" value="Husband's Name: Ashok Guguloth" oninput="syncText()">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label>Gender</label>
+      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Female" oninput="syncText()">
+    </div>
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="text" id="in_dob" value="Date of Birth / Age: 12-06-2004" oninput="syncText()">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Address (Telugu & English)</label>
+    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 12-92, గుంపెల్లగూడెం, ముల్కనూర్, గార్ల, మహబూబాబాద్, తెలంగాణ- 507210
+Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210</textarea>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label>Constituency (ERO) – English</label>
+      <input type="text" id="in_cons" value="Electoral Registration Officer, 111 - Yellandu (ST)" oninput="syncText()">
+      <label style="margin-top:7px;">ఎన్నికల నమోదు అధికారి – తెలుగు</label>
+      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="syncText()">
+    </div>
+    <div class="field">
+      <label>Download Date</label>
+      <input type="text" id="in_dl_date" value="Download Date: 24-10-2026" oninput="syncText()">
+    </div>
+  </div>
+
+  <!-- X, Y, Z AXIS & SIZE INSPECTOR -->
+  <div class="xyz-box">
+    <h4>📐 Selected Field Axis (<span id="selLabel">None</span>)</h4>
+    <div class="xyz-grid">
+      <div>
+        <label>X (Left px)</label>
+        <input type="number" id="ax_x" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Y (Top px)</label>
+        <input type="number" id="ax_y" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Z (Layer)</label>
+        <input type="number" id="ax_z" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Size (px)</label>
+        <input type="number" id="ax_size" oninput="applyInspector()">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:6px;">
+      <div>
+        <label style="font-size:10px;color:#94a3b8;">Box Width (px)</label>
+        <input type="number" id="ax_w" oninput="applyInspector()" style="padding:5px;font-size:12px;">
+      </div>
+      <div>
+        <label style="font-size:10px;color:#94a3b8;">Photo Height (px)</label>
+        <input type="number" id="ax_h" oninput="applyInspector()" style="padding:5px;font-size:12px;">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-save" onclick="saveLayout()">💾 Save Layout</button>
+    <button class="btn-reset" onclick="resetLayout()">↺ Reset</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Print PVC</button>
+  </div>
+</aside>
+
+<!-- RIGHT DRAGGABLE CANVAS -->
+<main class="stage">
+  <div class="hint">
+    🖱️ <b>Drag any text or photo</b> on the card to position X &amp; Y · Click any field to adjust <b>Z-index (layer)</b>, <b>Font Size</b>, or <b>Width</b> on the left.
+  </div>
+
+  <div id="pvcSheet">
+    <!-- FRONT SIDE ELEMENTS -->
+    <div id="el_epic_front" class="drag-item" data-name="EPIC No (Front)" style="left:34px; top:94px; z-index:10; font-size:14px;">SJJ2362705</div>
+
+    <div id="el_photo" class="drag-item" data-name="Photo" style="left:28px; top:122px; width:108px; height:142px; z-index:5;">
+      <img id="photoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='150'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23475569'>PHOTO</text></svg>" alt="Photo">
+    </div>
+
+    <div id="el_name_te" class="drag-item" data-name="Name (Telugu)" style="left:146px; top:118px; z-index:10; font-size:12px; width:240px;">పేరు: పద్మ కేలోత్</div>
+    <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: Padma Keloth</div>
+    <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: అశోక్ గూగులోత్</div>
+    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Husband's Name: Ashok Guguloth</div>
+    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Female</div>
+    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:224px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 12-06-2004</div>
+
+    <!-- BACK SIDE ELEMENTS -->
+    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px;">SJJ2362705</div>
+    <div id="el_address" class="drag-item" data-name="Address" style="left:706px; top:22px; z-index:10; font-size:11px; width:275px;">చిరునామా: 12-92, గుంపెల్లగూడెం, ముల్కనూర్, గార్ల, మహబూబాబాద్, తెలంగాణ- 507210
+Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210</div>
+    <div id="el_cons" class="drag-item" data-name="Constituency (English & Telugu)" style="left:706px; top:176px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)
+ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
+    <div id="el_dl_date" class="drag-item" data-name="Download Date" style="left:706px; top:222px; z-index:10; font-size:11.5px; width:260px;">Download Date: 24-10-2026</div>
+  </div>
+</main>
+
+<script>
+  const sheet = document.getElementById('pvcSheet');
+  const items = document.querySelectorAll('.drag-item');
+  let selectedEl = null;
+
+  // Map inputs to canvas elements
+  const textBindings = [
+    ['in_epic_front', 'el_epic_front'],
+    ['in_epic_back', 'el_epic_back'],
+    ['in_name_te', 'el_name_te'],
+    ['in_name_en', 'el_name_en'],
+    ['in_father_te', 'el_father_te'],
+    ['in_father_en', 'el_father_en'],
+    ['in_gender', 'el_gender'],
+    ['in_dob', 'el_dob'],
+    ['in_address', 'el_address'],
+    ['in_dl_date', 'el_dl_date']
+  ];
+
+  function syncText() {
+    textBindings.forEach(([inId, elId]) => {
+      document.getElementById(elId).textContent = document.getElementById(inId).value;
+    });
+    const eroEnglish = document.getElementById('in_cons').value;
+    const eroTelugu = document.getElementById('in_cons_te').value;
+    document.getElementById('el_cons').textContent = [eroEnglish, eroTelugu].filter(Boolean).join('\n');
+  }
+
+  // Photo Upload Handler
+  document.getElementById('in_photo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { document.getElementById('photoPreview').src = ev.target.result; };
+    reader.readAsDataURL(file);
+  });
+
+  // Optional Manual Background Picker (defaults to suport.jpeg)
+  document.getElementById('in_bg').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { sheet.style.backgroundImage = `url('${ev.target.result}')`; };
+    reader.readAsDataURL(file);
+  });
+
+  // Select element & populate X, Y, Z Inspector
+  function selectElement(el) {
+    items.forEach(i => i.classList.remove('selected'));
+    selectedEl = el;
+    el.classList.add('selected');
+
+    document.getElementById('selLabel').textContent = el.dataset.name;
+    document.getElementById('ax_x').value = parseInt(el.style.left || 0, 10);
+    document.getElementById('ax_y').value = parseInt(el.style.top || 0, 10);
+    document.getElementById('ax_z').value = parseInt(el.style.zIndex || 10, 10);
+    document.getElementById('ax_size').value = parseFloat(el.style.fontSize || 12);
+    document.getElementById('ax_w').value = parseInt(el.style.width || el.offsetWidth, 10);
+    document.getElementById('ax_h').value = parseInt(el.style.height || el.offsetHeight, 10);
+  }
+
+  function applyInspector() {
+    if (!selectedEl) return;
+    selectedEl.style.left = document.getElementById('ax_x').value + 'px';
+    selectedEl.style.top = document.getElementById('ax_y').value + 'px';
+    selectedEl.style.zIndex = document.getElementById('ax_z').value;
+    if (selectedEl.id === 'el_photo') {
+      selectedEl.style.width = document.getElementById('ax_w').value + 'px';
+      selectedEl.style.height = document.getElementById('ax_h').value + 'px';
+    } else {
+      selectedEl.style.fontSize = document.getElementById('ax_size').value + 'px';
+      selectedEl.style.width = document.getElementById('ax_w').value + 'px';
+    }
+  }
+
+  // Drag X & Y Logic
+  items.forEach(el => {
+    let dragging = false, offsetX = 0, offsetY = 0;
+
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      selectElement(el);
+      el.setPointerCapture(e.pointerId);
+      const rect = el.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+    });
+
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const sheetRect = sheet.getBoundingClientRect();
+      const newX = Math.round(e.clientX - sheetRect.left - offsetX);
+      const newY = Math.round(e.clientY - sheetRect.top - offsetY);
+      el.style.left = newX + 'px';
+      el.style.top = newY + 'px';
+      document.getElementById('ax_x').value = newX;
+      document.getElementById('ax_y').value = newY;
+    });
+
+    el.addEventListener('pointerup', e => {
+      dragging = false;
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    });
+  });
+
+  // Save & Load X, Y, Z positions in localStorage
+  function saveLayout() {
+    const layout = {};
+    items.forEach(el => {
+      layout[el.id] = {
+        left: el.style.left,
+        top: el.style.top,
+        zIndex: el.style.zIndex,
+        fontSize: el.style.fontSize,
+        width: el.style.width,
+        height: el.style.height
+      };
+    });
+    localStorage.setItem('pvc_xyz_layout_v1', JSON.stringify(layout));
+    alert('X, Y, Z coordinates saved!');
+  }
+
+  function loadLayout() {
+    const raw = localStorage.getItem('pvc_xyz_layout_v1');
+    if (!raw) return;
+    const layout = JSON.parse(raw);
+    Object.keys(layout).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) Object.assign(el.style, layout[id]);
+    });
+  }
+
+  function resetLayout() {
+    localStorage.removeItem('pvc_xyz_layout_v1');
+    location.reload();
+  }
+
+  loadLayout();
+  syncText();
+  selectElement(document.getElementById('el_photo'));
+</script>
+</body>
+</html>
