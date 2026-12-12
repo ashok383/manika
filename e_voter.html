@@ -242,11 +242,11 @@
   <div class="grid-2">
     <div class="field">
       <label>EPIC No (Front)</label>
-      <input type="text" id="in_epic_front" value="SJJ2362705" oninput="syncText()">
+      <input type="text" id="in_epic_front" value="SJK000000" oninput="syncText()">
     </div>
     <div class="field">
       <label>EPIC No (Back)</label>
-      <input type="text" id="in_epic_back" value="SJJ2362705" oninput="syncText()">
+      <input type="text" id="in_epic_back" value="SJK000000" oninput="syncText()">
     </div>
   </div>
 
@@ -258,40 +258,40 @@
   <div class="grid-2">
     <div class="field">
       <label>Name in Telugu</label>
-      <input type="text" id="in_name_te" value="పేరు: పద్మ కేలోత్" oninput="syncText()">
+      <input type="text" id="in_name_te" value="పేరు: " oninput="syncText()">
     </div>
     <div class="field">
       <label>Name in English</label>
-      <input type="text" id="in_name_en" value="Name: Padma Keloth" oninput="syncText()">
+      <input type="text" id="in_name_en" value="Name:" oninput="syncText()">
     </div>
   </div>
 
   <div class="grid-2">
     <div class="field">
       <label>Father/Husband Name (Telugu)</label>
-      <input type="text" id="in_father_te" value="భర్త పేరు: అశోక్ గూగులోత్" oninput="syncText()">
+      <input type="text" id="in_father_te" value="భర్త పేరు: " oninput="syncText()">
     </div>
     <div class="field">
       <label>Father/Husband Name (English)</label>
-      <input type="text" id="in_father_en" value="Husband's Name: Ashok Guguloth" oninput="syncText()">
+      <input type="text" id="in_father_en" value="Father's Name:" oninput="syncText()">
     </div>
   </div>
 
   <div class="grid-2">
     <div class="field">
       <label>Gender</label>
-      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Female" oninput="syncText()">
+      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Male" oninput="syncText()">
     </div>
     <div class="field">
       <label>Date of Birth</label>
-      <input type="text" id="in_dob" value="Date of Birth / Age: 12-06-2004" oninput="syncText()">
+      <input type="text" id="in_dob" value="Date of Birth / Age: 10-09-2000" oninput="syncText()">
     </div>
   </div>
 
   <div class="field">
     <label>Address (Telugu & English)</label>
-    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 12-92, గుంపెల్లగూడెం, ముల్కనూర్, గార్ల, మహబూబాబాద్, తెలంగాణ- 507210
-Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210</textarea>
+    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 00-00, ----------------, ----------------,, ----------------,, ----------------,, ----------------,- 507210
+Address: 00-00, ----------------,, ----------------,, ----------------,, ----------------,, ----------------,- 507210</textarea>
   </div>
 
   <div class="grid-2">
@@ -307,42 +307,10 @@ Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210<
     </div>
   </div>
 
-  <!-- X, Y, Z AXIS & SIZE INSPECTOR -->
-  <div class="xyz-box">
-    <h4>📐 Selected Field Axis (<span id="selLabel">None</span>)</h4>
-    <div class="xyz-grid">
-      <div>
-        <label>X (Left px)</label>
-        <input type="number" id="ax_x" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Y (Top px)</label>
-        <input type="number" id="ax_y" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Z (Layer)</label>
-        <input type="number" id="ax_z" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Size (px)</label>
-        <input type="number" id="ax_size" oninput="applyInspector()">
-      </div>
-    </div>
-    <div class="grid-2" style="margin-top:6px;">
-      <div>
-        <label style="font-size:10px;color:#94a3b8;">Box Width (px)</label>
-        <input type="number" id="ax_w" oninput="applyInspector()" style="padding:5px;font-size:12px;">
-      </div>
-      <div>
-        <label style="font-size:10px;color:#94a3b8;">Photo Height (px)</label>
-        <input type="number" id="ax_h" oninput="applyInspector()" style="padding:5px;font-size:12px;">
-      </div>
-    </div>
-  </div>
-
   <div class="btn-row">
     <button class="btn-save" onclick="saveLayout()">💾 Save Layout</button>
     <button class="btn-reset" onclick="resetLayout()">↺ Reset</button>
+    <button class="btn-print" onclick="downloadJPEG()">⬇️ Download JPEG</button>
     <button class="btn-print" onclick="window.print()">🖨️ Print PVC</button>
   </div>
 </aside>
@@ -361,23 +329,24 @@ Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210<
       <img id="photoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='150'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23475569'>PHOTO</text></svg>" alt="Photo">
     </div>
 
-    <div id="el_name_te" class="drag-item" data-name="Name (Telugu)" style="left:146px; top:118px; z-index:10; font-size:12px; width:240px;">పేరు: పద్మ కేలోత్</div>
-    <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: Padma Keloth</div>
-    <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: అశోక్ గూగులోత్</div>
-    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Husband's Name: Ashok Guguloth</div>
-    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Female</div>
-    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:224px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 12-06-2004</div>
+    <div id="el_name_te" class="drag-item" data-name="Name (Telugu)" style="left:146px; top:118px; z-index:10; font-size:12px; width:240px;">పేరు: </div>
+    <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: </div>
+    <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: </div>
+    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Father's Name:  </div>
+    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Male</div>
+    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:224px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 10-09-2000</div>
 
     <!-- BACK SIDE ELEMENTS -->
-    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px;">SJJ2362705</div>
-    <div id="el_address" class="drag-item" data-name="Address" style="left:706px; top:22px; z-index:10; font-size:11px; width:275px;">చిరునామా: 12-92, గుంపెల్లగూడెం, ముల్కనూర్, గార్ల, మహబూబాబాద్, తెలంగాణ- 507210
-Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210</div>
+    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px;">SJK000000</div>
+    <div id="el_address" class="drag-item" data-name="Address" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, -------------------,, -------------------,, -------------------,, -------------------,, తెలంగాణ- 507200
+Address: 00-00, -------------------,, -------------------,, -------------------,, -------------------,, TELANGANA- 50720s0</div>
     <div id="el_cons" class="drag-item" data-name="Constituency (English & Telugu)" style="left:706px; top:176px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)
 ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
     <div id="el_dl_date" class="drag-item" data-name="Download Date" style="left:706px; top:222px; z-index:10; font-size:11.5px; width:260px;">Download Date: 24-10-2026</div>
   </div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
   const sheet = document.getElementById('pvcSheet');
   const items = document.querySelectorAll('.drag-item');
@@ -500,6 +469,54 @@ Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210<
     alert('X, Y, Z coordinates saved!');
   }
 
+
+  // Export the complete front-and-back PVC sheet as a high-resolution JPEG.
+  async function downloadJPEG() {
+    const button = document.querySelector('button[onclick="downloadJPEG()"]');
+    const oldText = button ? button.textContent : '';
+    try {
+      if (!window.html2canvas) {
+        alert('JPEG export library did not load. Please check your internet connection and try again.');
+        return;
+      }
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+      // Temporarily hide editor selection/hover decoration in the exported image.
+      const selected = document.querySelector('.drag-item.selected');
+      if (selected) selected.classList.remove('selected');
+
+      const canvas = await html2canvas(sheet, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+
+      if (selected) selected.classList.add('selected');
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          alert('Could not create JPEG. Please try again.');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'voter-card-front-back.jpg';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, 'image/jpeg', 0.95);
+    } catch (err) {
+      console.error(err);
+      alert('JPEG download failed. Make sure suport.jpeg is available in the same folder or upload the background image.');
+    } finally {
+      if (button) button.textContent = oldText;
+    }
+  }
+
   function loadLayout() {
     const raw = localStorage.getItem('pvc_xyz_layout_v1');
     if (!raw) return;
@@ -516,8 +533,41 @@ Address: 12-92, GUMPELLAGUDEM, MULKANOOR, GARLA, MAHABUBABAD, TELANGANA- 507210<
   }
 
   loadLayout();
+  // Address default position: X=693px, Y=45px (always apply, even over older saved layouts).
+  document.getElementById('el_address').style.left = '693px';
+  document.getElementById('el_address').style.top = '45px';
   syncText();
   selectElement(document.getElementById('el_photo'));
+</script>
+  <script>
+// Right Click Block
+document.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+  alert("Right Click Not Allowed!");
+});
+
+// F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U Block
+document.addEventListener('keydown', function(e){
+  if(e.keyCode == 123){ // F12
+    e.preventDefault();
+    return false;
+  }
+  if(e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)){ // Ctrl+Shift+I/J/C
+    e.preventDefault();
+    return false;
+  }
+  if(e.ctrlKey && e.keyCode == 85){ // Ctrl+U - View Source
+    e.preventDefault();
+    return false;
+  }
+});
+
+// DevTools open ayithe page blank cheyadam
+setInterval(function(){
+  if(window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160){
+    document.body.innerHTML = "Inspect Not Allowed!";
+  }
+}, 1000);
 </script>
 </body>
 </html>
