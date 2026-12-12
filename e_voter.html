@@ -98,8 +98,13 @@
     color: var(--muted);
   }
   .xyz-grid input {
+    width: 100%;
     padding: 5px 6px;
     font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #1e293b;
+    color: #fff;
   }
 
   .btn-row {
@@ -118,6 +123,7 @@
     text-transform: uppercase;
   }
   .btn-print { background: var(--accent2); color: #fff; flex: 1; }
+  .btn-jpeg { background: #3b82f6; color: #fff; flex: 1; }
   .btn-reset { background: var(--card); color: #fff; }
   .btn-save { background: var(--accent); color: #fff; }
 
@@ -138,7 +144,6 @@
   }
 
   /* PVC CARD SHEET (FRONT + BACK SIDE BY SIDE) */
-  /* Standard CR80 PVC Card: 85.6mm x 54mm each -> Scaled 4x on screen = 685px + gap + 685px */
   #pvcSheet {
     position: relative;
     width: 1000px;
@@ -151,6 +156,7 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     overflow: hidden;
     user-select: none;
+    touch-action: none;
   }
 
   /* DRAGGABLE ELEMENTS */
@@ -161,20 +167,30 @@
     font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
     font-weight: 700;
     line-height: 1.25;
-    padding: 2px 4px;
-    border: 1px dashed transparent;
+    padding: 3px 5px;
+    min-width: 40px;
+    min-height: 18px;
+    border: 1px dashed rgba(148, 163, 184, 0.55);
     white-space: pre-wrap;
+    touch-action: none;
+    user-select: none;
   }
   .drag-item:hover {
-    border-color: rgba(249, 115, 22, 0.7);
-    background: rgba(249, 115, 22, 0.08);
+    border-color: rgba(249, 115, 22, 0.85);
+    background: rgba(249, 115, 22, 0.10);
   }
   .drag-item.selected {
     border: 1.5px solid #f97316;
-    background: rgba(249, 115, 22, 0.12);
+    background: rgba(249, 115, 22, 0.14);
   }
   .drag-item:active {
     cursor: grabbing;
+  }
+
+  /* CLEAN EXPORT / PRINT STATE */
+  #pvcSheet.clean-export .drag-item {
+    border-color: transparent !important;
+    background: transparent !important;
   }
 
   #el_photo {
@@ -262,7 +278,7 @@
     </div>
     <div class="field">
       <label>Name in English</label>
-      <input type="text" id="in_name_en" value="Name:" oninput="syncText()">
+      <input type="text" id="in_name_en" value="Name: " oninput="syncText()">
     </div>
   </div>
 
@@ -273,14 +289,14 @@
     </div>
     <div class="field">
       <label>Father/Husband Name (English)</label>
-      <input type="text" id="in_father_en" value="Father's Name:" oninput="syncText()">
+      <input type="text" id="in_father_en" value="Father's Name: " oninput="syncText()">
     </div>
   </div>
 
   <div class="grid-2">
     <div class="field">
       <label>Gender</label>
-      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Male" oninput="syncText()">
+      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Female" oninput="syncText()">
     </div>
     <div class="field">
       <label>Date of Birth</label>
@@ -290,27 +306,63 @@
 
   <div class="field">
     <label>Address (Telugu & English)</label>
-    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 00-00, ----------------, ----------------,, ----------------,, ----------------,, ----------------,- 507210
-Address: 00-00, ----------------,, ----------------,, ----------------,, ----------------,, ----------------,- 507210</textarea>
+    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210
+Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</textarea>
   </div>
 
   <div class="grid-2">
     <div class="field">
       <label>Constituency (ERO) – English</label>
       <input type="text" id="in_cons" value="Electoral Registration Officer, 111 - Yellandu (ST)" oninput="syncText()">
-      <label style="margin-top:7px;">ఎన్నికల నమోదు అధికారి – తెలుగు</label>
-      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="syncText()">
     </div>
     <div class="field">
-      <label>Download Date</label>
-      <input type="text" id="in_dl_date" value="Download Date: 24-10-2026" oninput="syncText()">
+      <label>ఎన్నికల నమోదు అధికారి – తెలుగు</label>
+      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="syncText()">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Download Date</label>
+    <input type="text" id="in_dl_date" value="Download Date: 24-10-2026" oninput="syncText()">
+  </div>
+
+  <!-- X, Y, Z AXIS & SIZE INSPECTOR -->
+  <div class="xyz-box">
+    <h4>📐 Selected Field Axis (<span id="selLabel">Photo</span>)</h4>
+    <div class="xyz-grid">
+      <div>
+        <label>X (Left px)</label>
+        <input type="number" id="ax_x" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Y (Top px)</label>
+        <input type="number" id="ax_y" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Z (Layer)</label>
+        <input type="number" id="ax_z" oninput="applyInspector()">
+      </div>
+      <div>
+        <label>Size (px)</label>
+        <input type="number" step="0.5" id="ax_size" oninput="applyInspector()">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:6px;">
+      <div>
+        <label style="font-size:10px;color:#94a3b8;">Box Width (px)</label>
+        <input type="number" id="ax_w" oninput="applyInspector()" style="width:100%;padding:5px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:#1e293b;color:#fff;">
+      </div>
+      <div>
+        <label style="font-size:10px;color:#94a3b8;">Photo Height (px)</label>
+        <input type="number" id="ax_h" oninput="applyInspector()" style="width:100%;padding:5px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:#1e293b;color:#fff;">
+      </div>
     </div>
   </div>
 
   <div class="btn-row">
     <button class="btn-save" onclick="saveLayout()">💾 Save Layout</button>
     <button class="btn-reset" onclick="resetLayout()">↺ Reset</button>
-    <button class="btn-print" onclick="downloadJPEG()">⬇️ Download JPEG</button>
+    <button class="btn-jpeg" onclick="downloadJPEG()">⬇️ Download JPEG</button>
     <button class="btn-print" onclick="window.print()">🖨️ Print PVC</button>
   </div>
 </aside>
@@ -318,12 +370,12 @@ Address: 00-00, ----------------,, ----------------,, ----------------,, -------
 <!-- RIGHT DRAGGABLE CANVAS -->
 <main class="stage">
   <div class="hint">
-    🖱️ <b>Drag any text or photo</b> on the card to position X &amp; Y · Click any field to adjust <b>Z-index (layer)</b>, <b>Font Size</b>, or <b>Width</b> on the left.
+    🖱️ <b>Drag any field</b> to move X &amp; Y · Click any field and use <b>Arrow Keys</b> (Shift+Arrow = 5px) for fine alignment · Edit <b>X, Y, Z, Size, Width</b> on the left.
   </div>
 
   <div id="pvcSheet">
     <!-- FRONT SIDE ELEMENTS -->
-    <div id="el_epic_front" class="drag-item" data-name="EPIC No (Front)" style="left:34px; top:94px; z-index:10; font-size:14px;">SJJ2362705</div>
+    <div id="el_epic_front" class="drag-item" data-name="EPIC No (Front)" style="left:34px; top:94px; z-index:10; font-size:14px; width:130px;">SJK000000</div>
 
     <div id="el_photo" class="drag-item" data-name="Photo" style="left:28px; top:122px; width:108px; height:142px; z-index:5;">
       <img id="photoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='150'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23475569'>PHOTO</text></svg>" alt="Photo">
@@ -332,16 +384,16 @@ Address: 00-00, ----------------,, ----------------,, ----------------,, -------
     <div id="el_name_te" class="drag-item" data-name="Name (Telugu)" style="left:146px; top:118px; z-index:10; font-size:12px; width:240px;">పేరు: </div>
     <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: </div>
     <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: </div>
-    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Father's Name:  </div>
-    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Male</div>
+    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Father's Name: </div>
+    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Female</div>
     <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:224px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 10-09-2000</div>
 
     <!-- BACK SIDE ELEMENTS -->
-    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px;">SJK000000</div>
-    <div id="el_address" class="drag-item" data-name="Address" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, -------------------,, -------------------,, -------------------,, -------------------,, తెలంగాణ- 507200
-Address: 00-00, -------------------,, -------------------,, -------------------,, -------------------,, TELANGANA- 50720s0</div>
-    <div id="el_cons" class="drag-item" data-name="Constituency (English & Telugu)" style="left:706px; top:176px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)
-ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
+    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px; width:120px;">SJK000000</div>
+    <div id="el_address" class="drag-item" data-name="Address" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210
+Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</div>
+    <div id="el_cons_te" class="drag-item" data-name="Constituency (Telugu)" style="left:706px; top:162px; z-index:10; font-size:11px; width:275px;">ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
+    <div id="el_cons" class="drag-item" data-name="Constituency (English)" style="left:706px; top:182px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)</div>
     <div id="el_dl_date" class="drag-item" data-name="Download Date" style="left:706px; top:222px; z-index:10; font-size:11.5px; width:260px;">Download Date: 24-10-2026</div>
   </div>
 </main>
@@ -352,7 +404,7 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
   const items = document.querySelectorAll('.drag-item');
   let selectedEl = null;
 
-  // Map inputs to canvas elements
+  // 1-to-1 bindings so every field is independently draggable
   const textBindings = [
     ['in_epic_front', 'el_epic_front'],
     ['in_epic_back', 'el_epic_back'],
@@ -363,16 +415,17 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
     ['in_gender', 'el_gender'],
     ['in_dob', 'el_dob'],
     ['in_address', 'el_address'],
+    ['in_cons', 'el_cons'],
+    ['in_cons_te', 'el_cons_te'],
     ['in_dl_date', 'el_dl_date']
   ];
 
   function syncText() {
     textBindings.forEach(([inId, elId]) => {
-      document.getElementById(elId).textContent = document.getElementById(inId).value;
+      const inp = document.getElementById(inId);
+      const el = document.getElementById(elId);
+      if (inp && el) el.textContent = inp.value;
     });
-    const eroEnglish = document.getElementById('in_cons').value;
-    const eroTelugu = document.getElementById('in_cons_te').value;
-    document.getElementById('el_cons').textContent = [eroEnglish, eroTelugu].filter(Boolean).join('\n');
   }
 
   // Photo Upload Handler
@@ -422,34 +475,63 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
     }
   }
 
-  // Drag X & Y Logic
+  // Smooth Universal Pointer Drag (Mouse + Touch + Pen)
   items.forEach(el => {
-    let dragging = false, offsetX = 0, offsetY = 0;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
     el.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
       dragging = true;
       selectElement(el);
       el.setPointerCapture(e.pointerId);
-      const rect = el.getBoundingClientRect();
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = parseInt(el.style.left || 0, 10);
+      origTop = parseInt(el.style.top || 0, 10);
     });
 
     el.addEventListener('pointermove', e => {
       if (!dragging) return;
-      const sheetRect = sheet.getBoundingClientRect();
-      const newX = Math.round(e.clientX - sheetRect.left - offsetX);
-      const newY = Math.round(e.clientY - sheetRect.top - offsetY);
+      const newX = Math.round(origLeft + (e.clientX - startX));
+      const newY = Math.round(origTop + (e.clientY - startY));
       el.style.left = newX + 'px';
       el.style.top = newY + 'px';
       document.getElementById('ax_x').value = newX;
       document.getElementById('ax_y').value = newY;
     });
 
-    el.addEventListener('pointerup', e => {
+    const endDrag = e => {
+      if (!dragging) return;
       dragging = false;
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-    });
+    };
+
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  });
+
+  // Keyboard Arrow-Key Micro-Nudge when not typing in an input
+  document.addEventListener('keydown', e => {
+    if (!selectedEl) return;
+    const tag = document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    const step = e.shiftKey ? 5 : 1;
+    let x = parseInt(selectedEl.style.left || 0, 10);
+    let y = parseInt(selectedEl.style.top || 0, 10);
+
+    if (e.key === 'ArrowLeft')  { x -= step; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { x += step; e.preventDefault(); }
+    else if (e.key === 'ArrowUp')    { y -= step; e.preventDefault(); }
+    else if (e.key === 'ArrowDown')  { y += step; e.preventDefault(); }
+    else return;
+
+    selectedEl.style.left = x + 'px';
+    selectedEl.style.top = y + 'px';
+    document.getElementById('ax_x').value = x;
+    document.getElementById('ax_y').value = y;
   });
 
   // Save & Load X, Y, Z positions in localStorage
@@ -465,12 +547,26 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
         height: el.style.height
       };
     });
-    localStorage.setItem('pvc_xyz_layout_v1', JSON.stringify(layout));
+    localStorage.setItem('pvc_xyz_layout_v2', JSON.stringify(layout));
     alert('X, Y, Z coordinates saved!');
   }
 
+  function loadLayout() {
+    const raw = localStorage.getItem('pvc_xyz_layout_v2');
+    if (!raw) return;
+    const layout = JSON.parse(raw);
+    Object.keys(layout).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) Object.assign(el.style, layout[id]);
+    });
+  }
 
-  // Export the complete front-and-back PVC sheet as a high-resolution JPEG.
+  function resetLayout() {
+    localStorage.removeItem('pvc_xyz_layout_v2');
+    location.reload();
+  }
+
+  // Export High-Resolution JPEG without dashed borders
   async function downloadJPEG() {
     const button = document.querySelector('button[onclick="downloadJPEG()"]');
     const oldText = button ? button.textContent : '';
@@ -481,9 +577,7 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
       }
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-      // Temporarily hide editor selection/hover decoration in the exported image.
-      const selected = document.querySelector('.drag-item.selected');
-      if (selected) selected.classList.remove('selected');
+      sheet.classList.add('clean-export');
 
       const canvas = await html2canvas(sheet, {
         scale: 3,
@@ -493,7 +587,7 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
         logging: false
       });
 
-      if (selected) selected.classList.add('selected');
+      sheet.classList.remove('clean-export');
 
       canvas.toBlob(blob => {
         if (!blob) {
@@ -510,36 +604,19 @@ Address: 00-00, -------------------,, -------------------,, -------------------,
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }, 'image/jpeg', 0.95);
     } catch (err) {
+      sheet.classList.remove('clean-export');
       console.error(err);
-      alert('JPEG download failed. Make sure suport.jpeg is available in the same folder or upload the background image.');
+      alert('JPEG download failed. Make sure suport.jpeg is in the same folder or upload the background image.');
     } finally {
       if (button) button.textContent = oldText;
     }
   }
 
-  function loadLayout() {
-    const raw = localStorage.getItem('pvc_xyz_layout_v1');
-    if (!raw) return;
-    const layout = JSON.parse(raw);
-    Object.keys(layout).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) Object.assign(el.style, layout[id]);
-    });
-  }
-
-  function resetLayout() {
-    localStorage.removeItem('pvc_xyz_layout_v1');
-    location.reload();
-  }
-
   loadLayout();
-  // Address default position: X=693px, Y=45px (always apply, even over older saved layouts).
-  document.getElementById('el_address').style.left = '693px';
-  document.getElementById('el_address').style.top = '45px';
   syncText();
   selectElement(document.getElementById('el_photo'));
 </script>
-  <script>
+<script>
 // Right Click Block
 document.addEventListener('contextmenu', function(e){
   e.preventDefault();
