@@ -193,6 +193,10 @@
     object-fit: cover;
     display: block;
   }
+  #smallPhotoPreview {
+    filter: grayscale(100%);
+    -webkit-filter: grayscale(100%);
+  }
   .vertical-epic {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
@@ -247,7 +251,7 @@
 
     <div class="section-title">1. Photo & EPIC Number</div>
     <div class="form-group">
-      <label>Passport Photo (Applies to Main & Small Photo)</label>
+      <label>Passport Photo (Main: Color | Small: Black & White)</label>
       <input type="file" id="photoInput" accept="image/*">
     </div>
     <div class="form-group">
@@ -329,8 +333,8 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
       <img id="photoPreview" src="" alt="" style="display:none;">
     </div>
 
-    <!-- Small Photo Box (Top-Right Blank Slot on Front Card) -->
-    <div id="ov-small-photo" class="overlay-item photo-box" data-label="Small Photo Box" style="left: 318px; top: 173px; width: 25px; height: 31px; z-index: 10;">
+    <!-- Small Photo Box (Top-Right Blank Slot on Front Card - Black & White) -->
+    <div id="ov-small-photo" class="overlay-item photo-box" data-label="Small Photo Box (B&W)" style="left: 318px; top: 173px; width: 25px; height: 31px; z-index: 10;">
       <img id="smallPhotoPreview" src="" alt="" style="display:none;">
     </div>
 
@@ -374,6 +378,30 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
   // Ensure fixed template evote.jpeg is always loaded
   function loadFixedTemplate() {
     sheet.style.backgroundImage = "url('evote.jpeg')";
+  }
+
+  // Convert uploaded image to true grayscale data URL (works in both preview & PDF export)
+  function convertToGrayscale(dataUrl, callback) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        data[i] = gray;
+        data[i + 1] = gray;
+        data[i + 2] = gray;
+      }
+      ctx.putImageData(imageData, 0, 0);
+      callback(canvas.toDataURL('image/png'));
+    };
+    img.src = dataUrl;
   }
 
   // Initialize field selector & store initial coordinates
@@ -481,16 +509,20 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     input.addEventListener('input', () => syncInputToOverlay(input));
   });
 
-  // Single photo input updates both main and small photo boxes
+  // Photo input: Main photo stays full color, Small photo converts to Black & White
   document.getElementById('photoInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(ev) {
-      ['photoPreview', 'smallPhotoPreview'].forEach(id => {
-        const img = document.getElementById(id);
-        img.src = ev.target.result;
-        img.style.display = 'block';
+      const mainImg = document.getElementById('photoPreview');
+      mainImg.src = ev.target.result;
+      mainImg.style.display = 'block';
+
+      convertToGrayscale(ev.target.result, function(bwDataUrl) {
+        const smallImg = document.getElementById('smallPhotoPreview');
+        smallImg.src = bwDataUrl;
+        smallImg.style.display = 'block';
       });
     };
     reader.readAsDataURL(file);
