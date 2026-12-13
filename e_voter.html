@@ -35,6 +35,14 @@
     align-items: center;
   }
   .sidebar-header h2 { font-size: 16px; color: #38bdf8; }
+  .template-badge {
+    font-size: 11px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
   .scroll-area {
     flex: 1;
     overflow-y: auto;
@@ -146,7 +154,7 @@
     background: #0b0e14;
   }
 
-  /* Exact A4 Canvas (794px x 1123px at 96 DPI) */
+  /* Exact A4 Canvas (794px x 1123px at 96 DPI) with Fixed Template */
   #a4-sheet {
     width: 794px;
     height: 1123px;
@@ -205,10 +213,7 @@
 <div class="sidebar">
   <div class="sidebar-header">
     <h2>🪪 Card Details & Axis Editor</h2>
-    <label style="font-size:11px; background:#334155; padding:5px 8px; border-radius:4px; cursor:pointer;">
-      🖼️ Load Template
-      <input type="file" id="bgLoader" accept="image/*" style="display:none;">
-    </label>
+    <span class="template-badge">📄 evote.jpeg</span>
   </div>
 
   <div class="scroll-area">
@@ -366,6 +371,11 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
   let activeEl = overlays[0];
   const initialStyles = {};
 
+  // Ensure fixed template evote.jpeg is always loaded
+  function loadFixedTemplate() {
+    sheet.style.backgroundImage = "url('evote.jpeg')";
+  }
+
   // Initialize field selector & store initial coordinates
   overlays.forEach((el, idx) => {
     initialStyles[el.id] = {
@@ -486,17 +496,6 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     reader.readAsDataURL(file);
   });
 
-  // Custom Background Template Loader
-  document.getElementById('bgLoader').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      sheet.style.backgroundImage = `url('${ev.target.result}')`;
-    };
-    reader.readAsDataURL(file);
-  });
-
   // Reset Axis Positions
   function resetPositions() {
     overlays.forEach(el => {
@@ -521,7 +520,8 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     });
   }
 
-  // Select first element by default
+  // Initialize fixed template and default selection
+  loadFixedTemplate();
   setActiveElement(overlays[0]);
 </script>
 </body>
