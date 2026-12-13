@@ -151,7 +151,7 @@
     width: 794px;
     height: 1123px;
     background-color: #ffffff;
-    background-image: url('template.png');
+    background-image: url('evote.jpeg');
     background-size: 100% 100%;
     background-repeat: no-repeat;
     position: relative;
@@ -184,6 +184,18 @@
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+  .vertical-epic {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    letter-spacing: -0.2px;
   }
 </style>
 </head>
@@ -228,14 +240,10 @@
       </div>
     </div>
 
-    <div class="section-title">1. Photos & EPIC Number</div>
+    <div class="section-title">1. Photo & EPIC Number</div>
     <div class="form-group">
-      <label>Main Passport Photo</label>
+      <label>Passport Photo (Applies to Main & Small Photo)</label>
       <input type="file" id="photoInput" accept="image/*">
-    </div>
-    <div class="form-group">
-      <label>Small Photo (Top-Right Blank Box)</label>
-      <input type="file" id="smallPhotoInput" accept="image/*">
     </div>
     <div class="form-group">
       <label>EPIC / SJJ Number</label>
@@ -320,6 +328,9 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     <div id="ov-small-photo" class="overlay-item photo-box" data-label="Small Photo Box" style="left: 318px; top: 173px; width: 25px; height: 31px; z-index: 10;">
       <img id="smallPhotoPreview" src="" alt="" style="display:none;">
     </div>
+
+    <!-- Vertical SJJ Number Beside Right of Small Photo (Matched to 31px height) -->
+    <div id="ov-epic-vertical" class="overlay-item vertical-epic" data-label="EPIC No (Vertical Right of Small Photo)" style="left: 345px; top: 173px; height: 31px; font-size: 5.5px; font-weight: 700; z-index: 11;"></div>
 
     <!-- EPIC Numbers (Front, Back) -->
     <div id="ov-epic-front" class="overlay-item" data-label="EPIC No (Front)" style="left: 56px; top: 179px; font-size: 11px; font-weight: 700; z-index: 11;"></div>
@@ -407,8 +418,12 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     if (!activeEl) return;
     if (activeEl.classList.contains('photo-box')) {
       const w = parseFloat(axisZ.value) || 25;
+      const h = Math.round(w * 1.24);
       activeEl.style.width = w + 'px';
-      activeEl.style.height = Math.round(w * 1.24) + 'px';
+      activeEl.style.height = h + 'px';
+      if (activeEl.id === 'ov-small-photo') {
+        document.getElementById('ov-epic-vertical').style.height = h + 'px';
+      }
     } else {
       activeEl.style.fontSize = axisZ.value + 'px';
     }
@@ -443,6 +458,7 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     if (target === 'epic') {
       document.getElementById('ov-epic-front').textContent = input.value;
       document.getElementById('ov-epic-back').textContent = input.value;
+      document.getElementById('ov-epic-vertical').textContent = input.value;
     } else {
       const el = document.getElementById('ov-' + target);
       if (el) el.textContent = input.value;
@@ -455,23 +471,20 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     input.addEventListener('input', () => syncInputToOverlay(input));
   });
 
-  // Helper to bind file input to preview image
-  function bindPhotoUpload(inputId, previewId) {
-    document.getElementById(inputId).addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = document.getElementById(previewId);
+  // Single photo input updates both main and small photo boxes
+  document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      ['photoPreview', 'smallPhotoPreview'].forEach(id => {
+        const img = document.getElementById(id);
         img.src = ev.target.result;
         img.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  bindPhotoUpload('photoInput', 'photoPreview');
-  bindPhotoUpload('smallPhotoInput', 'smallPhotoPreview');
+      });
+    };
+    reader.readAsDataURL(file);
+  });
 
   // Custom Background Template Loader
   document.getElementById('bgLoader').addEventListener('change', function(e) {
