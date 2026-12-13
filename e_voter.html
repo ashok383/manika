@@ -23,7 +23,7 @@
     background: var(--bg);
     color: var(--text);
     display: grid;
-    grid-template-columns: 390px 1fr;
+    grid-template-columns: 400px 1fr;
     min-height: 100vh;
   }
 
@@ -255,15 +255,10 @@
     <input type="file" id="in_bg" accept="image/*">
   </div>
 
-  <div class="grid-2">
-    <div class="field">
-      <label>EPIC No (Front)</label>
-      <input type="text" id="in_epic_front" value="SJK000000" oninput="syncText()">
-    </div>
-    <div class="field">
-      <label>EPIC No (Back)</label>
-      <input type="text" id="in_epic_back" value="SJK000000" oninput="syncText()">
-    </div>
+  <!-- SINGLE EPIC NUMBER INPUT BOX -->
+  <div class="field">
+    <label>EPIC Number (Front &amp; Back)</label>
+    <input type="text" id="in_epic" value="SJK000000" oninput="syncText()">
   </div>
 
   <div class="field">
@@ -273,51 +268,63 @@
 
   <div class="grid-2">
     <div class="field">
-      <label>Name in Telugu</label>
-      <input type="text" id="in_name_te" value="పేరు: " oninput="syncText()">
+      <label>Name in English (Auto → Telugu)</label>
+      <input type="text" id="in_name_en" value="Name: " oninput="handleEnglishSourceInput('name')">
     </div>
     <div class="field">
-      <label>Name in English</label>
-      <input type="text" id="in_name_en" value="Name: " oninput="syncText()">
+      <label>Name in Telugu (Auto / Editable)</label>
+      <input type="text" id="in_name_te" value="పేరు: " oninput="markManualTelugu('name')">
     </div>
   </div>
 
   <div class="grid-2">
+    <div class="field">
+      <label>Father/Husband Name (English → Telugu)</label>
+      <input type="text" id="in_father_en" value="Father's Name: " oninput="handleEnglishSourceInput('father')">
+    </div>
     <div class="field">
       <label>Father/Husband Name (Telugu)</label>
-      <input type="text" id="in_father_te" value="భర్త పేరు: " oninput="syncText()">
-    </div>
-    <div class="field">
-      <label>Father/Husband Name (English)</label>
-      <input type="text" id="in_father_en" value="Father's Name: " oninput="syncText()">
+      <input type="text" id="in_father_te" value="భర్త పేరు: " oninput="markManualTelugu('father')">
     </div>
   </div>
 
+  <!-- GENDER INPUTS ABOVE DATE OF BIRTH -->
   <div class="grid-2">
     <div class="field">
-      <label>Gender</label>
-      <input type="text" id="in_gender" value="లింగం / Gender: స్త్రీ / Female" oninput="syncText()">
+      <label>Gender (English → Telugu)</label>
+      <input type="text" id="in_gender_en" value="Gender: Female" oninput="handleEnglishSourceInput('gender')">
     </div>
     <div class="field">
-      <label>Date of Birth</label>
-      <input type="text" id="in_dob" value="Date of Birth / Age: 10-09-2000" oninput="syncText()">
+      <label>లింగం (Telugu Entry Above DOB)</label>
+      <input type="text" id="in_gender_te" value="లింగం: స్త్రీ" oninput="markManualTelugu('gender')">
     </div>
+  </div>
+
+  <!-- DATE OF BIRTH FIELD -->
+  <div class="field">
+    <label>Date of Birth / Age</label>
+    <input type="text" id="in_dob" value="Date of Birth / Age: 10-09-2000" oninput="syncText()">
+  </div>
+
+  <!-- SEPARATE ADDRESS INPUT BOXES (ENGLISH & TELUGU) -->
+  <div class="field">
+    <label>Address in English (Auto → Telugu)</label>
+    <textarea id="in_address_en" rows="2" oninput="handleAddressEnglishInput()">Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</textarea>
   </div>
 
   <div class="field">
-    <label>Address (Telugu & English)</label>
-    <textarea id="in_address" rows="3" oninput="syncText()">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210
-Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</textarea>
+    <label>చిరునామా (Address in Telugu — Auto / Editable)</label>
+    <textarea id="in_address_te" rows="2" oninput="markManualTelugu('addressTe')">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210</textarea>
   </div>
 
   <div class="grid-2">
     <div class="field">
-      <label>Constituency (ERO) – English</label>
-      <input type="text" id="in_cons" value="Electoral Registration Officer, 111 - Yellandu (ST)" oninput="syncText()">
+      <label>Constituency (ERO) – English → Telugu</label>
+      <input type="text" id="in_cons_en" value="Electoral Registration Officer, 111 - Yellandu (ST)" oninput="handleEnglishSourceInput('cons')">
     </div>
     <div class="field">
       <label>ఎన్నికల నమోదు అధికారి – తెలుగు</label>
-      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="syncText()">
+      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="markManualTelugu('cons')">
     </div>
   </div>
 
@@ -385,13 +392,18 @@ Address: 00-00, ----------------, ----------------, ----------------, ----------
     <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: </div>
     <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: </div>
     <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Father's Name: </div>
-    <div id="el_gender" class="drag-item" data-name="Gender" style="left:146px; top:202px; z-index:10; font-size:11.5px; width:240px;">లింగం / Gender: స్త్రీ / Female</div>
-    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:224px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 10-09-2000</div>
+
+    <!-- TELUGU GENDER BOX ABOVE DATE OF BIRTH -->
+    <div id="el_gender_te" class="drag-item" data-name="Gender (Telugu)" style="left:146px; top:201px; z-index:10; font-size:11.5px; width:240px;">లింగం: స్త్రీ</div>
+    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:222px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 10-09-2000</div>
 
     <!-- BACK SIDE ELEMENTS -->
     <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px; width:120px;">SJK000000</div>
-    <div id="el_address" class="drag-item" data-name="Address" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210
-Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</div>
+
+    <!-- SEPARATE TELUGU & ENGLISH ADDRESS ELEMENTS ON CARD -->
+    <div id="el_address_te" class="drag-item" data-name="Address (Telugu)" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210</div>
+    <div id="el_address_en" class="drag-item" data-name="Address (English)" style="left:693px; top:82px; z-index:10; font-size:11px; width:275px;">Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</div>
+
     <div id="el_cons_te" class="drag-item" data-name="Constituency (Telugu)" style="left:706px; top:162px; z-index:10; font-size:11px; width:275px;">ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
     <div id="el_cons" class="drag-item" data-name="Constituency (English)" style="left:706px; top:182px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)</div>
     <div id="el_dl_date" class="drag-item" data-name="Download Date" style="left:706px; top:222px; z-index:10; font-size:11.5px; width:260px;">Download Date: 24-10-2026</div>
@@ -404,24 +416,300 @@ Address: 00-00, ----------------, ----------------, ----------------, ----------
   const items = document.querySelectorAll('.drag-item');
   let selectedEl = null;
 
-  // 1-to-1 bindings so every field is independently draggable
-  const textBindings = [
-    ['in_epic_front', 'el_epic_front'],
-    ['in_epic_back', 'el_epic_back'],
-    ['in_name_te', 'el_name_te'],
-    ['in_name_en', 'el_name_en'],
-    ['in_father_te', 'el_father_te'],
-    ['in_father_en', 'el_father_en'],
-    ['in_gender', 'el_gender'],
-    ['in_dob', 'el_dob'],
-    ['in_address', 'el_address'],
-    ['in_cons', 'el_cons'],
-    ['in_cons_te', 'el_cons_te'],
-    ['in_dl_date', 'el_dl_date']
-  ];
+  // Track if user manually edited a Telugu field so auto-sync doesn't overwrite custom manual edits
+  const manualTeluguEdits = {
+    name: false,
+    father: false,
+    gender: false,
+    cons: false,
+    addressTe: false
+  };
+
+  // Dictionary of common Telugu words, labels, places, genders, and names
+  const teluguDict = {
+    "purushudu": "పురుషుడు",
+    "manikarnika": "మణికర్ణిక",
+    "telugu": "తెలుగు",
+    "telangana": "తెలంగాణ",
+    "yellandu": "ఎల్లందు",
+    "khammam": "ఖమ్మం",
+    "bhadradri": "భద్రాద్రి",
+    "kothagudem": "కొత్తగూడెం",
+    "warangal": "వరంగల్",
+    "karimnagar": "కరీంనగర్",
+    "nizamabad": "నిజామాబాద్",
+    "hyderabad": "హైదరాబాద్",
+    "secunderabad": "సికింద్రాబాద్",
+    "male": "పురుషుడు",
+    "female": "స్త్రీ",
+    "stri": "స్త్రీ",
+    "other": "ఇతర",
+    "gender": "లింగం",
+    "name": "పేరు",
+    "father": "తండ్రి",
+    "fathers": "తండ్రి",
+    "husband": "భర్త",
+    "husbands": "భర్త",
+    "mother": "తల్లి",
+    "address": "చిరునామా",
+    "electoral": "ఎన్నికల",
+    "registration": "నమోదు",
+    "officer": "అధికారి",
+    "ero": "ఎన్నికల నమోదు అధికారి",
+    "st": "ఎస్టీ",
+    "sc": "ఎస్సీ",
+    "bc": "బీసీ",
+    "oc": "ఓసీ",
+    "mandal": "మండలం",
+    "mandalam": "మండలం",
+    "village": "గ్రామం",
+    "gramam": "గ్రామం",
+    "dist": "జిల్లా",
+    "district": "జిల్లా",
+    "house": "ఇంటి",
+    "no": "నం.",
+    "pin": "పిన్",
+    "pincode": "పిన్ కోడ్",
+    "ravi": "రవి",
+    "kumar": "కుమార్",
+    "raju": "రాజు",
+    "rao": "రావు",
+    "devi": "దేవి",
+    "lakshmi": "లక్ష్మి",
+    "sita": "సీత",
+    "rama": "రామ",
+    "ramudu": "రాముడు",
+    "krishna": "కృష్ణ",
+    "krishnudu": "కృష్ణుడు",
+    "vishnu": "విష్ణు",
+    "vishnuvu": "విష్ణువు",
+    "shiva": "శివ",
+    "shivudu": "శివుడు",
+    "venkatesh": "వెంకటేష్",
+    "venkateswarlu": "వెంకటేశ్వర్లు",
+    "srinivas": "శ్రీనివాస్",
+    "srinivasulu": "శ్రీనివాసులు",
+    "padma": "పద్మ",
+    "swathi": "స్వాతి",
+    "anitha": "అనిత",
+    "kavitha": "కవిత",
+    "sunitha": "సునీత",
+    "prasad": "ప్రసాద్",
+    "naresh": "నరేష్",
+    "suresh": "సురేష్",
+    "mahesh": "మహేష్",
+    "ramesh": "రమేష్",
+    "ganesh": "గణేష్",
+    "ganeshudu": "గణేశుడు",
+    "amma": "అమ్మ",
+    "anna": "అన్న",
+    "akka": "అక్క",
+    "talli": "తల్లి",
+    "babu": "బాబు",
+    "gaaru": "గారు",
+    "garu": "గారు",
+    "nenu": "నేను",
+    "meeru": "మీరు",
+    "miru": "మీరు",
+    "namaskaram": "నమస్కారం",
+    "namaste": "నమస్తే"
+  };
+
+  // Unique Vowel & Matra Maps
+  const vowels = {
+    "aa": "ఆ", "A": "ఆ", "a": "అ",
+    "ee": "ఈ", "ii": "ఈ", "I": "ఈ", "i": "ఇ",
+    "oo": "ఊ", "uu": "ఊ", "U": "ఊ", "u": "ఉ",
+    "ru": "ఋ", "Ru": "ఋ", "R": "ఋ",
+    "ae": "ఏ", "E": "ఏ", "e": "ఎ",
+    "ai": "ఐ",
+    "oa": "ఓ", "O": "ఓ", "o": "ఒ",
+    "au": "ఔ", "ou": "ఔ"
+  };
+
+  const matras = {
+    "aa": "ా", "A": "ా", "a": "",
+    "ee": "ీ", "ii": "ీ", "I": "ీ", "i": "ి",
+    "oo": "ూ", "uu": "ూ", "U": "ూ", "u": "ు",
+    "ru": "ృ", "Ru": "ృ", "R": "ృ",
+    "ae": "ే", "E": "ే", "e": "ె",
+    "ai": "ై",
+    "oa": "ో", "O": "ో", "o": "ొ",
+    "au": "ౌ", "ou": "ౌ"
+  };
+
+  const consonants = {
+    "ksh": "క్ష", "tra": "త్ర", "jna": "జ్ఞ", "dnya": "జ్ఞ",
+    "chch": "చ్చ", "kch": "క్ఛ",
+    "kh": "ఖ", "gh": "ఘ", "ng": "ఙ",
+    "ch": "చ", "jh": "ఝ", "ny": "ఞ",
+    "Th": "ఠ", "Dh": "ఢ", "N": "ణ",
+    "th": "థ", "dh": "ధ", "n": "న",
+    "ph": "ఫ", "bh": "భ", "m": "మ",
+    "sh": "శ", "Sh": "ష", "s": "స", "h": "హ",
+    "L": "ళ", "k": "క", "g": "గ",
+    "j": "జ", "T": "ట", "D": "డ",
+    "t": "త", "d": "ద", "p": "ప",
+    "b": "బ", "y": "య", "r": "ర",
+    "l": "ల", "v": "వ", "w": "వ"
+  };
+
+  const halant = "్";
+  const anusvara = "ం";
+  const visarga = "ః";
+
+  const consonantKeys = Object.keys(consonants).sort((a, b) => b.length - a.length);
+  const vowelKeys = Object.keys(vowels).sort((a, b) => b.length - a.length);
+
+  function matchConsonantAt(str, idx) {
+    for (const cKey of consonantKeys) {
+      if (str.startsWith(cKey, idx)) {
+        return { key: cKey, glyph: consonants[cKey], len: cKey.length };
+      }
+    }
+    return null;
+  }
+
+  function matchVowelAt(str, idx) {
+    for (const vKey of vowelKeys) {
+      if (str.startsWith(vKey, idx)) {
+        return { key: vKey, len: vKey.length };
+      }
+    }
+    return null;
+  }
+
+  function phoneticWordToTelugu(word) {
+    let result = "";
+    let i = 0;
+
+    while (i < word.length) {
+      if (word[i] === "H") {
+        result += visarga;
+        i++;
+        continue;
+      }
+      if (word[i] === "M") {
+        result += anusvara;
+        i++;
+        continue;
+      }
+
+      const cMatch = matchConsonantAt(word, i);
+      if (cMatch) {
+        let pos = i + cMatch.len;
+        const nextCMatch = matchConsonantAt(word, pos);
+        if (nextCMatch && nextCMatch.glyph === cMatch.glyph) {
+          result += cMatch.glyph + halant;
+          i = pos;
+          continue;
+        }
+
+        const vMatch = matchVowelAt(word, pos);
+        if (vMatch) {
+          result += cMatch.glyph + matras[vMatch.key];
+          i = pos + vMatch.len;
+        } else {
+          result += cMatch.glyph + halant;
+          i = pos;
+        }
+        continue;
+      }
+
+      const vMatch = matchVowelAt(word, i);
+      if (vMatch) {
+        result += vowels[vMatch.key];
+        i += vMatch.len;
+        continue;
+      }
+
+      result += word[i];
+      i++;
+    }
+
+    return result;
+  }
+
+  function convertEnglishTextToTelugu(text) {
+    if (!text) return "";
+    return text.replace(/[A-Za-z]+/g, function (token) {
+      const lower = token.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(teluguDict, lower)) {
+        return teluguDict[lower];
+      }
+      return phoneticWordToTelugu(token);
+    });
+  }
+
+  function formatLabeledTelugu(englishText, prefixTe) {
+    const trimmed = englishText.trim();
+    if (!trimmed) return prefixTe;
+    const colonMatch = englishText.match(/^([^:]+):\s*(.*)$/);
+    if (colonMatch) {
+      const labelPart = colonMatch[1].trim().toLowerCase();
+      const valuePart = colonMatch[2].trim();
+      let resolvedPrefix = prefixTe;
+      if (labelPart === "name") resolvedPrefix = "పేరు: ";
+      else if (labelPart.includes("father")) resolvedPrefix = "తండ్రి పేరు: ";
+      else if (labelPart.includes("husband")) resolvedPrefix = "భర్త పేరు: ";
+      else if (labelPart === "gender") resolvedPrefix = "లింగం: ";
+      else if (labelPart === "address") resolvedPrefix = "చిరునామా: ";
+      return resolvedPrefix + (valuePart ? convertEnglishTextToTelugu(valuePart) : "");
+    }
+    return convertEnglishTextToTelugu(englishText);
+  }
+
+  function handleEnglishSourceInput(kind) {
+    if (kind === 'name' && !manualTeluguEdits.name) {
+      const enVal = document.getElementById('in_name_en').value;
+      document.getElementById('in_name_te').value = formatLabeledTelugu(enVal, 'పేరు: ');
+    } else if (kind === 'father' && !manualTeluguEdits.father) {
+      const enVal = document.getElementById('in_father_en').value;
+      document.getElementById('in_father_te').value = formatLabeledTelugu(enVal, 'భర్త పేరు: ');
+    } else if (kind === 'gender' && !manualTeluguEdits.gender) {
+      const enVal = document.getElementById('in_gender_en').value;
+      document.getElementById('in_gender_te').value = formatLabeledTelugu(enVal, 'లింగం: ');
+    } else if (kind === 'cons' && !manualTeluguEdits.cons) {
+      const enVal = document.getElementById('in_cons_en').value;
+      const converted = convertEnglishTextToTelugu(enVal);
+      document.getElementById('in_cons_te').value = converted.replace(/\(ST\)/gi, '(ఎస్టీ)').replace(/\(SC\)/gi, '(ఎస్సీ)');
+    }
+    syncText();
+  }
+
+  function markManualTelugu(kind) {
+    manualTeluguEdits[kind] = true;
+    syncText();
+  }
+
+  function handleAddressEnglishInput() {
+    if (!manualTeluguEdits.addressTe) {
+      const enVal = document.getElementById('in_address_en').value;
+      document.getElementById('in_address_te').value = formatLabeledTelugu(enVal, 'చిరునామా: ');
+    }
+    syncText();
+  }
 
   function syncText() {
-    textBindings.forEach(([inId, elId]) => {
+    const epicVal = document.getElementById('in_epic').value;
+    document.getElementById('el_epic_front').textContent = epicVal;
+    document.getElementById('el_epic_back').textContent = epicVal;
+
+    const directBindings = [
+      ['in_name_te', 'el_name_te'],
+      ['in_name_en', 'el_name_en'],
+      ['in_father_te', 'el_father_te'],
+      ['in_father_en', 'el_father_en'],
+      ['in_gender_te', 'el_gender_te'],
+      ['in_dob', 'el_dob'],
+      ['in_address_te', 'el_address_te'],
+      ['in_address_en', 'el_address_en'],
+      ['in_cons_en', 'el_cons'],
+      ['in_cons_te', 'el_cons_te'],
+      ['in_dl_date', 'el_dl_date']
+    ];
+
+    directBindings.forEach(([inId, elId]) => {
       const inp = document.getElementById(inId);
       const el = document.getElementById(elId);
       if (inp && el) el.textContent = inp.value;
@@ -547,12 +835,12 @@ Address: 00-00, ----------------, ----------------, ----------------, ----------
         height: el.style.height
       };
     });
-    localStorage.setItem('pvc_xyz_layout_v2', JSON.stringify(layout));
+    localStorage.setItem('pvc_xyz_layout_v5', JSON.stringify(layout));
     alert('X, Y, Z coordinates saved!');
   }
 
   function loadLayout() {
-    const raw = localStorage.getItem('pvc_xyz_layout_v2');
+    const raw = localStorage.getItem('pvc_xyz_layout_v5');
     if (!raw) return;
     const layout = JSON.parse(raw);
     Object.keys(layout).forEach(id => {
@@ -562,7 +850,7 @@ Address: 00-00, ----------------, ----------------, ----------------, ----------
   }
 
   function resetLayout() {
-    localStorage.removeItem('pvc_xyz_layout_v2');
+    localStorage.removeItem('pvc_xyz_layout_v5');
     location.reload();
   }
 
