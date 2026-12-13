@@ -3,936 +3,513 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PVC Card Print Studio — Drag X / Y / Z Axis</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@600;700&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+<title>e-EPIC Template Filler & X/Y/Z Positioner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --card: #334155;
-    --accent: #f97316;
-    --accent2: #10b981;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #475569;
-  }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0;
-    font-family: 'Roboto', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    min-height: 100vh;
+    font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
+    background: #12161f;
+    color: #e2e8f0;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
   }
 
-  /* LEFT FORM SIDEBAR */
+  /* Left Control Panel */
   .sidebar {
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    padding: 16px;
-    overflow-y: auto;
+    width: 420px;
+    background: #1e2433;
+    border-right: 1px solid #2d3748;
+    display: flex;
+    flex-direction: column;
     height: 100vh;
   }
-  .sidebar h2 {
-    margin: 0 0 12px;
-    font-size: 18px;
-    color: var(--accent);
+  .sidebar-header {
+    padding: 14px 16px;
+    background: #171c28;
+    border-bottom: 1px solid #2d3748;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
   }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .field {
-    margin-bottom: 10px;
-  }
-  .field label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  .field input, .field textarea, .field select {
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #0f172a;
-    color: #fff;
-    font-size: 13px;
-    font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
-  }
-  .field input:focus, .field textarea:focus {
-    outline: none;
-    border-color: var(--accent);
+  .sidebar-header h2 { font-size: 16px; color: #38bdf8; }
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
   }
 
-  /* AXIS INSPECTOR BOX */
-  .xyz-box {
+  /* X, Y, Z Axis Box */
+  .xyz-panel {
     background: #0f172a;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    margin-top: 10px;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
   }
-  .xyz-box h4 {
-    margin: 0 0 8px;
-    font-size: 12px;
-    color: var(--accent2);
-    text-transform: uppercase;
+  .xyz-panel h3 {
+    font-size: 13px;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
   }
   .xyz-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .xyz-grid label {
-    font-size: 10px;
-    color: var(--muted);
-  }
-  .xyz-grid input {
-    width: 100%;
-    padding: 5px 6px;
-    font-size: 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: #1e293b;
-    color: #fff;
-  }
-
-  .btn-row {
-    display: flex;
     gap: 8px;
-    margin-top: 12px;
-    flex-wrap: wrap;
+    margin-top: 8px;
   }
-  button {
-    border: none;
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-weight: 700;
+  .xyz-box label {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .xyz-box input {
+    width: 100%;
+    padding: 5px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    border-radius: 4px;
     font-size: 12px;
-    cursor: pointer;
+  }
+
+  /* Form Groups */
+  .section-title {
+    font-size: 12px;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    margin: 14px 0 8px;
+    border-bottom: 1px solid #2d3748;
+    padding-bottom: 4px;
   }
-  .btn-print { background: var(--accent2); color: #fff; flex: 1; }
-  .btn-jpeg { background: #3b82f6; color: #fff; flex: 1; }
-  .btn-reset { background: var(--card); color: #fff; }
-  .btn-save { background: var(--accent); color: #fff; }
-
-  /* RIGHT WORKSPACE STAGE */
-  .stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    overflow: auto;
-  }
-  .hint {
+  .form-group { margin-bottom: 10px; }
+  .form-group label {
+    display: block;
     font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 12px;
-    text-align: center;
+    margin-bottom: 4px;
+    color: #cbd5e1;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 5px;
+    color: #f8fafc;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #38bdf8;
   }
 
-  /* PVC CARD SHEET (FRONT + BACK SIDE BY SIDE) */
-  #pvcSheet {
-    position: relative;
-    width: 1000px;
-    height: 315px;
+  /* Action Buttons */
+  .actions {
+    padding: 12px 16px;
+    background: #171c28;
+    border-top: 1px solid #2d3748;
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-secondary { background: #334155; color: #fff; }
+  .btn-secondary:hover { background: #475569; }
+
+  /* Right Preview Workspace */
+  .workspace {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+    background: #0b0e14;
+  }
+
+  /* Exact A4 Canvas (794px x 1123px at 96 DPI) */
+  #a4-sheet {
+    width: 794px;
+    height: 1123px;
     background-color: #ffffff;
-    background-image: url('suport.jpeg');
+    background-image: url('template.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    position: relative;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.6);
+    color: #000000;
     overflow: hidden;
-    user-select: none;
-    touch-action: none;
+    flex-shrink: 0;
   }
 
-  /* DRAGGABLE ELEMENTS */
-  .drag-item {
+  /* Draggable & Positionable Overlay Elements */
+  .overlay-item {
     position: absolute;
-    cursor: grab;
-    color: #111111;
-    font-family: 'Roboto', 'Noto Sans Telugu', sans-serif;
-    font-weight: 700;
-    line-height: 1.25;
-    padding: 3px 5px;
-    min-width: 40px;
-    min-height: 18px;
-    border: 1px dashed rgba(148, 163, 184, 0.55);
-    white-space: pre-wrap;
-    touch-action: none;
+    cursor: move;
     user-select: none;
+    line-height: 1.25;
+    white-space: pre-wrap;
+    border: 1px dashed transparent;
+    padding: 1px 2px;
   }
-  .drag-item:hover {
-    border-color: rgba(249, 115, 22, 0.85);
-    background: rgba(249, 115, 22, 0.10);
+  .overlay-item:hover, .overlay-item.active-item {
+    border: 1px dashed #0284c7;
+    background: rgba(2, 132, 199, 0.08);
   }
-  .drag-item.selected {
-    border: 1.5px solid #f97316;
-    background: rgba(249, 115, 22, 0.14);
-  }
-  .drag-item:active {
-    cursor: grabbing;
-  }
-
-  /* CLEAN EXPORT / PRINT STATE */
-  #pvcSheet.clean-export .drag-item {
-    border-color: transparent !important;
+  .printing .overlay-item {
+    border: none !important;
     background: transparent !important;
   }
-
-  #el_photo {
-    padding: 0;
-    overflow: hidden;
-    background: rgba(255,255,255,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #el_photo img {
+  .photo-box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    pointer-events: none;
-  }
-
-  /* PRINT STYLES: EXACT CR80 DUAL PVC CARD SIZE (176mm x 55mm) */
-  @media print {
-    @page {
-      size: A4 landscape;
-      margin: 8mm;
-    }
-    body {
-      background: #fff !important;
-      display: block !important;
-    }
-    .sidebar, .hint {
-      display: none !important;
-    }
-    .stage {
-      padding: 0 !important;
-      display: block !important;
-    }
-    #pvcSheet {
-      width: 176mm !important;
-      height: 55mm !important;
-      box-shadow: none !important;
-      border: 0.2mm solid #999 !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .drag-item {
-      border: none !important;
-      background: transparent !important;
-    }
   }
 </style>
 </head>
 <body>
 
-<!-- LEFT INPUT & X,Y,Z CONTROLS -->
-<aside class="sidebar">
-  <h2>
-    <span>🪪 PVC Card Print Studio</span>
-    <span style="font-size:11px;color:#94a3b8;">suport.jpeg</span>
-  </h2>
-
-  <div class="field">
-    <label>Backup Background Image (if suport.jpeg is in another folder)</label>
-    <input type="file" id="in_bg" accept="image/*">
+<!-- LEFT SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>🪪 Card Details & Axis Editor</h2>
+    <label style="font-size:11px; background:#334155; padding:5px 8px; border-radius:4px; cursor:pointer;">
+      🖼️ Load Template
+      <input type="file" id="bgLoader" accept="image/*" style="display:none;">
+    </label>
   </div>
 
-  <!-- SINGLE EPIC NUMBER INPUT BOX -->
-  <div class="field">
-    <label>EPIC Number (Front &amp; Back)</label>
-    <input type="text" id="in_epic" value="SJK000000" oninput="syncText()">
-  </div>
-
-  <div class="field">
-    <label>Upload Photo</label>
-    <input type="file" id="in_photo" accept="image/*">
-  </div>
-
-  <div class="grid-2">
-    <div class="field">
-      <label>Name in English (Auto → Telugu)</label>
-      <input type="text" id="in_name_en" value="Name: " oninput="handleEnglishSourceInput('name')">
-    </div>
-    <div class="field">
-      <label>Name in Telugu (Auto / Editable)</label>
-      <input type="text" id="in_name_te" value="పేరు: " oninput="markManualTelugu('name')">
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div class="field">
-      <label>Father/Husband Name (English → Telugu)</label>
-      <input type="text" id="in_father_en" value="Father's Name: " oninput="handleEnglishSourceInput('father')">
-    </div>
-    <div class="field">
-      <label>Father/Husband Name (Telugu)</label>
-      <input type="text" id="in_father_te" value="భర్త పేరు: " oninput="markManualTelugu('father')">
-    </div>
-  </div>
-
-  <!-- GENDER INPUTS ABOVE DATE OF BIRTH -->
-  <div class="grid-2">
-    <div class="field">
-      <label>Gender (English → Telugu)</label>
-      <input type="text" id="in_gender_en" value="Gender: Female" oninput="handleEnglishSourceInput('gender')">
-    </div>
-    <div class="field">
-      <label>లింగం (Telugu Entry Above DOB)</label>
-      <input type="text" id="in_gender_te" value="లింగం: స్త్రీ" oninput="markManualTelugu('gender')">
-    </div>
-  </div>
-
-  <!-- DATE OF BIRTH FIELD -->
-  <div class="field">
-    <label>Date of Birth / Age</label>
-    <input type="text" id="in_dob" value="Date of Birth / Age: 10-09-2000" oninput="syncText()">
-  </div>
-
-  <!-- SEPARATE ADDRESS INPUT BOXES (ENGLISH & TELUGU) -->
-  <div class="field">
-    <label>Address in English (Auto → Telugu)</label>
-    <textarea id="in_address_en" rows="2" oninput="handleAddressEnglishInput()">Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</textarea>
-  </div>
-
-  <div class="field">
-    <label>చిరునామా (Address in Telugu — Auto / Editable)</label>
-    <textarea id="in_address_te" rows="2" oninput="markManualTelugu('addressTe')">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210</textarea>
-  </div>
-
-  <div class="grid-2">
-    <div class="field">
-      <label>Constituency (ERO) – English → Telugu</label>
-      <input type="text" id="in_cons_en" value="Electoral Registration Officer, 111 - Yellandu (ST)" oninput="handleEnglishSourceInput('cons')">
-    </div>
-    <div class="field">
-      <label>ఎన్నికల నమోదు అధికారి – తెలుగు</label>
-      <input type="text" id="in_cons_te" value="ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)" oninput="markManualTelugu('cons')">
-    </div>
-  </div>
-
-  <div class="field">
-    <label>Download Date</label>
-    <input type="text" id="in_dl_date" value="Download Date: 24-10-2026" oninput="syncText()">
-  </div>
-
-  <!-- X, Y, Z AXIS & SIZE INSPECTOR -->
-  <div class="xyz-box">
-    <h4>📐 Selected Field Axis (<span id="selLabel">Photo</span>)</h4>
-    <div class="xyz-grid">
-      <div>
-        <label>X (Left px)</label>
-        <input type="number" id="ax_x" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Y (Top px)</label>
-        <input type="number" id="ax_y" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Z (Layer)</label>
-        <input type="number" id="ax_z" oninput="applyInspector()">
-      </div>
-      <div>
-        <label>Size (px)</label>
-        <input type="number" step="0.5" id="ax_size" oninput="applyInspector()">
+  <div class="scroll-area">
+    <!-- X, Y, Z Axis Controller -->
+    <div class="xyz-panel">
+      <h3>
+        <span>🎯 X / Y / Z Axis Adjuster</span>
+        <span style="font-size:11px; color:#94a3b8;">Click any item on card</span>
+      </h3>
+      <select id="activeFieldSelect" style="width:100%; padding:6px; background:#1e293b; color:#fff; border:1px solid #475569; border-radius:4px; font-size:12px;">
+      </select>
+      <div class="xyz-grid">
+        <div class="xyz-box">
+          <label>X Axis (px)</label>
+          <input type="number" id="axisX" step="1">
+        </div>
+        <div class="xyz-box">
+          <label>Y Axis (px)</label>
+          <input type="number" id="axisY" step="1">
+        </div>
+        <div class="xyz-box">
+          <label>Z Size/Scale</label>
+          <input type="number" id="axisZ" step="0.5">
+        </div>
+        <div class="xyz-box">
+          <label>Z-Index (Layer)</label>
+          <input type="number" id="axisZIndex" step="1">
+        </div>
       </div>
     </div>
-    <div class="grid-2" style="margin-top:6px;">
-      <div>
-        <label style="font-size:10px;color:#94a3b8;">Box Width (px)</label>
-        <input type="number" id="ax_w" oninput="applyInspector()" style="width:100%;padding:5px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:#1e293b;color:#fff;">
-      </div>
-      <div>
-        <label style="font-size:10px;color:#94a3b8;">Photo Height (px)</label>
-        <input type="number" id="ax_h" oninput="applyInspector()" style="width:100%;padding:5px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:#1e293b;color:#fff;">
-      </div>
+
+    <div class="section-title">1. Photos & EPIC Number</div>
+    <div class="form-group">
+      <label>Main Passport Photo</label>
+      <input type="file" id="photoInput" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Small Photo (Top-Right Blank Box)</label>
+      <input type="file" id="smallPhotoInput" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>EPIC / SJJ Number</label>
+      <input type="text" data-target="epic" value="SJJ1286152">
+    </div>
+
+    <div class="section-title">2. Front Card Personal Details</div>
+    <div class="form-group">
+      <label>పేరు / Name (Telugu & English)</label>
+      <textarea rows="2" data-target="name">పేరు: సైదులు పిట్టల
+Name: Saidulu Pittala</textarea>
+    </div>
+    <div class="form-group">
+      <label>ఇతరులు / Relation Name (Telugu & English)</label>
+      <textarea rows="2" data-target="relation">ఇతరులు: అశోక్ గుగులోత్
+Other: Ashok Guguloth</textarea>
+    </div>
+    <div class="form-group">
+      <label>లింగం / Gender</label>
+      <input type="text" data-target="gender" value="లింగం / Gender : పురుషుడు / Male">
+    </div>
+    <div class="form-group">
+      <label>పుట్టిన తేదీ / Date of Birth / Age</label>
+      <textarea rows="2" data-target="dob">పుట్టిన తేదీ / వయసు :
+Date of Birth / Age : 24-05-1996</textarea>
+    </div>
+
+    <div class="section-title">3. Back Card Details (Right Side)</div>
+    <div class="form-group">
+      <label>చిరునామా / Address (Telugu & English)</label>
+      <textarea rows="4" data-target="address">చిరునామా: 12-80, గూంపెల్లాగూడెం, ముల్కనూర్, మహబూబాబాద్, తెలంగాణ- 507210
+Address: 12-80, GUMPELLAGUDEM, MULKANOOR, MAHABUBABAD, TELANGANA- 507210</textarea>
+    </div>
+    <div class="form-group">
+      <label>Electoral Registration Officer</label>
+      <textarea rows="3" data-target="ero">ఓటర్ల నమోదు అధికారి, 111 - ఇల్లందు (పి.తె)
+Electoral Registration Officer, 111 - Yellandu (ST)</textarea>
+    </div>
+    <div class="form-group">
+      <label>Card Download Date</label>
+      <input type="text" data-target="cardDate" value="Download Date: 08-12-2026">
+    </div>
+
+    <div class="section-title">4. Bottom Section Details</div>
+    <div class="form-group">
+      <label>Bottom EPIC No., Serial No. & Constituency</label>
+      <textarea rows="5" data-target="bottomDetails">ఓటరు ఫోటోగుర్తింపు కార్డు నెంబరు / Epic no. : SJJ1286152
+క్రమ సంఖ్య / Serial No. : 1035
+శాసన సభ నియోజక వర్గం నెంబరు మరియు పేరు : 111-ఇల్లందు
+Assembly Constituency No. and Name : 111-Yellandu</textarea>
+    </div>
+    <div class="form-group">
+      <label>Part No. & Polling Station Address</label>
+      <textarea rows="4" data-target="pollingDetails">భాగం సంఖ్య మరియు పేరు : 184-ముల్కనూర్
+Part No. and Name : 184-Mulakanoor
+పోలింగ్ స్టేషన్ చిరునామా : జిల్లా పరిషత్ సెకండరీ పాఠశాల, ముల్కనూర్
+Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
+    </div>
+    <div class="form-group">
+      <label>Bottom Download Date, Poll Date & Timings</label>
+      <textarea rows="4" data-target="pollTimings">Download Date: 08-12-2026
+ఎన్నికల తేది / Poll Date : N.A
+పోలింగ్ సమయం / Timings : N.A</textarea>
     </div>
   </div>
 
-  <div class="btn-row">
-    <button class="btn-save" onclick="saveLayout()">💾 Save Layout</button>
-    <button class="btn-reset" onclick="resetLayout()">↺ Reset</button>
-    <button class="btn-jpeg" onclick="downloadJPEG()">⬇️ Download JPEG</button>
-    <button class="btn-print" onclick="window.print()">🖨️ Print PVC</button>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="resetPositions()">↺ Reset Axis</button>
+    <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
   </div>
-</aside>
+</div>
 
-<!-- RIGHT DRAGGABLE CANVAS -->
-<main class="stage">
-  <div class="hint">
-    🖱️ <b>Drag any field</b> to move X &amp; Y · Click any field and use <b>Arrow Keys</b> (Shift+Arrow = 5px) for fine alignment · Edit <b>X, Y, Z, Size, Width</b> on the left.
-  </div>
-
-  <div id="pvcSheet">
-    <!-- FRONT SIDE ELEMENTS -->
-    <div id="el_epic_front" class="drag-item" data-name="EPIC No (Front)" style="left:34px; top:94px; z-index:10; font-size:14px; width:130px;">SJK000000</div>
-
-    <div id="el_photo" class="drag-item" data-name="Photo" style="left:28px; top:122px; width:108px; height:142px; z-index:5;">
-      <img id="photoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='150'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23475569'>PHOTO</text></svg>" alt="Photo">
+<!-- RIGHT A4 PREVIEW -->
+<div class="workspace">
+  <div id="a4-sheet">
+    <!-- Main Photo Box -->
+    <div id="ov-photo" class="overlay-item photo-box" data-label="Main Photo Box" style="left: 55px; top: 199px; width: 78px; height: 96px; z-index: 10;">
+      <img id="photoPreview" src="" alt="" style="display:none;">
     </div>
 
-    <div id="el_name_te" class="drag-item" data-name="Name (Telugu)" style="left:146px; top:118px; z-index:10; font-size:12px; width:240px;">పేరు: </div>
-    <div id="el_name_en" class="drag-item" data-name="Name (English)" style="left:146px; top:138px; z-index:10; font-size:12px; width:240px;">Name: </div>
-    <div id="el_father_te" class="drag-item" data-name="Father Name (Telugu)" style="left:146px; top:160px; z-index:10; font-size:12px; width:250px;">భర్త పేరు: </div>
-    <div id="el_father_en" class="drag-item" data-name="Father Name (English)" style="left:146px; top:180px; z-index:10; font-size:12px; width:250px;">Father's Name: </div>
+    <!-- Small Photo Box (Top-Right Blank Slot on Front Card) -->
+    <div id="ov-small-photo" class="overlay-item photo-box" data-label="Small Photo Box" style="left: 318px; top: 173px; width: 25px; height: 31px; z-index: 10;">
+      <img id="smallPhotoPreview" src="" alt="" style="display:none;">
+    </div>
 
-    <!-- TELUGU GENDER BOX ABOVE DATE OF BIRTH -->
-    <div id="el_gender_te" class="drag-item" data-name="Gender (Telugu)" style="left:146px; top:201px; z-index:10; font-size:11.5px; width:240px;">లింగం: స్త్రీ</div>
-    <div id="el_dob" class="drag-item" data-name="Date of Birth" style="left:146px; top:222px; z-index:10; font-size:11.5px; width:240px;">Date of Birth / Age: 10-09-2000</div>
+    <!-- EPIC Numbers (Front, Back) -->
+    <div id="ov-epic-front" class="overlay-item" data-label="EPIC No (Front)" style="left: 56px; top: 179px; font-size: 11px; font-weight: 700; z-index: 11;"></div>
+    <div id="ov-epic-back" class="overlay-item" data-label="EPIC No (Back QR)" style="left: 463px; top: 287px; font-size: 10px; font-weight: 700; z-index: 11;"></div>
 
-    <!-- BACK SIDE ELEMENTS -->
-    <div id="el_epic_back" class="drag-item" data-name="EPIC No (Back)" style="left:584px; top:232px; z-index:10; font-size:13px; width:120px;">SJK000000</div>
+    <!-- Front Details -->
+    <div id="ov-name" class="overlay-item" data-label="Name (Front)" style="left: 141px; top: 197px; font-size: 9.5px; font-weight: 600; z-index: 12;"></div>
+    <div id="ov-relation" class="overlay-item" data-label="Relation Name (Front)" style="left: 141px; top: 223px; font-size: 9.5px; font-weight: 600; z-index: 12;"></div>
+    <div id="ov-gender" class="overlay-item" data-label="Gender (Front)" style="left: 141px; top: 250px; font-size: 9px; font-weight: 600; z-index: 12;"></div>
+    <div id="ov-dob" class="overlay-item" data-label="DOB / Age (Front)" style="left: 141px; top: 265px; font-size: 9px; font-weight: 600; z-index: 12;"></div>
 
-    <!-- SEPARATE TELUGU & ENGLISH ADDRESS ELEMENTS ON CARD -->
-    <div id="el_address_te" class="drag-item" data-name="Address (Telugu)" style="left:693px; top:45px; z-index:10; font-size:11px; width:275px;">చిరునామా: 00-00, ----------------, ----------------, ----------------, ----------------, తెలంగాణ- 507210</div>
-    <div id="el_address_en" class="drag-item" data-name="Address (English)" style="left:693px; top:82px; z-index:10; font-size:11px; width:275px;">Address: 00-00, ----------------, ----------------, ----------------, ----------------, TELANGANA- 507210</div>
+    <!-- Back Details -->
+    <div id="ov-address" class="overlay-item" data-label="Address (Back)" style="left: 555px; top: 132px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;"></div>
+    <div id="ov-ero" class="overlay-item" data-label="Registration Officer (Back)" style="left: 555px; top: 226px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;"></div>
+    <div id="ov-cardDate" class="overlay-item" data-label="Download Date (Back)" style="left: 555px; top: 278px; font-size: 8.5px; font-weight: 700; z-index: 13;"></div>
 
-    <div id="el_cons_te" class="drag-item" data-name="Constituency (Telugu)" style="left:706px; top:162px; z-index:10; font-size:11px; width:275px;">ఎన్నికల నమోదు అధికారి, 111 - ఎల్లందు (ఎస్టీ)</div>
-    <div id="el_cons" class="drag-item" data-name="Constituency (English)" style="left:706px; top:182px; z-index:10; font-size:11px; width:275px;">Electoral Registration Officer, 111 - Yellandu (ST)</div>
-    <div id="el_dl_date" class="drag-item" data-name="Download Date" style="left:706px; top:222px; z-index:10; font-size:11.5px; width:260px;">Download Date: 24-10-2026</div>
+    <!-- Bottom Details -->
+    <div id="ov-bottomDetails" class="overlay-item" data-label="EPIC / Serial / Constituency" style="left: 250px; top: 416px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;"></div>
+    <div id="ov-pollingDetails" class="overlay-item" data-label="Part No & Polling Station" style="left: 250px; top: 515px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;"></div>
+    <div id="ov-pollTimings" class="overlay-item" data-label="Bottom Date & Timings" style="left: 50px; top: 642px; width: 220px; font-size: 10.5px; font-weight: 600; line-height: 1.55; z-index: 14;"></div>
   </div>
-</main>
+</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-  const sheet = document.getElementById('pvcSheet');
-  const items = document.querySelectorAll('.drag-item');
-  let selectedEl = null;
+  const sheet = document.getElementById('a4-sheet');
+  const overlays = document.querySelectorAll('.overlay-item');
+  const selectBox = document.getElementById('activeFieldSelect');
+  const axisX = document.getElementById('axisX');
+  const axisY = document.getElementById('axisY');
+  const axisZ = document.getElementById('axisZ');
+  const axisZIndex = document.getElementById('axisZIndex');
 
-  // Track if user manually edited a Telugu field so auto-sync doesn't overwrite custom manual edits
-  const manualTeluguEdits = {
-    name: false,
-    father: false,
-    gender: false,
-    cons: false,
-    addressTe: false
-  };
+  let activeEl = overlays[0];
+  const initialStyles = {};
 
-  // Dictionary of common Telugu words, labels, places, genders, and names
-  const teluguDict = {
-    "purushudu": "పురుషుడు",
-    "manikarnika": "మణికర్ణిక",
-    "telugu": "తెలుగు",
-    "telangana": "తెలంగాణ",
-    "yellandu": "ఎల్లందు",
-    "khammam": "ఖమ్మం",
-    "bhadradri": "భద్రాద్రి",
-    "kothagudem": "కొత్తగూడెం",
-    "warangal": "వరంగల్",
-    "karimnagar": "కరీంనగర్",
-    "nizamabad": "నిజామాబాద్",
-    "hyderabad": "హైదరాబాద్",
-    "secunderabad": "సికింద్రాబాద్",
-    "male": "పురుషుడు",
-    "female": "స్త్రీ",
-    "stri": "స్త్రీ",
-    "other": "ఇతర",
-    "gender": "లింగం",
-    "name": "పేరు",
-    "father": "తండ్రి",
-    "fathers": "తండ్రి",
-    "husband": "భర్త",
-    "husbands": "భర్త",
-    "mother": "తల్లి",
-    "address": "చిరునామా",
-    "electoral": "ఎన్నికల",
-    "registration": "నమోదు",
-    "officer": "అధికారి",
-    "ero": "ఎన్నికల నమోదు అధికారి",
-    "st": "ఎస్టీ",
-    "sc": "ఎస్సీ",
-    "bc": "బీసీ",
-    "oc": "ఓసీ",
-    "mandal": "మండలం",
-    "mandalam": "మండలం",
-    "village": "గ్రామం",
-    "gramam": "గ్రామం",
-    "dist": "జిల్లా",
-    "district": "జిల్లా",
-    "house": "ఇంటి",
-    "no": "నం.",
-    "pin": "పిన్",
-    "pincode": "పిన్ కోడ్",
-    "ravi": "రవి",
-    "kumar": "కుమార్",
-    "raju": "రాజు",
-    "rao": "రావు",
-    "devi": "దేవి",
-    "lakshmi": "లక్ష్మి",
-    "sita": "సీత",
-    "rama": "రామ",
-    "ramudu": "రాముడు",
-    "krishna": "కృష్ణ",
-    "krishnudu": "కృష్ణుడు",
-    "vishnu": "విష్ణు",
-    "vishnuvu": "విష్ణువు",
-    "shiva": "శివ",
-    "shivudu": "శివుడు",
-    "venkatesh": "వెంకటేష్",
-    "venkateswarlu": "వెంకటేశ్వర్లు",
-    "srinivas": "శ్రీనివాస్",
-    "srinivasulu": "శ్రీనివాసులు",
-    "padma": "పద్మ",
-    "swathi": "స్వాతి",
-    "anitha": "అనిత",
-    "kavitha": "కవిత",
-    "sunitha": "సునీత",
-    "prasad": "ప్రసాద్",
-    "naresh": "నరేష్",
-    "suresh": "సురేష్",
-    "mahesh": "మహేష్",
-    "ramesh": "రమేష్",
-    "ganesh": "గణేష్",
-    "ganeshudu": "గణేశుడు",
-    "amma": "అమ్మ",
-    "anna": "అన్న",
-    "akka": "అక్క",
-    "talli": "తల్లి",
-    "babu": "బాబు",
-    "gaaru": "గారు",
-    "garu": "గారు",
-    "nenu": "నేను",
-    "meeru": "మీరు",
-    "miru": "మీరు",
-    "namaskaram": "నమస్కారం",
-    "namaste": "నమస్తే"
-  };
-
-  // Unique Vowel & Matra Maps
-  const vowels = {
-    "aa": "ఆ", "A": "ఆ", "a": "అ",
-    "ee": "ఈ", "ii": "ఈ", "I": "ఈ", "i": "ఇ",
-    "oo": "ఊ", "uu": "ఊ", "U": "ఊ", "u": "ఉ",
-    "ru": "ఋ", "Ru": "ఋ", "R": "ఋ",
-    "ae": "ఏ", "E": "ఏ", "e": "ఎ",
-    "ai": "ఐ",
-    "oa": "ఓ", "O": "ఓ", "o": "ఒ",
-    "au": "ఔ", "ou": "ఔ"
-  };
-
-  const matras = {
-    "aa": "ా", "A": "ా", "a": "",
-    "ee": "ీ", "ii": "ీ", "I": "ీ", "i": "ి",
-    "oo": "ూ", "uu": "ూ", "U": "ూ", "u": "ు",
-    "ru": "ృ", "Ru": "ృ", "R": "ృ",
-    "ae": "ే", "E": "ే", "e": "ె",
-    "ai": "ై",
-    "oa": "ో", "O": "ో", "o": "ొ",
-    "au": "ౌ", "ou": "ౌ"
-  };
-
-  const consonants = {
-    "ksh": "క్ష", "tra": "త్ర", "jna": "జ్ఞ", "dnya": "జ్ఞ",
-    "chch": "చ్చ", "kch": "క్ఛ",
-    "kh": "ఖ", "gh": "ఘ", "ng": "ఙ",
-    "ch": "చ", "jh": "ఝ", "ny": "ఞ",
-    "Th": "ఠ", "Dh": "ఢ", "N": "ణ",
-    "th": "థ", "dh": "ధ", "n": "న",
-    "ph": "ఫ", "bh": "భ", "m": "మ",
-    "sh": "శ", "Sh": "ష", "s": "స", "h": "హ",
-    "L": "ళ", "k": "క", "g": "గ",
-    "j": "జ", "T": "ట", "D": "డ",
-    "t": "త", "d": "ద", "p": "ప",
-    "b": "బ", "y": "య", "r": "ర",
-    "l": "ల", "v": "వ", "w": "వ"
-  };
-
-  const halant = "్";
-  const anusvara = "ం";
-  const visarga = "ః";
-
-  const consonantKeys = Object.keys(consonants).sort((a, b) => b.length - a.length);
-  const vowelKeys = Object.keys(vowels).sort((a, b) => b.length - a.length);
-
-  function matchConsonantAt(str, idx) {
-    for (const cKey of consonantKeys) {
-      if (str.startsWith(cKey, idx)) {
-        return { key: cKey, glyph: consonants[cKey], len: cKey.length };
-      }
-    }
-    return null;
-  }
-
-  function matchVowelAt(str, idx) {
-    for (const vKey of vowelKeys) {
-      if (str.startsWith(vKey, idx)) {
-        return { key: vKey, len: vKey.length };
-      }
-    }
-    return null;
-  }
-
-  function phoneticWordToTelugu(word) {
-    let result = "";
-    let i = 0;
-
-    while (i < word.length) {
-      if (word[i] === "H") {
-        result += visarga;
-        i++;
-        continue;
-      }
-      if (word[i] === "M") {
-        result += anusvara;
-        i++;
-        continue;
-      }
-
-      const cMatch = matchConsonantAt(word, i);
-      if (cMatch) {
-        let pos = i + cMatch.len;
-        const nextCMatch = matchConsonantAt(word, pos);
-        if (nextCMatch && nextCMatch.glyph === cMatch.glyph) {
-          result += cMatch.glyph + halant;
-          i = pos;
-          continue;
-        }
-
-        const vMatch = matchVowelAt(word, pos);
-        if (vMatch) {
-          result += cMatch.glyph + matras[vMatch.key];
-          i = pos + vMatch.len;
-        } else {
-          result += cMatch.glyph + halant;
-          i = pos;
-        }
-        continue;
-      }
-
-      const vMatch = matchVowelAt(word, i);
-      if (vMatch) {
-        result += vowels[vMatch.key];
-        i += vMatch.len;
-        continue;
-      }
-
-      result += word[i];
-      i++;
-    }
-
-    return result;
-  }
-
-  function convertEnglishTextToTelugu(text) {
-    if (!text) return "";
-    return text.replace(/[A-Za-z]+/g, function (token) {
-      const lower = token.toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(teluguDict, lower)) {
-        return teluguDict[lower];
-      }
-      return phoneticWordToTelugu(token);
-    });
-  }
-
-  function formatLabeledTelugu(englishText, prefixTe) {
-    const trimmed = englishText.trim();
-    if (!trimmed) return prefixTe;
-    const colonMatch = englishText.match(/^([^:]+):\s*(.*)$/);
-    if (colonMatch) {
-      const labelPart = colonMatch[1].trim().toLowerCase();
-      const valuePart = colonMatch[2].trim();
-      let resolvedPrefix = prefixTe;
-      if (labelPart === "name") resolvedPrefix = "పేరు: ";
-      else if (labelPart.includes("father")) resolvedPrefix = "తండ్రి పేరు: ";
-      else if (labelPart.includes("husband")) resolvedPrefix = "భర్త పేరు: ";
-      else if (labelPart === "gender") resolvedPrefix = "లింగం: ";
-      else if (labelPart === "address") resolvedPrefix = "చిరునామా: ";
-      return resolvedPrefix + (valuePart ? convertEnglishTextToTelugu(valuePart) : "");
-    }
-    return convertEnglishTextToTelugu(englishText);
-  }
-
-  function handleEnglishSourceInput(kind) {
-    if (kind === 'name' && !manualTeluguEdits.name) {
-      const enVal = document.getElementById('in_name_en').value;
-      document.getElementById('in_name_te').value = formatLabeledTelugu(enVal, 'పేరు: ');
-    } else if (kind === 'father' && !manualTeluguEdits.father) {
-      const enVal = document.getElementById('in_father_en').value;
-      document.getElementById('in_father_te').value = formatLabeledTelugu(enVal, 'భర్త పేరు: ');
-    } else if (kind === 'gender' && !manualTeluguEdits.gender) {
-      const enVal = document.getElementById('in_gender_en').value;
-      document.getElementById('in_gender_te').value = formatLabeledTelugu(enVal, 'లింగం: ');
-    } else if (kind === 'cons' && !manualTeluguEdits.cons) {
-      const enVal = document.getElementById('in_cons_en').value;
-      const converted = convertEnglishTextToTelugu(enVal);
-      document.getElementById('in_cons_te').value = converted.replace(/\(ST\)/gi, '(ఎస్టీ)').replace(/\(SC\)/gi, '(ఎస్సీ)');
-    }
-    syncText();
-  }
-
-  function markManualTelugu(kind) {
-    manualTeluguEdits[kind] = true;
-    syncText();
-  }
-
-  function handleAddressEnglishInput() {
-    if (!manualTeluguEdits.addressTe) {
-      const enVal = document.getElementById('in_address_en').value;
-      document.getElementById('in_address_te').value = formatLabeledTelugu(enVal, 'చిరునామా: ');
-    }
-    syncText();
-  }
-
-  function syncText() {
-    const epicVal = document.getElementById('in_epic').value;
-    document.getElementById('el_epic_front').textContent = epicVal;
-    document.getElementById('el_epic_back').textContent = epicVal;
-
-    const directBindings = [
-      ['in_name_te', 'el_name_te'],
-      ['in_name_en', 'el_name_en'],
-      ['in_father_te', 'el_father_te'],
-      ['in_father_en', 'el_father_en'],
-      ['in_gender_te', 'el_gender_te'],
-      ['in_dob', 'el_dob'],
-      ['in_address_te', 'el_address_te'],
-      ['in_address_en', 'el_address_en'],
-      ['in_cons_en', 'el_cons'],
-      ['in_cons_te', 'el_cons_te'],
-      ['in_dl_date', 'el_dl_date']
-    ];
-
-    directBindings.forEach(([inId, elId]) => {
-      const inp = document.getElementById(inId);
-      const el = document.getElementById(elId);
-      if (inp && el) el.textContent = inp.value;
-    });
-  }
-
-  // Photo Upload Handler
-  document.getElementById('in_photo').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => { document.getElementById('photoPreview').src = ev.target.result; };
-    reader.readAsDataURL(file);
-  });
-
-  // Optional Manual Background Picker (defaults to suport.jpeg)
-  document.getElementById('in_bg').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => { sheet.style.backgroundImage = `url('${ev.target.result}')`; };
-    reader.readAsDataURL(file);
-  });
-
-  // Select element & populate X, Y, Z Inspector
-  function selectElement(el) {
-    items.forEach(i => i.classList.remove('selected'));
-    selectedEl = el;
-    el.classList.add('selected');
-
-    document.getElementById('selLabel').textContent = el.dataset.name;
-    document.getElementById('ax_x').value = parseInt(el.style.left || 0, 10);
-    document.getElementById('ax_y').value = parseInt(el.style.top || 0, 10);
-    document.getElementById('ax_z').value = parseInt(el.style.zIndex || 10, 10);
-    document.getElementById('ax_size').value = parseFloat(el.style.fontSize || 12);
-    document.getElementById('ax_w').value = parseInt(el.style.width || el.offsetWidth, 10);
-    document.getElementById('ax_h').value = parseInt(el.style.height || el.offsetHeight, 10);
-  }
-
-  function applyInspector() {
-    if (!selectedEl) return;
-    selectedEl.style.left = document.getElementById('ax_x').value + 'px';
-    selectedEl.style.top = document.getElementById('ax_y').value + 'px';
-    selectedEl.style.zIndex = document.getElementById('ax_z').value;
-    if (selectedEl.id === 'el_photo') {
-      selectedEl.style.width = document.getElementById('ax_w').value + 'px';
-      selectedEl.style.height = document.getElementById('ax_h').value + 'px';
-    } else {
-      selectedEl.style.fontSize = document.getElementById('ax_size').value + 'px';
-      selectedEl.style.width = document.getElementById('ax_w').value + 'px';
-    }
-  }
-
-  // Smooth Universal Pointer Drag (Mouse + Touch + Pen)
-  items.forEach(el => {
-    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-
-    el.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      dragging = true;
-      selectElement(el);
-      el.setPointerCapture(e.pointerId);
-      startX = e.clientX;
-      startY = e.clientY;
-      origLeft = parseInt(el.style.left || 0, 10);
-      origTop = parseInt(el.style.top || 0, 10);
-    });
-
-    el.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const newX = Math.round(origLeft + (e.clientX - startX));
-      const newY = Math.round(origTop + (e.clientY - startY));
-      el.style.left = newX + 'px';
-      el.style.top = newY + 'px';
-      document.getElementById('ax_x').value = newX;
-      document.getElementById('ax_y').value = newY;
-    });
-
-    const endDrag = e => {
-      if (!dragging) return;
-      dragging = false;
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+  // Initialize field selector & store initial coordinates
+  overlays.forEach((el, idx) => {
+    initialStyles[el.id] = {
+      left: el.style.left,
+      top: el.style.top,
+      fontSize: el.style.fontSize,
+      width: el.style.width,
+      height: el.style.height,
+      zIndex: el.style.zIndex
     };
 
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
+    const opt = document.createElement('option');
+    opt.value = el.id;
+    opt.textContent = `${idx + 1}. ${el.dataset.label}`;
+    selectBox.appendChild(opt);
+
+    el.addEventListener('mousedown', (e) => {
+      setActiveElement(el);
+      startDrag(e, el);
+    });
   });
 
-  // Keyboard Arrow-Key Micro-Nudge when not typing in an input
-  document.addEventListener('keydown', e => {
-    if (!selectedEl) return;
-    const tag = document.activeElement.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  function setActiveElement(el) {
+    overlays.forEach(item => item.classList.remove('active-item'));
+    activeEl = el;
+    activeEl.classList.add('active-item');
+    selectBox.value = el.id;
 
-    const step = e.shiftKey ? 5 : 1;
-    let x = parseInt(selectedEl.style.left || 0, 10);
-    let y = parseInt(selectedEl.style.top || 0, 10);
+    axisX.value = parseInt(el.style.left) || 0;
+    axisY.value = parseInt(el.style.top) || 0;
+    axisZIndex.value = parseInt(el.style.zIndex) || 10;
 
-    if (e.key === 'ArrowLeft')  { x -= step; e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { x += step; e.preventDefault(); }
-    else if (e.key === 'ArrowUp')    { y -= step; e.preventDefault(); }
-    else if (e.key === 'ArrowDown')  { y += step; e.preventDefault(); }
-    else return;
-
-    selectedEl.style.left = x + 'px';
-    selectedEl.style.top = y + 'px';
-    document.getElementById('ax_x').value = x;
-    document.getElementById('ax_y').value = y;
-  });
-
-  // Save & Load X, Y, Z positions in localStorage
-  function saveLayout() {
-    const layout = {};
-    items.forEach(el => {
-      layout[el.id] = {
-        left: el.style.left,
-        top: el.style.top,
-        zIndex: el.style.zIndex,
-        fontSize: el.style.fontSize,
-        width: el.style.width,
-        height: el.style.height
-      };
-    });
-    localStorage.setItem('pvc_xyz_layout_v5', JSON.stringify(layout));
-    alert('X, Y, Z coordinates saved!');
-  }
-
-  function loadLayout() {
-    const raw = localStorage.getItem('pvc_xyz_layout_v5');
-    if (!raw) return;
-    const layout = JSON.parse(raw);
-    Object.keys(layout).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) Object.assign(el.style, layout[id]);
-    });
-  }
-
-  function resetLayout() {
-    localStorage.removeItem('pvc_xyz_layout_v5');
-    location.reload();
-  }
-
-  // Export High-Resolution JPEG without dashed borders
-  async function downloadJPEG() {
-    const button = document.querySelector('button[onclick="downloadJPEG()"]');
-    const oldText = button ? button.textContent : '';
-    try {
-      if (!window.html2canvas) {
-        alert('JPEG export library did not load. Please check your internet connection and try again.');
-        return;
-      }
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-      sheet.classList.add('clean-export');
-
-      const canvas = await html2canvas(sheet, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-
-      sheet.classList.remove('clean-export');
-
-      canvas.toBlob(blob => {
-        if (!blob) {
-          alert('Could not create JPEG. Please try again.');
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'voter-card-front-back.jpg';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }, 'image/jpeg', 0.95);
-    } catch (err) {
-      sheet.classList.remove('clean-export');
-      console.error(err);
-      alert('JPEG download failed. Make sure suport.jpeg is in the same folder or upload the background image.');
-    } finally {
-      if (button) button.textContent = oldText;
+    if (el.classList.contains('photo-box')) {
+      axisZ.value = parseFloat(el.style.width) || 25;
+    } else {
+      axisZ.value = parseFloat(el.style.fontSize) || 10;
     }
   }
 
-  loadLayout();
-  syncText();
-  selectElement(document.getElementById('el_photo'));
-</script>
-<script>
-// Right Click Block
-document.addEventListener('contextmenu', function(e){
-  e.preventDefault();
-  alert("Right Click Not Allowed!");
-});
+  selectBox.addEventListener('change', () => {
+    const el = document.getElementById(selectBox.value);
+    if (el) setActiveElement(el);
+  });
 
-// F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U Block
-document.addEventListener('keydown', function(e){
-  if(e.keyCode == 123){ // F12
-    e.preventDefault();
-    return false;
-  }
-  if(e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)){ // Ctrl+Shift+I/J/C
-    e.preventDefault();
-    return false;
-  }
-  if(e.ctrlKey && e.keyCode == 85){ // Ctrl+U - View Source
-    e.preventDefault();
-    return false;
-  }
-});
+  // Update X, Y, Z from number inputs
+  axisX.addEventListener('input', () => { if (activeEl) activeEl.style.left = axisX.value + 'px'; });
+  axisY.addEventListener('input', () => { if (activeEl) activeEl.style.top = axisY.value + 'px'; });
+  axisZIndex.addEventListener('input', () => { if (activeEl) activeEl.style.zIndex = axisZIndex.value; });
+  axisZ.addEventListener('input', () => {
+    if (!activeEl) return;
+    if (activeEl.classList.contains('photo-box')) {
+      const w = parseFloat(axisZ.value) || 25;
+      activeEl.style.width = w + 'px';
+      activeEl.style.height = Math.round(w * 1.24) + 'px';
+    } else {
+      activeEl.style.fontSize = axisZ.value + 'px';
+    }
+  });
 
-// DevTools open ayithe page blank cheyadam
-setInterval(function(){
-  if(window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160){
-    document.body.innerHTML = "Inspect Not Allowed!";
+  // Dragging support on A4 canvas
+  function startDrag(e, el) {
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origLeft = parseInt(el.style.left) || 0;
+    const origTop = parseInt(el.style.top) || 0;
+
+    function onMove(ev) {
+      const newLeft = origLeft + (ev.clientX - startX);
+      const newTop = origTop + (ev.clientY - startY);
+      el.style.left = newLeft + 'px';
+      el.style.top = newTop + 'px';
+      axisX.value = newLeft;
+      axisY.value = newTop;
+    }
+    function onUp() {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
   }
-}, 1000);
+
+  // Sync function for form inputs -> A4 overlay
+  function syncInputToOverlay(input) {
+    const target = input.dataset.target;
+    if (target === 'epic') {
+      document.getElementById('ov-epic-front').textContent = input.value;
+      document.getElementById('ov-epic-back').textContent = input.value;
+    } else {
+      const el = document.getElementById('ov-' + target);
+      if (el) el.textContent = input.value;
+    }
+  }
+
+  // Bind form inputs & populate prefilled values immediately on page load
+  document.querySelectorAll('[data-target]').forEach(input => {
+    syncInputToOverlay(input);
+    input.addEventListener('input', () => syncInputToOverlay(input));
+  });
+
+  // Helper to bind file input to preview image
+  function bindPhotoUpload(inputId, previewId) {
+    document.getElementById(inputId).addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = document.getElementById(previewId);
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  bindPhotoUpload('photoInput', 'photoPreview');
+  bindPhotoUpload('smallPhotoInput', 'smallPhotoPreview');
+
+  // Custom Background Template Loader
+  document.getElementById('bgLoader').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      sheet.style.backgroundImage = `url('${ev.target.result}')`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Reset Axis Positions
+  function resetPositions() {
+    overlays.forEach(el => {
+      const s = initialStyles[el.id];
+      Object.assign(el.style, s);
+    });
+    setActiveElement(activeEl);
+  }
+
+  // Generate & Download A4 PDF
+  function downloadPDF() {
+    sheet.classList.add('printing');
+    const opt = {
+      margin: 0,
+      filename: 'Generated_Card.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(sheet).save().then(() => {
+      sheet.classList.remove('printing');
+    });
+  }
+
+  // Select first element by default
+  setActiveElement(overlays[0]);
 </script>
 </body>
 </html>
