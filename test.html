@@ -698,10 +698,33 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 let activeConsumerMobile = "";
 
+/* =========================================
+   CAPACITY-BASED PRICING & GST SCALING
+   Base reference: 3 kW
+   - Item 1 (PV + Inverter): ₹1,50,000 (CGST 2.5% = ₹3,750, SGST 2.5% = ₹3,750)
+   - Item 2 (BOS + Services): ₹57,204 (CGST 9% = ₹5,148, SGST 9% = ₹5,148)
+========================================= */
 const BASE_CAPACITY_KW = 3;
+const BASE_PRICING = {
+  amt1: 150000,
+  amt2: 57204,
+  cgst25: 3750,
+  sgst25: 3750,
+  cgst9: 5148,
+  sgst9: 5148
+};
+
+// Optional exact slabs for specific kW ratings; any other kW scales proportionally from BASE_CAPACITY_KW
 const PRICING_BY_KW = {
-  3: { amt1: 150000, amt2: 57204, cgst25: 3750, sgst25: 3750, cgst9: 5148, sgst9: 5148 },
-  5: { amt1: 250000, amt2: 95340, cgst25: 6250, sgst25: 6250, cgst9: 8580, sgst9: 8580 }
+  3: { ...BASE_PRICING },
+  5: {
+    amt1: 250000,
+    amt2: 95340,
+    cgst25: 6250,
+    sgst25: 6250,
+    cgst9: 8580,
+    sgst9: 8580
+  }
 };
 
 function safeText(id, value) {
@@ -740,52 +763,30 @@ function parseCapacityToKw(rawCapacity) {
 
   const unit = match[2] || "kw";
   if (unit === "mw") return value * 1000;
-  if (unit === "w") return value >= 1000 ? value / 1000 : value;
-  return value;
-}
-
-function isZeroGstCapacity(rawCapacity) {
-  const str = String(rawCapacity || "").trim().toLowerCase();
-  if (!str) return false;
-
-  if (/^(5(\.0+)?\s*(k|kw|w)?|5000(\.0+)?\s*(k|kw|w)?)$/.test(str)) {
-    return true;
-  }
-
-  const kw = parseCapacityToKw(str);
-  return kw === 5 || kw === 5000;
+  if (unit === "w") return value >= 1000 ? value / 1000 : value; // e.g., 5000w -> 5 kW
+  return value; // "k" or "kw"
 }
 
 function applyCapacityPricing(rawCapacity) {
   const kw = parseCapacityToKw(rawCapacity);
   if (!kw) return;
 
-  if (isZeroGstCapacity(rawCapacity)) {
-    const ratio = kw === 5000 ? 5000 / BASE_CAPACITY_KW : 5 / BASE_CAPACITY_KW;
-    const amt1 = Math.round(150000 * ratio);
-    const amt2 = Math.round(57204 * ratio);
-
-    safeText("outAmount1", formatINR(amt1, false));
-    safeText("outAmount2", formatINR(amt2, false));
-    safeText("outCgst25", "₹ 0000");
-    safeText("outSgst25", "₹ 0000");
-    safeText("outCgst9", "₹ 0000");
-    safeText("outSgst9", "₹ 0000");
-
-    recalcTotals();
-    return;
-  }
-
   const slab = PRICING_BY_KW[kw];
-  const ratio = kw / BASE_CAPACITY_KW;
-  const prices = slab || {
-    amt1: Math.round(150000 * ratio),
-    amt2: Math.round(57204 * ratio),
-    cgst25: Math.round(3750 * ratio),
-    sgst25: Math.round(3750 * ratio),
-    cgst9: Math.round(5148 * ratio),
-    sgst9: Math.round(5148 * ratio)
-  };
+  let prices;
+
+  if (slab) {
+    prices = slab;
+  } else {
+    const ratio = kw / BASE_CAPACITY_KW;
+    prices = {
+      amt1: Math.round(BASE_PRICING.amt1 * ratio),
+      amt2: Math.round(BASE_PRICING.amt2 * ratio),
+      cgst25: Math.round(BASE_PRICING.cgst25 * ratio),
+      sgst25: Math.round(BASE_PRICING.sgst25 * ratio),
+      cgst9: Math.round(BASE_PRICING.cgst9 * ratio),
+      sgst9: Math.round(BASE_PRICING.sgst9 * ratio)
+    };
+  }
 
   safeText("outAmount1", formatINR(prices.amt1, false));
   safeText("outAmount2", formatINR(prices.amt2, false));
