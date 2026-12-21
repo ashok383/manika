@@ -466,11 +466,11 @@
         <tr>
           <td>
             <span class="lbl">Latitude:</span>
-            <input id="f_latitude" class="val-input" type="text" />
+            <input id="f_latitude" class="val-input" type="text" placeholder="e.g. 17.6143" />
           </td>
           <td>
             <span class="lbl">Longitude:</span>
-            <input id="f_longitude" class="val-input" type="text" />
+            <input id="f_longitude" class="val-input" type="text" placeholder="e.g. 80.0088" />
           </td>
         </tr>
       </table>
@@ -549,6 +549,30 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let activeConsumerMobile = '';
 
+    function splitLatLng(record) {
+      let lat = record?.latitude ?? record?.lat ?? '';
+      let lng = record?.longitude ?? record?.lng ?? record?.lon ?? '';
+
+      const raw = String(record?.gps_coordinates || '').trim();
+      if (raw && (!lat || !lng)) {
+        // Matches "17.6143, 80.0088" or "lat: 17.6143, lng: 80.0088" or "17.6143° N 80.0088° E"
+        const nums = raw.match(/-?\d+(?:\.\d+)?/g);
+        if (nums && nums.length >= 2) {
+          if (!lat) lat = nums[0];
+          if (!lng) lng = nums[1];
+        } else {
+          const parts = raw.split(/[,;/|]+/).map(s => s.trim()).filter(Boolean);
+          if (!lat && parts[0]) lat = parts[0];
+          if (!lng && parts[1]) lng = parts[1];
+        }
+      }
+
+      return {
+        lat: String(lat || '').trim(),
+        lng: String(lng || '').trim()
+      };
+    }
+
     function applyDashboardCompany(c) {
       if (!c || !c.gstin) return;
       const compName = (c.company_name || 'SRI RUDHRA SOLAR SOLUTIONS').toUpperCase();
@@ -560,6 +584,12 @@
         sealImg.onerror = null;
         sealImg.src = c.seal_data_url;
       }
+
+      const latEl = document.getElementById('f_latitude');
+      const lngEl = document.getElementById('f_longitude');
+      const { lat, lng } = splitLatLng(c);
+      if (latEl && !latEl.value.trim() && lat) latEl.value = lat;
+      if (lngEl && !lngEl.value.trim() && lng) lngEl.value = lng;
     }
 
     function fallbackBucketSeal(imgEl) {
@@ -607,6 +637,10 @@
 
       document.getElementById('f_rooftop_kwp').value = capValue;
       document.getElementById('f_total_kwp').value = capValue;
+
+      const { lat, lng } = splitLatLng(row);
+      document.getElementById('f_latitude').value = lat;
+      document.getElementById('f_longitude').value = lng;
 
       document.getElementById('chk_photo').checked = Boolean(row.site_photo_url);
 
