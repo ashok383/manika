@@ -295,15 +295,20 @@
       font-size: 12px;
     }
 
+    /* ================= STRICT SINGLE-PAGE A4 PRINT ================= */
     @page {
       size: A4 portrait;
-      margin: 8mm;
+      margin: 5mm;
     }
 
     @media print {
-      body {
-        background: none;
-        padding: 0;
+      html, body {
+        width: 210mm !important;
+        height: 297mm !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
       }
 
       .toolbar {
@@ -311,18 +316,63 @@
       }
 
       .a4-page {
-        width: 100%;
-        min-height: auto;
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
-        border: none;
+        width: 100% !important;
+        height: 287mm !important;
+        max-height: 287mm !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        padding: 4mm 6mm !important;
+        margin: 0 !important;
+        border: 2px solid #0f172a !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .doc-header {
+        margin-bottom: 6px !important;
+        padding: 4px 8px !important;
+      }
+
+      table.wcr-table {
+        margin-bottom: 6px !important;
+        font-size: 11.5px !important;
+      }
+
+      table.wcr-table th,
+      table.wcr-table td {
+        padding: 2.5px 6px !important;
+        line-height: 1.22 !important;
+      }
+
+      textarea#module_numbers {
+        height: 38px !important;
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+        overflow: hidden !important;
       }
 
       input[type="text"],
       textarea {
         background: transparent !important;
         box-shadow: none !important;
+        font-size: 11.5px !important;
+      }
+
+      .enclosures {
+        margin: 4px 0 6px !important;
+        font-size: 11px !important;
+      }
+
+      .sig-img-wrap {
+        height: 48px !important;
+      }
+
+      .vendor-seal-img,
+      .customer-sign-img {
+        max-height: 46px !important;
       }
 
       .doc-header,
@@ -342,7 +392,7 @@
   <div class="toolbar">
     <div>
       <h3>WCR PDF Generator (Annexure-IV)</h3>
-      <p>Applicant details load automatically from the selected/entered consumer mobile number in the dashboard top bar.</p>
+      <p>Applicant, Module Numbers &amp; Inverter Serial Number load automatically from the selected consumer mobile number.</p>
     </div>
     <div class="btn-group">
       <button type="button" class="btn-clear" onclick="clearCustomerAndTechFields()">Clear Fields</button>
@@ -462,7 +512,7 @@
         <td class="col-sn">2</td>
         <td class="col-label">Module Numbers</td>
         <td class="col-value">
-          <textarea rows="3"></textarea>
+          <textarea id="module_numbers" rows="3" placeholder="Loaded from selected consumer mobile (panel_numbers)"></textarea>
         </td>
       </tr>
       <tr>
@@ -499,7 +549,7 @@
       <tr>
         <td class="col-sn">2</td>
         <td class="col-label">Serial number</td>
-        <td class="col-value"><input type="text" value=""></td>
+        <td class="col-value"><input type="text" id="inverter_serial_number" class="bold-input" placeholder="Loaded from selected consumer mobile (inverter_serial_number)"></td>
       </tr>
       <tr>
         <td class="col-sn">3</td>
@@ -596,6 +646,16 @@
       if (c.seal_data_url) {
         document.getElementById('vendorSealImg').src = c.seal_data_url;
       }
+
+      // Fallback from company profile if consumer record fields are still empty
+      const modEl = document.getElementById('module_numbers');
+      if (modEl && !modEl.value.trim() && c.panel_numbers) {
+        modEl.value = c.panel_numbers.trim();
+      }
+      const invEl = document.getElementById('inverter_serial_number');
+      if (invEl && !invEl.value.trim() && c.inverter_serial_number) {
+        invEl.value = c.inverter_serial_number.trim();
+      }
     }
 
     function formatDateDDMMYYYY(dateStr) {
@@ -610,12 +670,16 @@
 
     function populateCustomerFields(customer) {
       const signImg = document.getElementById('customerSignImg');
+      const modEl = document.getElementById('module_numbers');
+      const invEl = document.getElementById('inverter_serial_number');
 
       if (!customer) {
         document.getElementById('applicant_name').value = '';
         document.getElementById('service_number').value = '';
         document.getElementById('load_kw').value = '';
         document.getElementById('app_ref_date').value = '';
+        if (modEl) modEl.value = '';
+        if (invEl) invEl.value = '';
         signImg.style.display = 'none';
         signImg.src = '';
         return;
@@ -624,6 +688,10 @@
       document.getElementById('applicant_name').value = (customer.full_name || '').toUpperCase();
       document.getElementById('service_number').value = customer.electricity_consumer_no || '';
       document.getElementById('load_kw').value = (customer.capacity || '').replace(/kw/i, ' KW');
+
+      // Populate Module Numbers (Panel Numbers) & Inverter Serial Number
+      if (modEl) modEl.value = customer.panel_numbers || '';
+      if (invEl) invEl.value = customer.inverter_serial_number || '';
 
       const regDate = formatDateDDMMYYYY(customer.created_at);
       document.getElementById('app_ref_date').value = regDate ? `/${regDate}` : '';
