@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sri Rudhra Solar Solutions | Bank-Grade GST Tax Invoice</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --navy-dark: #071936;
+  --navy-mid: #0f2c59;
+  --teal-dark: #003d3b;
+  --gold: #d4af37;
+  --gold-light: #f3e5ab;
+  --crimson: #b91c1c;
+  --emerald: #047857;
+  --ink: #0f172a;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:16px;
+  background:linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #071936 100%);
+  font-family:'Inter', Arial, sans-serif;
+  color:var(--ink);
+}
+
+/* ================= STREAMLINED TOP CONTROL BAR ================= */
+.control-bar{
+  width:210mm;
+  margin:0 auto 14px auto;
+  background:linear-gradient(90deg, var(--navy-dark), var(--navy-mid), var(--teal-dark));
+  color:#fff;
+  padding:12px 16px;
+  border:3px solid var(--gold);
+  border-radius:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.45);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.control-left{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+}
+
+.consumer-badge{
+  background:rgba(255,255,255,0.12);
+  border:1.5px solid var(--gold);
+  color:var(--gold-light);
+  border-radius:7px;
+  padding:8px 12px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.btn{
+  border:2px solid #000;
+  border-radius:7px;
+  padding:9px 14px;
+  font-weight:900;
+  font-size:12px;
+  cursor:pointer;
+  box-shadow:0 3px 0 #000;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.btn-fetch{background:#0284c7;color:#fff}
+.btn-fetch:hover:not(:disabled){background:#0369a1}
+.btn-fetch:disabled{background:#64748b;cursor:wait}
+.btn-clear{background:#e2e8f0;color:#0f172a}
+.btn-gold{background:linear-gradient(135deg, #f59e0b, #d97706);color:#000}
+
+.status-line{
+  width:100%;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--gold-light);
+  border-top:1px solid rgba(255,255,255,0.18);
+  padding-top:6px;
+}
+
+/* Inline Editable Highlight (Hidden on Print) */
+[contenteditable="true"]{
+  outline:none;
+  cursor:text;
+  border-radius:2px;
+}
+[contenteditable="true"]:focus{
+  background:#fef9c3 !important;
+  outline:1.5px dashed var(--crimson);
+}
+
+/* =========================================================
+   BANK-GRADE THICK BOLD & COLOURFUL A4 FULL-PAGE INVOICE
+========================================================= */
+.invoice{
+  position:relative;
+  background:#ffffff;
+  width:210mm;
+  min-height:297mm;
+  margin:auto;
+  padding:11mm 12mm;
+  border:6px solid var(--navy-dark);
+  outline:3px solid var(--crimson);
+  outline-offset:-11px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.55);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+}
+
+.invoice-top-strip{
+  height:11px;
+  background:linear-gradient(90deg, var(--crimson) 0%, var(--gold) 50%, var(--emerald) 100%);
+  margin:-4mm -5mm 10px -5mm;
+  border-bottom:3px solid var(--navy-dark);
+}
+.invoice-bottom-strip{
+  height:11px;
+  background:linear-gradient(90deg, var(--emerald) 0%, var(--gold) 50%, var(--crimson) 100%);
+  margin:10px -5mm -4mm -5mm;
+  border-top:3px solid var(--navy-dark);
+}
+
+.inv-header-grid{
+  display:grid;
+  grid-template-columns:1fr 220px;
+  gap:14px;
+  align-items:center;
+  padding-bottom:12px;
+  border-bottom:3.5px solid var(--navy-dark);
+}
+.company-brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo-frame{
+  width:88px;
+  height:88px;
+  border:3.5px solid var(--navy-dark);
+  border-radius:12px;
+  padding:4px;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 3px 8px rgba(0,0,0,0.12);
+}
+.inv-logo{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+.company-text h2{
+  margin:0;
+  font-size:21px;
+  font-weight:900;
+  color:var(--navy-dark);
+  letter-spacing:0.3px;
+  line-height:1.15;
+}
+.tagline{
+  display:inline-block;
+  margin:4px 0 6px;
+  font-size:11px;
+  font-weight:900;
+  color:var(--crimson);
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+.company-address{
+  margin:0;
+  font-size:11px;
+  font-weight:700;
+  color:#1e293b;
+  line-height:1.35;
+}
+
+.tax-plaque{
+  background:linear-gradient(145deg, var(--navy-dark), var(--navy-mid));
+  border:3.5px solid var(--gold);
+  border-radius:8px;
+  padding:10px 12px;
+  text-align:center;
+  color:#fff;
+  box-shadow:inset 0 0 0 1.5px #000;
+}
+.tax-plaque .doc-type{
+  font-size:15px;
+  font-weight:900;
+  color:var(--gold-light);
+  letter-spacing:0.8px;
+  border-bottom:2px solid var(--gold);
+  padding-bottom:5px;
+  margin-bottom:5px;
+}
+.tax-plaque .doc-sub{
+  font-size:10.5px;
+  font-weight:800;
+  color:#ffffff;
+  letter-spacing:1px;
+}
+
+.gst-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#f1f5f9;
+  border:2.5px solid var(--navy-dark);
+  border-top:0;
+  padding:7px 12px;
+  font-size:11.5px;
+  font-weight:900;
+  color:var(--navy-dark);
+}
+.gst-bar span strong{
+  color:var(--crimson);
+}
+
+.meta-grid{
+  display:grid;
+  grid-template-columns:1.45fr 1fr;
+  gap:14px;
+  margin-top:16px;
+}
+.meta-card{
+  position:relative;
+  border:3px solid var(--navy-dark);
+  border-radius:8px;
+  padding:18px 12px 11px 12px;
+  background:#ffffff;
+}
+.meta-card.info-card{
+  background:#f0fdf4;
+  border-color:var(--teal-dark);
+}
+.pill-badge{
+  position:absolute;
+  top:-13px;
+  left:12px;
+  background:var(--navy-dark);
+  color:#fff;
+  border:2px solid var(--gold);
+  border-radius:20px;
+  padding:3px 14px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:0.8px;
+}
+.meta-card.info-card .pill-badge{
+  background:var(--teal-dark);
+}
+
+.detail-grid-2col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px 10px;
+}
+.kv-row{
+  font-size:11.5px;
+  line-height:1.5;
+  margin:2px 0;
+  color:#0f172a;
+}
+.kv-row strong{
+  font-weight:900;
+  color:var(--navy-dark);
+  display:inline-block;
+  min-width:68px;
+}
+.info-card .kv-row strong{
+  min-width:100px;
+  color:var(--teal-dark);
+}
+.capacity-highlight{
+  color:var(--crimson) !important;
+  font-weight:900 !important;
+  font-size:12px !important;
+}
+
+.section-pill-wrap{
+  text-align:center;
+  margin:14px 0 -11px 0;
+  position:relative;
+  z-index:2;
+}
+.section-pill{
+  display:inline-block;
+  background:linear-gradient(90deg, var(--navy-dark), var(--teal-dark));
+  color:var(--gold-light);
+  border:2.5px solid var(--gold);
+  border-radius:20px;
+  padding:4px 22px;
+  font-size:11.5px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.items{
+  width:100%;
+  border-collapse:collapse;
+  border:3px solid var(--navy-dark);
+}
+.items th{
+  background:var(--navy-dark);
+  color:var(--gold-light);
+  padding:14px 8px 10px 8px;
+  border:2.5px solid var(--navy-dark);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:0.5px;
+}
+.items td{
+  border:2.5px solid var(--navy-dark);
+  padding:13px 10px;
+  font-size:12px;
+  font-weight:700;
+  vertical-align:top;
+  line-height:1.5;
+  color:#000;
+}
+.items tbody tr:nth-child(even){
+  background:#f8fafc;
+}
+.center{text-align:center}
+.right{text-align:right}
+.bold-num{font-weight:900;font-size:12.5px}
+
+.bottom-summary-grid{
+  display:grid;
+  grid-template-columns:1.25fr 1fr;
+  gap:14px;
+  margin-top:14px;
+  align-items:stretch;
+}
+
+.bank-box{
+  border:3px solid var(--navy-dark);
+  border-radius:8px;
+  overflow:hidden;
+  background:#f8fafc;
+  display:flex;
+  flex-direction:column;
+}
+.bank-box-head{
+  background:var(--navy-mid);
+  color:var(--gold-light);
+  padding:7px 11px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:0.6px;
+  border-bottom:2.5px solid var(--navy-dark);
+}
+.bank-box-body{
+  padding:10px 11px;
+  font-size:11.5px;
+  line-height:1.65;
+  font-weight:700;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.bank-box-body strong{
+  color:var(--navy-dark);
+  font-weight:900;
+  display:inline-block;
+  width:110px;
+}
+
+.totals{
+  width:100%;
+  border-collapse:collapse;
+  border:3px solid var(--navy-dark);
+}
+.totals td{
+  padding:7px 10px;
+  border:2px solid var(--navy-dark);
+  font-size:11.5px;
+  font-weight:800;
+  color:#0f172a;
+}
+.totals td:last-child{
+  text-align:right;
+  font-weight:900;
+}
+.totals .sub-row td{
+  background:#eff6ff;
+  color:var(--navy-dark);
+}
+.totals .grand td{
+  background:linear-gradient(90deg, var(--navy-dark) 0%, var(--navy-mid) 55%, var(--gold) 100%);
+  color:#ffffff;
+  font-size:15px;
+  font-weight:900;
+  padding:10px 10px;
+  border-top:3px solid var(--navy-dark);
+}
+.totals .grand td:last-child{
+  color:#000000;
+  background:var(--gold);
+  border-left:3px solid var(--navy-dark);
+}
+
+.inv-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:15px;
+  margin-top:18px;
+}
+.for-company-box{
+  border:3px solid var(--navy-dark);
+  border-radius:8px;
+  padding:10px 16px;
+  background:#fff;
+  font-weight:900;
+  font-size:12.5px;
+  color:var(--navy-dark);
+}
+.for-company-box span{
+  color:var(--crimson);
+}
+.sign-area{
+  width:245px;
+  min-height:95px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+}
+.sign-img{
+  display:block;
+  max-width:210px;
+  max-height:75px;
+  object-fit:contain;
+  margin-bottom:4px;
+}
+.sign-line{
+  width:100%;
+  border-top:3px solid var(--navy-dark);
+  padding-top:5px;
+  text-align:center;
+  font-weight:900;
+  font-size:11.5px;
+  color:var(--navy-dark);
+}
+.sign-sub{
+  font-size:9.5px;
+  font-weight:800;
+  color:#475569;
+}
+
+.note{
+  text-align:center;
+  font-size:10.5px;
+  font-weight:800;
+  margin-top:10px;
+  color:#1e293b;
+}
+
+@media print{
+  @page{
+    size:A4 portrait;
+    margin:0mm;
+  }
+  html, body{
+    width:210mm !important;
+    height:297mm !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:#ffffff !important;
+    overflow:hidden !important;
+  }
+  .control-bar{
+    display:none !important;
+  }
+  .invoice{
+    width:210mm !important;
+    height:297mm !important;
+    min-height:297mm !important;
+    max-height:297mm !important;
+    margin:0 !important;
+    padding:10mm 11mm !important;
+    box-shadow:none !important;
+    border:6px solid var(--navy-dark) !important;
+    outline:3px solid var(--crimson) !important;
+    outline-offset:-11px !important;
+    page-break-inside:avoid !important;
+    page-break-after:avoid !important;
+    break-inside:avoid !important;
+    break-after:avoid !important;
+    overflow:hidden !important;
+  }
+  [contenteditable="true"]:focus{
+    background:transparent !important;
+    outline:none !important;
+  }
+  *{
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= TOP CONSUMER AUTO-FETCH & PRINT BAR ================= -->
+<div class="control-bar">
+  <div class="control-left">
+    <div class="consumer-badge" id="selectedConsumerBadge">CONSUMER MOBILE: NONE SELECTED</div>
+    <button class="btn btn-fetch" id="fetchBtn" type="button" onclick="loadConsumerBooking()">RELOAD CONSUMER</button>
+    <button class="btn btn-clear" type="button" onclick="clearCustomerFields()">CLEAR CUSTOMER</button>
+  </div>
+  <button class="btn btn-gold" type="button" onclick="window.print()">PRINT / SAVE A4 PDF</button>
+  <div class="status-line" id="dbStatus">
+    Waiting for selected/entered consumer mobile number from dashboard top bar • Click any field to edit
+  </div>
+</div>
+
+<!-- ================= SINGLE-PAGE A4 EDITABLE INVOICE ================= -->
+<article class="invoice">
+
+  <div>
+    <div class="invoice-top-strip"></div>
+
+    <!-- Header Section (Synced with Dashboard Company) -->
+    <div class="inv-header-grid">
+      <div class="company-brand">
+        <div class="logo-frame">
+          <img id="invoiceLogo" class="inv-logo" src="rudhra_logo.jpeg" alt="Company Logo">
+        </div>
+        <div class="company-text">
+          <h2 id="invCompanyName" contenteditable="true">SRI RUDHRA SOLAR SOLUTIONS</h2>
+          <div class="tagline" contenteditable="true">ENERGIZING A BRIGHTER FUTURE</div>
+          <p class="company-address" id="invCompanyAddress" contenteditable="true">
+            1-7-28/12/1, Narsampeta Main Road, Ramachandrapuram,<br>
+            Indiranagar, Mahabubabad - 506101, Telangana
+          </p>
+        </div>
+      </div>
+
+      <div class="tax-plaque">
+        <div class="doc-type">GST TAX INVOICE</div>
+        <div class="doc-sub" contenteditable="true">ORIGINAL FOR RECIPIENT</div>
+      </div>
+    </div>
+
+    <!-- GSTIN & State Strip -->
+    <div class="gst-bar">
+      <span><strong>GSTIN / UIN:</strong> <span id="invGstin" contenteditable="true">36APAPB0361C1ZS</span></span>
+      <span><strong>STATE:</strong> <span id="invStateBar" contenteditable="true">TELANGANA (CODE: 36)</span></span>
+      <span><strong>PH:</strong> <span id="invPhoneBar" contenteditable="true">9110328712, 9866903175</span></span>
+    </div>
+
+    <!-- Customer & Invoice Info Boxes -->
+    <div class="meta-grid">
+
+      <div class="meta-card">
+        <div class="pill-badge">CUSTOMER / CONSIGNEE DETAILS</div>
+        <div class="detail-grid-2col">
+          <div>
+            <div class="kv-row"><strong>Name:</strong> <span id="outCustomer" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>House No:</strong> <span id="outHouse" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>Village:</strong> <span id="outVillage" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>Mandal:</strong> <span id="outMandal" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>District:</strong> <span id="outDistrict" contenteditable="true">&nbsp;</span></div>
+          </div>
+          <div>
+            <div class="kv-row"><strong>State:</strong> <span id="outState" contenteditable="true">Telangana</span></div>
+            <div class="kv-row"><strong>PIN Code:</strong> <span id="outPin" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>Mobile:</strong> <span id="outMobile" contenteditable="true">&nbsp;</span></div>
+            <div class="kv-row"><strong>Email:</strong> <span id="outEmail" contenteditable="true">&nbsp;</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-card info-card">
+        <div class="pill-badge">INVOICE INFORMATION</div>
+        <div class="kv-row"><strong>Invoice No:</strong> <span id="outInvoice" class="bold-num" contenteditable="true"></span></div>
+        <div class="kv-row"><strong>Invoice Date:</strong> <span id="outDate" contenteditable="true"></span></div>
+        <div class="kv-row"><strong>Solar Capacity:</strong> <span id="outCapacity" class="capacity-highlight" contenteditable="true">&nbsp;</span></div>
+        <div class="kv-row"><strong>Agent Name:</strong> <span id="outAgent" contenteditable="true">&nbsp;</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Middle Items Section -->
+  <div>
+    <div class="section-pill-wrap">
+      <div class="section-pill">ITEM DESCRIPTION &amp; TAXABLE PRICING</div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th style="width:7%" class="center">SI.NO</th>
+          <th style="width:46%">ITEM DESCRIPTION</th>
+          <th style="width:14%" class="center">QUANTITY</th>
+          <th style="width:13%" class="center">HSN / SAC</th>
+          <th style="width:20%" class="right">AMOUNT (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center bold-num">1</td>
+          <td id="outItem1" contenteditable="true">ADANI SOLAR PV MODULES<br>POLYCAB SOLAR INVERTER</td>
+          <td id="outQty1" class="center bold-num" contenteditable="true">1 UNIT</td>
+          <td id="outHsn1" class="center bold-num" contenteditable="true">8541</td>
+          <td id="outAmount1" class="right bold-num" contenteditable="true" oninput="recalcTotals()">1,50,000.00</td>
+        </tr>
+        <tr>
+          <td class="center bold-num">2</td>
+          <td id="outItem2" contenteditable="true">GALVANIZED STRUCTURE, CABLES, ACDB, DCDB BOXES, JUNCTION BOXES, EARTHING KIT, ACCESSORIES, ERECTION, CIVIL WORK, TRANSPORTATION, INSTALLATION AND COMMISSIONING SERVICES</td>
+          <td id="outQty2" class="center bold-num" contenteditable="true">1 UNIT</td>
+          <td id="outHsn2" class="center bold-num" contenteditable="true">5461</td>
+          <td id="outAmount2" class="right bold-num" contenteditable="true" oninput="recalcTotals()">57,204.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Bottom Summary: Dashboard Bank Details + Totals -->
+    <div class="bottom-summary-grid">
+
+      <div class="bank-box">
+        <div class="bank-box-head">COMPANY BANK DETAILS (NEFT / RTGS / IMPS)</div>
+        <div class="bank-box-body">
+          <div><strong>Account Name:</strong> <span id="bankAccountName" contenteditable="true">SRI RUDHRA SOLAR SOLUTIONS</span></div>
+          <div><strong>Account No:</strong> <span id="bankAccountNo" contenteditable="true">5020 0120 3628 62</span></div>
+          <div><strong>IFSC Code:</strong> <span id="bankIfscCode" contenteditable="true">HDFC0002347</span></div>
+          <div><strong>Bank Name:</strong> <span id="bankName" contenteditable="true">HDFC Bank Limited</span></div>
+          <div><strong>Vendor Reg No:</strong> <span id="vendorRegNo" contenteditable="true">TSRE261046</span></div>
+        </div>
+      </div>
+
+      <table class="totals">
+        <tr class="sub-row"><td>Sub Total (Taxable)</td><td id="outSubTotal" contenteditable="true">₹ 2,07,204.00</td></tr>
+        <tr><td>CGST 2.5%</td><td id="outCgst25" contenteditable="true" oninput="recalcTotals()">₹ 3,750.00</td></tr>
+        <tr><td>SGST 2.5%</td><td id="outSgst25" contenteditable="true" oninput="recalcTotals()">₹ 3,750.00</td></tr>
+        <tr><td>CGST 9%</td><td id="outCgst9" contenteditable="true" oninput="recalcTotals()">₹ 5,148.00</td></tr>
+        <tr><td>SGST 9%</td><td id="outSgst9" contenteditable="true" oninput="recalcTotals()">₹ 5,148.00</td></tr>
+        <tr class="grand">
+          <td>GRAND TOTAL</td><td id="outGrand" contenteditable="true">₹ 2,25,000.00</td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- Footer Signatory -->
+  <div>
+    <div class="inv-footer">
+      <div class="for-company-box">
+        FOR: <span id="footerCompanyName" contenteditable="true">SRI RUDHRA SOLAR SOLUTIONS</span>
+      </div>
+      <div class="sign-area">
+        <img id="signatureOutput" class="sign-img" src="rudhra_seal.jpeg" alt="Signature">
+        <div class="sign-line">AUTHORISED SIGNATORY</div>
+        <div class="sign-sub">SIGNATURE / COMPANY SEAL</div>
+      </div>
+    </div>
+
+    <div class="note" contenteditable="true">
+      This is a computer-generated GST tax invoice. Subject to Mahabubabad Jurisdiction.
+    </div>
+
+    <div class="invoice-bottom-strip"></div>
+  </div>
+
+</article>
+
+<script>
+const SUPABASE_URL = "https://gzqevoudbwttcdeglish.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ySvuOYNcs37aTcyYjJW76Q_cWF5x0qN";
+const TABLE_NAME = "rudhra_solar_bookings";
+const COMPANY_SESSION_KEY = "quotation_selected_gstin_v2";
+const CONSUMER_SESSION_KEY = "quotation_selected_consumer_v2";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+let activeConsumerMobile = "";
+
+const BASE_CAPACITY_KW = 3;
+const PRICING_BY_KW = {
+  3: { amt1: 150000, amt2: 57204, cgst25: 3750, sgst25: 3750, cgst9: 5148, sgst9: 5148 },
+  5: { amt1: 250000, amt2: 95340, cgst25: 6250, sgst25: 6250, cgst9: 8580, sgst9: 8580 }
+};
+
+function safeText(id, value) {
+  const el = $(id);
+  if (el) el.textContent = value ?? "";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function parseAmount(text) {
+  const cleaned = String(text || "").replace(/[^0-9.-]/g, "");
+  return parseFloat(cleaned) || 0;
+}
+
+function formatINR(num, withSymbol = true) {
+  const formatted = Number(num || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  return withSymbol ? `₹ ${formatted}` : formatted;
+}
+
+function parseCapacityToKw(rawCapacity) {
+  const str = String(rawCapacity || "").trim().toLowerCase();
+  if (!str) return null;
+
+  const match = str.match(/([\d.]+)\s*(mw|kw|k|w)?/);
+  if (!match) return null;
+
+  const value = parseFloat(match[1]);
+  if (Number.isNaN(value) || value <= 0) return null;
+
+  const unit = match[2] || "kw";
+  if (unit === "mw") return value * 1000;
+  if (unit === "w") return value >= 1000 ? value / 1000 : value;
+  return value;
+}
+
+function isZeroGstCapacity(rawCapacity) {
+  const str = String(rawCapacity || "").trim().toLowerCase();
+  if (!str) return false;
+
+  if (/^(5(\.0+)?\s*(k|kw|w)?|5000(\.0+)?\s*(k|kw|w)?)$/.test(str)) {
+    return true;
+  }
+
+  const kw = parseCapacityToKw(str);
+  return kw === 5 || kw === 5000;
+}
+
+function applyCapacityPricing(rawCapacity) {
+  const kw = parseCapacityToKw(rawCapacity);
+  if (!kw) return;
+
+  if (isZeroGstCapacity(rawCapacity)) {
+    const ratio = kw === 5000 ? 5000 / BASE_CAPACITY_KW : 5 / BASE_CAPACITY_KW;
+    const amt1 = Math.round(150000 * ratio);
+    const amt2 = Math.round(57204 * ratio);
+
+    safeText("outAmount1", formatINR(amt1, false));
+    safeText("outAmount2", formatINR(amt2, false));
+    safeText("outCgst25", "₹ 0000");
+    safeText("outSgst25", "₹ 0000");
+    safeText("outCgst9", "₹ 0000");
+    safeText("outSgst9", "₹ 0000");
+
+    recalcTotals();
+    return;
+  }
+
+  const slab = PRICING_BY_KW[kw];
+  const ratio = kw / BASE_CAPACITY_KW;
+  const prices = slab || {
+    amt1: Math.round(150000 * ratio),
+    amt2: Math.round(57204 * ratio),
+    cgst25: Math.round(3750 * ratio),
+    sgst25: Math.round(3750 * ratio),
+    cgst9: Math.round(5148 * ratio),
+    sgst9: Math.round(5148 * ratio)
+  };
+
+  safeText("outAmount1", formatINR(prices.amt1, false));
+  safeText("outAmount2", formatINR(prices.amt2, false));
+  safeText("outCgst25", formatINR(prices.cgst25, true));
+  safeText("outSgst25", formatINR(prices.sgst25, true));
+  safeText("outCgst9", formatINR(prices.cgst9, true));
+  safeText("outSgst9", formatINR(prices.sgst9, true));
+
+  recalcTotals();
+}
+
+function recalcTotals() {
+  const amt1 = parseAmount($("outAmount1").textContent);
+  const amt2 = parseAmount($("outAmount2").textContent);
+  const subTotal = amt1 + amt2;
+
+  const cgst25 = parseAmount($("outCgst25").textContent);
+  const sgst25 = parseAmount($("outSgst25").textContent);
+  const cgst9 = parseAmount($("outCgst9").textContent);
+  const sgst9 = parseAmount($("outSgst9").textContent);
+
+  const grandTotal = subTotal + cgst25 + sgst25 + cgst9 + sgst9;
+
+  safeText("outSubTotal", formatINR(subTotal, true));
+  safeText("outGrand", formatINR(grandTotal, true));
+}
+
+function showStatus(message) {
+  safeText("dbStatus", message);
+}
+
+/* =========================================
+   SYNC COMPANY & BANK DETAILS FROM DASHBOARD
+========================================= */
+function applyDashboardCompany(c) {
+  if (!c || !c.gstin) return;
+
+  const compName = (c.company_name || "SRI RUDHRA SOLAR SOLUTIONS").toUpperCase();
+  const gstin = (c.gstin || "").toUpperCase();
+  const stateCode = gstin.slice(0, 2) || "36";
+
+  safeText("invCompanyName", compName);
+  safeText("footerCompanyName", compName);
+  safeText("invGstin", gstin);
+
+  if (stateCode === "36") {
+    safeText("invStateBar", "TELANGANA (CODE: 36)");
+  } else if (stateCode === "37") {
+    safeText("invStateBar", "ANDHRA PRADESH (CODE: 37)");
+  } else {
+    safeText("invStateBar", `STATE CODE: ${stateCode}`);
+  }
+
+  if (c.address) {
+    safeText("invCompanyAddress", c.address.trim());
+  }
+
+  if (c.mobile_no) {
+    safeText("invPhoneBar", c.mobile_no.trim());
+  }
+
+  safeText("bankAccountName", (c.bank_account_name || c.account_name || compName).toUpperCase());
+  if (c.bank_account_no || c.account_no) {
+    safeText("bankAccountNo", (c.bank_account_no || c.account_no).trim());
+  }
+  if (c.bank_ifsc || c.ifsc_code) {
+    safeText("bankIfscCode", (c.bank_ifsc || c.ifsc_code).toUpperCase().trim());
+  }
+  if (c.bank_name) {
+    safeText("bankName", c.bank_name.trim());
+  }
+  if (c.vendor_reg_no || c.reg_no) {
+    safeText("vendorRegNo", (c.vendor_reg_no || c.reg_no).toUpperCase().trim());
+  }
+
+  if (c.logo_data_url) {
+    $("invoiceLogo").src = c.logo_data_url;
+  }
+
+  if (c.seal_data_url) {
+    $("signatureOutput").src = c.seal_data_url;
+    $("signatureOutput").style.display = "block";
+  }
+
+  const prefix = compName.split(/\s+/).map(w => w[0]).join("").slice(0, 4) || "INV";
+  const today = new Date();
+  const datePart = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
+  safeText("outInvoice", `${prefix}-${datePart}`);
+
+  showStatus(`Active Company & Bank Synced: ${compName} (${gstin}) • Click any field to edit`);
+}
+
+function populateInvoiceFromBooking(c) {
+  if (!c) return;
+  safeText("outCustomer", c.full_name || "");
+  safeText("outHouse", c.house_no || "");
+  safeText("outVillage", c.village || "");
+  safeText("outMandal", c.mandal || "");
+  safeText("outDistrict", c.district || "");
+  safeText("outState", c.state || "Telangana");
+  safeText("outPin", c.pincode || "");
+  safeText("outMobile", c.mobile_no || "");
+  safeText("outEmail", c.email_id || "");
+  safeText("outCapacity", c.capacity || "");
+  safeText("outAgent", c.agent_name || "");
+
+  const capLine = c.capacity ? `\nSOLAR SYSTEM CAPACITY: ${c.capacity}` : "";
+  $("outItem1").innerHTML = escapeHTML(`ADANI SOLAR PV MODULES\nPOLYCAB SOLAR INVERTER${capLine}`).replace(/\n/g, "<br>");
+
+  applyCapacityPricing(c.capacity);
+
+  if (c.mobile_no) {
+    activeConsumerMobile = String(c.mobile_no).replace(/\D/g, "").slice(-10);
+    safeText("selectedConsumerBadge", `CONSUMER MOBILE: ${activeConsumerMobile}`);
+  }
+}
+
+function resolveConsumerMobile() {
+  const urlMobile = new URLSearchParams(window.location.search).get("mobile_no");
+  if (urlMobile) {
+    return String(urlMobile).replace(/\D/g, "").slice(-10);
+  }
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+    if (stored && stored.mobile_no) {
+      return String(stored.mobile_no).replace(/\D/g, "").slice(-10);
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function loadConsumerBooking(overrideMobile = "") {
+  const digits = String(overrideMobile || activeConsumerMobile || resolveConsumerMobile() || "")
+    .replace(/\D/g, "")
+    .slice(-10);
+
+  if (!digits) {
+    safeText("selectedConsumerBadge", "CONSUMER MOBILE: NONE SELECTED");
+    showStatus("No consumer mobile selected in top bar. Enter a consumer mobile number on the dashboard top bar.");
+    return;
+  }
+
+  activeConsumerMobile = digits;
+  safeText("selectedConsumerBadge", `CONSUMER MOBILE: ${digits}`);
+
+  const btn = $("fetchBtn");
+  btn.disabled = true;
+  btn.textContent = "LOADING...";
+  showStatus(`Fetching booking for consumer mobile ${digits}...`);
+
+  try {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(CONSUMER_SESSION_KEY) || "null");
+      if (stored && String(stored.mobile_no || "").replace(/\D/g, "").slice(-10) === digits) {
+        populateInvoiceFromBooking(stored);
+      }
+    } catch (_) {}
+
+    const { data, error } = await db
+      .from(TABLE_NAME)
+      .select("id, created_at, capacity, agent_name, full_name, mobile_no, email_id, house_no, village, mandal, pincode, district, state")
+      .ilike("mobile_no", `%${digits}%`)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      showStatus(`No booking found for consumer mobile: ${digits}`);
+      return;
+    }
+
+    const booking = data[0];
+    populateInvoiceFromBooking(booking);
+    showStatus(`Loaded: ${booking.full_name} (${booking.mobile_no}) • Click any field on the invoice to edit`);
+  } catch (error) {
+    console.error("Booking fetch error:", error);
+    showStatus("Database error: " + (error.message || "Unable to fetch booking."));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "RELOAD CONSUMER";
+  }
+}
+
+window.addEventListener("message", e => {
+  if (!e.data || typeof e.data !== "object") return;
+  if (e.data.type === "QUOTATION_COMPANY_PROFILE") {
+    applyDashboardCompany(e.data.company);
+  }
+  if (e.data.type === "QUOTATION_CONSUMER_PROFILE") {
+    if (e.data.consumer) {
+      populateInvoiceFromBooking(e.data.consumer);
+    }
+    const mobile = e.data.mobile_no || (e.data.consumer && e.data.consumer.mobile_no);
+    if (mobile) {
+      loadConsumerBooking(mobile);
+    }
+  }
+});
+
+function clearCustomerFields() {
+  activeConsumerMobile = "";
+  safeText("selectedConsumerBadge", "CONSUMER MOBILE: CLEARED");
+  [
+    "outCustomer", "outHouse", "outVillage", "outMandal",
+    "outDistrict", "outPin", "outMobile", "outEmail",
+    "outCapacity", "outAgent"
+  ].forEach(id => safeText(id, ""));
+  safeText("outState", "Telangana");
+  showStatus("Customer fields cleared • Company & Bank details retained");
+}
+
+async function initialize() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+
+  safeText("outDate", `${dd}-${mm}-${yyyy}`);
+  safeText("outInvoice", `SRSS-${yyyy}${mm}${dd}`);
+  recalcTotals();
+
+  const savedGstin = sessionStorage.getItem(COMPANY_SESSION_KEY);
+  if (savedGstin) {
+    const { data, error } = await db.rpc("get_quotation_company_by_gstin", { p_gstin: savedGstin });
+    if (!error && data && data.gstin) {
+      applyDashboardCompany(data);
+    }
+  }
+
+  await loadConsumerBooking();
+}
+
+initialize();
+</script>
+
+<script>
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", function (e) {
+  if (
+    e.key === "F12" ||
+    (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && e.key.toUpperCase() === "U")
+  ) {
+    e.preventDefault();
+  }
+});
+</script>
+
+</body>
+</html>
