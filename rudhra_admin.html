@@ -453,6 +453,18 @@
                                 <option value="Rejected">Rejected</option>
                             </select>
                         </div>
+                        <div class="form-group">
+                            <label>Inverter Serial Number</label>
+                            <input type="text" id="edit_inverter_serial_number" placeholder="e.g. INV-SN-123456">
+                        </div>
+                        <div class="form-group">
+                            <label>Panel Numbers</label>
+                            <input type="text" id="edit_panel_numbers" placeholder="Comma-separated serial numbers">
+                        </div>
+                        <div class="form-group">
+                            <label>GPS Coordinates</label>
+                            <input type="text" id="edit_gps_coordinates" placeholder="e.g. 17.5966, 79.9985">
+                        </div>
                     </div>
 
                     <!-- View Individual Uploaded Files -->
@@ -619,6 +631,9 @@
             document.getElementById('edit_ifsc_code').value = record.ifsc_code || '';
             document.getElementById('edit_pan_no').value = record.pan_no || '';
             document.getElementById('edit_status').value = record.status || 'Pending';
+            document.getElementById('edit_inverter_serial_number').value = record.inverter_serial_number || '';
+            document.getElementById('edit_panel_numbers').value = record.panel_numbers || '';
+            document.getElementById('edit_gps_coordinates').value = record.gps_coordinates || '';
 
             refreshDocLinks(record);
             renderDocumentManager(record);
@@ -769,7 +784,10 @@
                 bank_ac_no: document.getElementById('edit_bank_ac_no').value,
                 ifsc_code: document.getElementById('edit_ifsc_code').value.toUpperCase(),
                 pan_no: document.getElementById('edit_pan_no').value.toUpperCase(),
-                status: document.getElementById('edit_status').value
+                status: document.getElementById('edit_status').value,
+                inverter_serial_number: document.getElementById('edit_inverter_serial_number').value.trim(),
+                panel_numbers: document.getElementById('edit_panel_numbers').value.trim(),
+                gps_coordinates: document.getElementById('edit_gps_coordinates').value.trim()
             };
 
             const { error } = await supabaseClient
@@ -944,6 +962,9 @@
             drawRow('Email ID', record.email_id, false);
             drawRow('Required Plant Capacity', record.capacity, true);
             drawRow('Electricity Consumer No.', record.electricity_consumer_no, false);
+            drawRow('Inverter Serial Number', record.inverter_serial_number, true);
+            drawRow('Panel Numbers', record.panel_numbers, false);
+            drawRow('GPS Coordinates', record.gps_coordinates, true);
 
             y += 4;
 
