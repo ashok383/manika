@@ -175,23 +175,19 @@
     -webkit-filter: grayscale(100%);
   }
 
-  /* Vertical column stacked BOTTOM to TOP, locked to small photo height (31px) */
+  /* Rotated sideways text reading BOTTOM to TOP, locked to small photo height (31px) */
   .vertical-epic {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
     display: flex;
-    flex-direction: column-reverse;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     height: 31px;
     line-height: 1;
     padding: 0;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
-  }
-  .vertical-epic span {
-    display: block;
-    line-height: 1;
-    font-size: 1em;
   }
 
   /* Native Print Styles: preserves exact Telugu shaping & A4 layout */
@@ -203,8 +199,10 @@
     html, body {
       width: 210mm;
       height: 297mm;
+      margin: 0 !important;
+      padding: 0 !important;
       background: #ffffff !important;
-      overflow: visible !important;
+      overflow: hidden !important;
     }
     .topbar, .tip-strip {
       display: none !important;
@@ -221,8 +219,8 @@
       height: 297mm !important;
       box-shadow: none !important;
       margin: 0 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     .overlay-item {
       border: none !important;
@@ -273,7 +271,7 @@
 </div>
 
 <div class="tip-strip">
-  <strong>Direct Edit Mode:</strong> Click any text directly on the card below to edit. Use <strong>Print PDF</strong> for cleanest Telugu spelling/shaping (Save as PDF in print dialog).
+  <strong>Direct Edit Mode:</strong> Click any text directly on the card below to edit. Editing any EPIC number updates all 4 copies automatically. Use <strong>Print PDF</strong> for cleanest Telugu spelling/shaping (Save as PDF, enable Background graphics).
 </div>
 
 <!-- A4 PREVIEW (DIRECTLY EDITABLE) -->
@@ -289,8 +287,8 @@
       <img id="smallPhotoPreview" src="" alt="" style="display:none;">
     </div>
 
-    <!-- Vertical EPIC Number (Locked to exact 31px height & top: 173px of small photo) -->
-    <div id="ov-epic-vertical" class="overlay-item vertical-epic epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Vertical Right of Small Photo)" style="left: 345px; top: 173px; height: 31px; font-size: 3.1px; font-weight: 700; z-index: 11;">SJJ1286152</div>
+    <!-- Vertical EPIC Number (Rotated bottom-to-top sideways, locked to 31px height & top: 173px of small photo) -->
+    <div id="ov-epic-vertical" class="overlay-item vertical-epic epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Vertical Right of Small Photo)" style="left: 345px; top: 173px; height: 31px; font-size: 4.5px; font-weight: 700; z-index: 11;">SJJ1286152</div>
 
     <!-- EPIC Numbers (Front & Back) -->
     <div id="ov-epic-front" class="overlay-item epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Front)" style="left: 56px; top: 179px; font-size: 11px; font-weight: 700; z-index: 11;">SJJ1286152</div>
@@ -312,8 +310,8 @@ Address: 12-80, GUMPELLAGUDEM, MULKANOOR, MAHABUBABAD, TELANGANA- 507210</div>
 Electoral Registration Officer, 111 - Yellandu (ST)</div>
     <div id="ov-cardDate" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Download Date (Back)" style="left: 555px; top: 278px; font-size: 8.5px; font-weight: 700; z-index: 13;">Download Date: 08-12-2026</div>
 
-    <!-- Bottom Details -->
-    <div id="ov-bottomDetails" class="overlay-item" contenteditable="true" spellcheck="false" data-label="EPIC / Serial / Constituency" style="left: 250px; top: 416px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;">ఓటరు ఫోటోగుర్తింపు కార్డు నెంబరు / Epic no. : SJJ1286152
+    <!-- Bottom Details (EPIC No wrapped in synced span) -->
+    <div id="ov-bottomDetails" class="overlay-item" contenteditable="true" spellcheck="false" data-label="EPIC / Serial / Constituency" style="left: 250px; top: 416px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;">ఓటరు ఫోటోగుర్తింపు కార్డు నెంబరు / Epic no. : <span id="ov-epic-bottom" class="epic-sync">SJJ1286152</span>
 క్రమ సంఖ్య / Serial No. : 1035
 శాసన సభ నియోజక వర్గం నెంబరు మరియు పేరు : 111-ఇల్లందు
 Assembly Constituency No. and Name : 111-Yellandu</div>
@@ -344,11 +342,7 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</div>
   }
 
   function renderVerticalEpic(el, text) {
-    const clean = text.replace(/\s+/g, '');
-    el.innerHTML = clean
-      .split('')
-      .map(ch => `<span>${ch}</span>`)
-      .join('');
+    el.textContent = text.replace(/\s+/g, '').trim();
   }
 
   function convertToGrayscale(dataUrl, callback) {
@@ -424,20 +418,35 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</div>
   const verticalEpicEl = document.getElementById('ov-epic-vertical');
   renderVerticalEpic(verticalEpicEl, verticalEpicEl.innerText);
 
+  // 4-way EPIC number sync
   const epicEls = document.querySelectorAll('.epic-sync');
+
+  function syncAllEpic(val, sourceEl = null) {
+    const cleanVal = val.replace(/\s+/g, '').trim();
+    epicEls.forEach(other => {
+      if (other !== sourceEl) {
+        if (other.id === 'ov-epic-vertical') {
+          renderVerticalEpic(other, cleanVal);
+        } else {
+          other.textContent = cleanVal;
+        }
+      }
+    });
+  }
+
   epicEls.forEach(el => {
     el.addEventListener('input', () => {
-      const val = el.innerText.replace(/\s+/g, '').trim();
-      epicEls.forEach(other => {
-        if (other !== el) {
-          if (other.id === 'ov-epic-vertical') {
-            renderVerticalEpic(other, val);
-          } else {
-            other.textContent = val;
-          }
-        }
-      });
+      syncAllEpic(el.innerText, el);
     });
+  });
+
+  // Also sync if user edits the EPIC number inside the bottom details block
+  const bottomDetailsEl = document.getElementById('ov-bottomDetails');
+  bottomDetailsEl.addEventListener('input', () => {
+    const bottomEpicSpan = document.getElementById('ov-epic-bottom');
+    if (bottomEpicSpan) {
+      syncAllEpic(bottomEpicSpan.innerText, bottomEpicSpan);
+    }
   });
 
   function setActiveElement(el) {
