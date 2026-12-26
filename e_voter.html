@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>e-EPIC Template Filler & X/Y/Z Positioner</title>
+<title>e-EPIC Direct Editor & X/Y/Z Positioner</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -13,148 +13,114 @@
     background: #12161f;
     color: #e2e8f0;
     display: flex;
+    flex-direction: column;
     height: 100vh;
     overflow: hidden;
   }
 
-  /* Left Control Panel */
-  .sidebar {
-    width: 420px;
+  /* Top Control Bar */
+  .topbar {
     background: #1e2433;
-    border-right: 1px solid #2d3748;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-  }
-  .sidebar-header {
-    padding: 14px 16px;
-    background: #171c28;
     border-bottom: 1px solid #2d3748;
+    padding: 10px 18px;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
   }
-  .sidebar-header h2 { font-size: 16px; color: #38bdf8; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand h2 { font-size: 15px; color: #38bdf8; white-space: nowrap; }
   .template-badge {
     font-size: 11px;
     background: #0f172a;
     color: #38bdf8;
     border: 1px solid #334155;
-    padding: 4px 8px;
+    padding: 3px 7px;
     border-radius: 4px;
   }
-  .scroll-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 16px;
-  }
 
-  /* X, Y, Z Axis Box */
-  .xyz-panel {
-    background: #0f172a;
-    border: 1px solid #38bdf8;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 16px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .xyz-panel h3 {
-    font-size: 13px;
-    color: #38bdf8;
-    margin-bottom: 8px;
+  /* Inline X, Y, Z Controls */
+  .control-group {
     display: flex;
-    justify-content: space-between;
-  }
-  .xyz-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
     gap: 8px;
-    margin-top: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 6px 10px;
   }
-  .xyz-box label {
-    display: block;
+  .control-group label {
     font-size: 11px;
     color: #94a3b8;
-    margin-bottom: 2px;
+    white-space: nowrap;
   }
-  .xyz-box input {
-    width: 100%;
-    padding: 5px;
+  .control-group select,
+  .control-group input[type="number"],
+  .control-group input[type="file"] {
     background: #1e293b;
     border: 1px solid #475569;
     color: #fff;
     border-radius: 4px;
     font-size: 12px;
-  }
-
-  /* Form Groups */
-  .section-title {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #94a3b8;
-    margin: 14px 0 8px;
-    border-bottom: 1px solid #2d3748;
-    padding-bottom: 4px;
-  }
-  .form-group { margin-bottom: 10px; }
-  .form-group label {
-    display: block;
-    font-size: 12px;
-    margin-bottom: 4px;
-    color: #cbd5e1;
-  }
-  .form-group input, .form-group textarea, .form-group select {
-    width: 100%;
-    padding: 8px 10px;
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 5px;
-    color: #f8fafc;
-    font-size: 13px;
+    padding: 4px 6px;
     font-family: inherit;
   }
-  .form-group input:focus, .form-group textarea:focus {
-    outline: none;
-    border-color: #38bdf8;
-  }
+  .control-group select { max-width: 190px; }
+  .control-group input[type="number"] { width: 58px; }
+  .control-group input[type="file"] { max-width: 195px; padding: 3px 6px; }
 
   /* Action Buttons */
   .actions {
-    padding: 12px 16px;
-    background: #171c28;
-    border-top: 1px solid #2d3748;
     display: flex;
-    gap: 10px;
+    gap: 8px;
+    margin-left: auto;
   }
   .btn {
-    flex: 1;
-    padding: 10px;
+    padding: 7px 14px;
     border: none;
     border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
+    white-space: nowrap;
+    font-family: inherit;
   }
   .btn-primary { background: #0284c7; color: #fff; }
   .btn-primary:hover { background: #0369a1; }
+  .btn-print { background: #0d9488; color: #fff; }
+  .btn-print:hover { background: #0f766e; }
   .btn-secondary { background: #334155; color: #fff; }
   .btn-secondary:hover { background: #475569; }
 
-  /* Right Preview Workspace */
+  /* Subtle tip strip */
+  .tip-strip {
+    background: #171c28;
+    border-bottom: 1px solid #2d3748;
+    padding: 5px 18px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tip-strip strong { color: #38bdf8; }
+
+  /* Bottom A4 Preview Workspace */
   .workspace {
     flex: 1;
     overflow: auto;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 24px;
+    padding: 20px;
     background: #0b0e14;
   }
 
-  /* Exact A4 Canvas (794px x 1123px at 96 DPI) with Fixed Template */
+  /* Exact A4 Canvas (794px x 1123px at 96 DPI) */
   #a4-sheet {
     width: 794px;
     height: 1123px;
@@ -165,23 +131,33 @@
     position: relative;
     box-shadow: 0 10px 35px rgba(0,0,0,0.6);
     color: #000000;
+    font-family: 'Noto Sans Telugu', 'Roboto', sans-serif;
     overflow: hidden;
     flex-shrink: 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Draggable & Positionable Overlay Elements */
+  /* Directly Editable & Draggable Overlay Elements */
   .overlay-item {
     position: absolute;
     cursor: move;
-    user-select: none;
     line-height: 1.25;
     white-space: pre-wrap;
     border: 1px dashed transparent;
     padding: 1px 2px;
+    outline: none;
+    font-family: 'Noto Sans Telugu', 'Roboto', sans-serif;
   }
-  .overlay-item:hover, .overlay-item.active-item {
+  .overlay-item[contenteditable="true"] { cursor: text; }
+  .overlay-item:hover, .overlay-item.active-item, .overlay-item:focus {
     border: 1px dashed #0284c7;
     background: rgba(2, 132, 199, 0.08);
+  }
+  .printing {
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .printing .overlay-item {
     border: none !important;
@@ -192,140 +168,115 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    pointer-events: none;
   }
   #smallPhotoPreview {
     filter: grayscale(100%);
     -webkit-filter: grayscale(100%);
   }
+
+  /* Vertical column stacked BOTTOM to TOP, locked to small photo height (31px) */
   .vertical-epic {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    white-space: nowrap;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: space-between;
+    height: 31px;
     line-height: 1;
     padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     text-align: center;
-    letter-spacing: -0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .vertical-epic span {
+    display: block;
+    line-height: 1;
+    font-size: 1em;
+  }
+
+  /* Native Print Styles: preserves exact Telugu shaping & A4 layout */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  @media print {
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff !important;
+      overflow: visible !important;
+    }
+    .topbar, .tip-strip {
+      display: none !important;
+    }
+    .workspace {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+      overflow: visible !important;
+      display: block !important;
+    }
+    #a4-sheet {
+      width: 210mm !important;
+      height: 297mm !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .overlay-item {
+      border: none !important;
+      background: transparent !important;
+    }
   }
 </style>
 </head>
 <body>
 
-<!-- LEFT SIDEBAR -->
-<div class="sidebar">
-  <div class="sidebar-header">
-    <h2>🪪 Card Details & Axis Editor</h2>
-    <span class="template-badge">📄 evote.jpeg</span>
+<!-- TOP CONTROL BAR -->
+<div class="topbar">
+  <div class="brand">
+    <h2>🪪 e-EPIC Editor</h2>
+    <span class="template-badge">evote.jpeg</span>
   </div>
 
-  <div class="scroll-area">
-    <!-- X, Y, Z Axis Controller -->
-    <div class="xyz-panel">
-      <h3>
-        <span>🎯 X / Y / Z Axis Adjuster</span>
-        <span style="font-size:11px; color:#94a3b8;">Click any item on card</span>
-      </h3>
-      <select id="activeFieldSelect" style="width:100%; padding:6px; background:#1e293b; color:#fff; border:1px solid #475569; border-radius:4px; font-size:12px;">
-      </select>
-      <div class="xyz-grid">
-        <div class="xyz-box">
-          <label>X Axis (px)</label>
-          <input type="number" id="axisX" step="1">
-        </div>
-        <div class="xyz-box">
-          <label>Y Axis (px)</label>
-          <input type="number" id="axisY" step="1">
-        </div>
-        <div class="xyz-box">
-          <label>Z Size/Scale</label>
-          <input type="number" id="axisZ" step="0.5">
-        </div>
-        <div class="xyz-box">
-          <label>Z-Index (Layer)</label>
-          <input type="number" id="axisZIndex" step="1">
-        </div>
-      </div>
-    </div>
+  <!-- Field & X/Y/Z Controls -->
+  <div class="control-group">
+    <label for="activeFieldSelect">Item:</label>
+    <select id="activeFieldSelect"></select>
 
-    <div class="section-title">1. Photo & EPIC Number</div>
-    <div class="form-group">
-      <label>Passport Photo (Main: Color | Small: Black & White)</label>
-      <input type="file" id="photoInput" accept="image/*">
-    </div>
-    <div class="form-group">
-      <label>EPIC / SJJ Number</label>
-      <input type="text" data-target="epic" value="SJJ1286152">
-    </div>
+    <label for="axisX">X</label>
+    <input type="number" id="axisX" step="1">
 
-    <div class="section-title">2. Front Card Personal Details</div>
-    <div class="form-group">
-      <label>పేరు / Name (Telugu & English)</label>
-      <textarea rows="2" data-target="name">పేరు: సైదులు పిట్టల
-Name: Saidulu Pittala</textarea>
-    </div>
-    <div class="form-group">
-      <label>ఇతరులు / Relation Name (Telugu & English)</label>
-      <textarea rows="2" data-target="relation">ఇతరులు: అశోక్ గుగులోత్
-Other: Ashok Guguloth</textarea>
-    </div>
-    <div class="form-group">
-      <label>లింగం / Gender</label>
-      <input type="text" data-target="gender" value="లింగం / Gender : పురుషుడు / Male">
-    </div>
-    <div class="form-group">
-      <label>పుట్టిన తేదీ / Date of Birth / Age</label>
-      <textarea rows="2" data-target="dob">పుట్టిన తేదీ / వయసు :
-Date of Birth / Age : 24-05-1996</textarea>
-    </div>
+    <label for="axisY">Y</label>
+    <input type="number" id="axisY" step="1">
 
-    <div class="section-title">3. Back Card Details (Right Side)</div>
-    <div class="form-group">
-      <label>చిరునామా / Address (Telugu & English)</label>
-      <textarea rows="4" data-target="address">చిరునామా: 12-80, గూంపెల్లాగూడెం, ముల్కనూర్, మహబూబాబాద్, తెలంగాణ- 507210
-Address: 12-80, GUMPELLAGUDEM, MULKANOOR, MAHABUBABAD, TELANGANA- 507210</textarea>
-    </div>
-    <div class="form-group">
-      <label>Electoral Registration Officer</label>
-      <textarea rows="3" data-target="ero">ఓటర్ల నమోదు అధికారి, 111 - ఇల్లందు (పి.తె)
-Electoral Registration Officer, 111 - Yellandu (ST)</textarea>
-    </div>
-    <div class="form-group">
-      <label>Card Download Date</label>
-      <input type="text" data-target="cardDate" value="Download Date: 08-12-2026">
-    </div>
+    <label for="axisZ">Size</label>
+    <input type="number" id="axisZ" step="0.5">
 
-    <div class="section-title">4. Bottom Section Details</div>
-    <div class="form-group">
-      <label>Bottom EPIC No., Serial No. & Constituency</label>
-      <textarea rows="5" data-target="bottomDetails">ఓటరు ఫోటోగుర్తింపు కార్డు నెంబరు / Epic no. : SJJ1286152
-క్రమ సంఖ్య / Serial No. : 1035
-శాసన సభ నియోజక వర్గం నెంబరు మరియు పేరు : 111-ఇల్లందు
-Assembly Constituency No. and Name : 111-Yellandu</textarea>
-    </div>
-    <div class="form-group">
-      <label>Part No. & Polling Station Address</label>
-      <textarea rows="4" data-target="pollingDetails">భాగం సంఖ్య మరియు పేరు : 184-ముల్కనూర్
-Part No. and Name : 184-Mulakanoor
-పోలింగ్ స్టేషన్ చిరునామా : జిల్లా పరిషత్ సెకండరీ పాఠశాల, ముల్కనూర్
-Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
-    </div>
-    <div class="form-group">
-      <label>Bottom Download Date, Poll Date & Timings</label>
-      <textarea rows="4" data-target="pollTimings">Download Date: 08-12-2026
-ఎన్నికల తేది / Poll Date : N.A
-పోలింగ్ సమయం / Timings : N.A</textarea>
-    </div>
+    <label for="axisZIndex">Layer</label>
+    <input type="number" id="axisZIndex" step="1">
   </div>
 
+  <!-- Photo Upload -->
+  <div class="control-group">
+    <label for="photoInput">Photo:</label>
+    <input type="file" id="photoInput" accept="image/*">
+  </div>
+
+  <!-- Actions -->
   <div class="actions">
     <button class="btn btn-secondary" onclick="resetPositions()">↺ Reset Axis</button>
+    <button class="btn btn-print" onclick="printPDF()">🖨 Print PDF</button>
     <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
   </div>
 </div>
 
-<!-- RIGHT A4 PREVIEW -->
+<div class="tip-strip">
+  <strong>Direct Edit Mode:</strong> Click any text directly on the card below to edit. Use <strong>Print PDF</strong> for cleanest Telugu spelling/shaping (Save as PDF in print dialog).
+</div>
+
+<!-- A4 PREVIEW (DIRECTLY EDITABLE) -->
 <div class="workspace">
   <div id="a4-sheet">
     <!-- Main Photo Box -->
@@ -333,33 +284,46 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
       <img id="photoPreview" src="" alt="" style="display:none;">
     </div>
 
-    <!-- Small Photo Box (Top-Right Blank Slot on Front Card - Black & White) -->
+    <!-- Small Photo Box (Black & White) -->
     <div id="ov-small-photo" class="overlay-item photo-box" data-label="Small Photo Box (B&W)" style="left: 318px; top: 173px; width: 25px; height: 31px; z-index: 10;">
       <img id="smallPhotoPreview" src="" alt="" style="display:none;">
     </div>
 
-    <!-- Vertical SJJ Number Beside Right of Small Photo (Matched to 31px height) -->
-    <div id="ov-epic-vertical" class="overlay-item vertical-epic" data-label="EPIC No (Vertical Right of Small Photo)" style="left: 345px; top: 173px; height: 31px; font-size: 5.5px; font-weight: 700; z-index: 11;"></div>
+    <!-- Vertical EPIC Number (Locked to exact 31px height & top: 173px of small photo) -->
+    <div id="ov-epic-vertical" class="overlay-item vertical-epic epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Vertical Right of Small Photo)" style="left: 345px; top: 173px; height: 31px; font-size: 3.1px; font-weight: 700; z-index: 11;">SJJ1286152</div>
 
-    <!-- EPIC Numbers (Front, Back) -->
-    <div id="ov-epic-front" class="overlay-item" data-label="EPIC No (Front)" style="left: 56px; top: 179px; font-size: 11px; font-weight: 700; z-index: 11;"></div>
-    <div id="ov-epic-back" class="overlay-item" data-label="EPIC No (Back QR)" style="left: 463px; top: 287px; font-size: 10px; font-weight: 700; z-index: 11;"></div>
+    <!-- EPIC Numbers (Front & Back) -->
+    <div id="ov-epic-front" class="overlay-item epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Front)" style="left: 56px; top: 179px; font-size: 11px; font-weight: 700; z-index: 11;">SJJ1286152</div>
+    <div id="ov-epic-back" class="overlay-item epic-sync" contenteditable="true" spellcheck="false" data-label="EPIC No (Back QR)" style="left: 463px; top: 287px; font-size: 10px; font-weight: 700; z-index: 11;">SJJ1286152</div>
 
     <!-- Front Details -->
-    <div id="ov-name" class="overlay-item" data-label="Name (Front)" style="left: 141px; top: 197px; font-size: 9.5px; font-weight: 600; z-index: 12;"></div>
-    <div id="ov-relation" class="overlay-item" data-label="Relation Name (Front)" style="left: 141px; top: 223px; font-size: 9.5px; font-weight: 600; z-index: 12;"></div>
-    <div id="ov-gender" class="overlay-item" data-label="Gender (Front)" style="left: 141px; top: 250px; font-size: 9px; font-weight: 600; z-index: 12;"></div>
-    <div id="ov-dob" class="overlay-item" data-label="DOB / Age (Front)" style="left: 141px; top: 265px; font-size: 9px; font-weight: 600; z-index: 12;"></div>
+    <div id="ov-name" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Name (Front)" style="left: 141px; top: 197px; font-size: 9.5px; font-weight: 600; z-index: 12;">పేరు: సైదులు పిట్టల
+Name: Saidulu Pittala</div>
+    <div id="ov-relation" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Relation Name (Front)" style="left: 141px; top: 223px; font-size: 9.5px; font-weight: 600; z-index: 12;">తండ్రి పేరు: రామయ్య
+Father's Name: Ramaiah</div>
+    <div id="ov-gender" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Gender (Front)" style="left: 141px; top: 250px; font-size: 9px; font-weight: 600; z-index: 12;">లింగం / Gender : పురుషుడు / Male</div>
+    <div id="ov-dob" class="overlay-item" contenteditable="true" spellcheck="false" data-label="DOB / Age (Front)" style="left: 141px; top: 265px; font-size: 9px; font-weight: 600; z-index: 12;">పుట్టిన తేదీ / వయసు :
+Date of Birth / Age : 24-05-1996</div>
 
     <!-- Back Details -->
-    <div id="ov-address" class="overlay-item" data-label="Address (Back)" style="left: 555px; top: 132px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;"></div>
-    <div id="ov-ero" class="overlay-item" data-label="Registration Officer (Back)" style="left: 555px; top: 226px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;"></div>
-    <div id="ov-cardDate" class="overlay-item" data-label="Download Date (Back)" style="left: 555px; top: 278px; font-size: 8.5px; font-weight: 700; z-index: 13;"></div>
+    <div id="ov-address" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Address (Back)" style="left: 555px; top: 132px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;">చిరునామా: 12-80, గూంపెల్లాగూడెం, ముల్కనూర్, మహబూబాబాద్, తెలంగాణ- 507210
+Address: 12-80, GUMPELLAGUDEM, MULKANOOR, MAHABUBABAD, TELANGANA- 507210</div>
+    <div id="ov-ero" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Registration Officer (Back)" style="left: 555px; top: 226px; width: 205px; font-size: 8.5px; font-weight: 600; z-index: 13;">ఓటర్ల నమోదు అధికారి, 111 - ఇల్లందు (పి.తె)
+Electoral Registration Officer, 111 - Yellandu (ST)</div>
+    <div id="ov-cardDate" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Download Date (Back)" style="left: 555px; top: 278px; font-size: 8.5px; font-weight: 700; z-index: 13;">Download Date: 08-12-2026</div>
 
     <!-- Bottom Details -->
-    <div id="ov-bottomDetails" class="overlay-item" data-label="EPIC / Serial / Constituency" style="left: 250px; top: 416px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;"></div>
-    <div id="ov-pollingDetails" class="overlay-item" data-label="Part No & Polling Station" style="left: 250px; top: 515px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;"></div>
-    <div id="ov-pollTimings" class="overlay-item" data-label="Bottom Date & Timings" style="left: 50px; top: 642px; width: 220px; font-size: 10.5px; font-weight: 600; line-height: 1.55; z-index: 14;"></div>
+    <div id="ov-bottomDetails" class="overlay-item" contenteditable="true" spellcheck="false" data-label="EPIC / Serial / Constituency" style="left: 250px; top: 416px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;">ఓటరు ఫోటోగుర్తింపు కార్డు నెంబరు / Epic no. : SJJ1286152
+క్రమ సంఖ్య / Serial No. : 1035
+శాసన సభ నియోజక వర్గం నెంబరు మరియు పేరు : 111-ఇల్లందు
+Assembly Constituency No. and Name : 111-Yellandu</div>
+    <div id="ov-pollingDetails" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Part No & Polling Station" style="left: 250px; top: 515px; width: 510px; font-size: 11px; font-weight: 600; line-height: 1.85; z-index: 14;">భాగం సంఖ్య మరియు పేరు : 184-ముల్కనూర్
+Part No. and Name : 184-Mulakanoor
+పోలింగ్ స్టేషన్ చిరునామా : జిల్లా పరిషత్ సెకండరీ పాఠశాల, ముల్కనూర్
+Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</div>
+    <div id="ov-pollTimings" class="overlay-item" contenteditable="true" spellcheck="false" data-label="Bottom Date & Timings" style="left: 50px; top: 642px; width: 220px; font-size: 10.5px; font-weight: 600; line-height: 1.55; z-index: 14;">Download Date: 08-12-2026
+ఎన్నికల తేది / Poll Date : N.A
+పోలింగ్ సమయం / Timings : N.A</div>
   </div>
 </div>
 
@@ -375,12 +339,18 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
   let activeEl = overlays[0];
   const initialStyles = {};
 
-  // Ensure fixed template evote.jpeg is always loaded
   function loadFixedTemplate() {
     sheet.style.backgroundImage = "url('evote.jpeg')";
   }
 
-  // Convert uploaded image to true grayscale data URL (works in both preview & PDF export)
+  function renderVerticalEpic(el, text) {
+    const clean = text.replace(/\s+/g, '');
+    el.innerHTML = clean
+      .split('')
+      .map(ch => `<span>${ch}</span>`)
+      .join('');
+  }
+
   function convertToGrayscale(dataUrl, callback) {
     const img = new Image();
     img.onload = function() {
@@ -404,7 +374,6 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     img.src = dataUrl;
   }
 
-  // Initialize field selector & store initial coordinates
   overlays.forEach((el, idx) => {
     initialStyles[el.id] = {
       left: el.style.left,
@@ -422,7 +391,52 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
 
     el.addEventListener('mousedown', (e) => {
       setActiveElement(el);
-      startDrag(e, el);
+      if (el.classList.contains('photo-box') || e.shiftKey || e.altKey || e.detail === 1) {
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origLeft = parseInt(el.style.left) || 0;
+        const origTop = parseInt(el.style.top) || 0;
+        let moved = false;
+
+        function onMove(ev) {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+          if (!moved) return;
+
+          const newLeft = origLeft + dx;
+          const newTop = origTop + dy;
+          el.style.left = newLeft + 'px';
+          el.style.top = newTop + 'px';
+          axisX.value = newLeft;
+          axisY.value = newTop;
+        }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      }
+    });
+  });
+
+  const verticalEpicEl = document.getElementById('ov-epic-vertical');
+  renderVerticalEpic(verticalEpicEl, verticalEpicEl.innerText);
+
+  const epicEls = document.querySelectorAll('.epic-sync');
+  epicEls.forEach(el => {
+    el.addEventListener('input', () => {
+      const val = el.innerText.replace(/\s+/g, '').trim();
+      epicEls.forEach(other => {
+        if (other !== el) {
+          if (other.id === 'ov-epic-vertical') {
+            renderVerticalEpic(other, val);
+          } else {
+            other.textContent = val;
+          }
+        }
+      });
     });
   });
 
@@ -448,7 +462,6 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     if (el) setActiveElement(el);
   });
 
-  // Update X, Y, Z from number inputs
   axisX.addEventListener('input', () => { if (activeEl) activeEl.style.left = axisX.value + 'px'; });
   axisY.addEventListener('input', () => { if (activeEl) activeEl.style.top = axisY.value + 'px'; });
   axisZIndex.addEventListener('input', () => { if (activeEl) activeEl.style.zIndex = axisZIndex.value; });
@@ -467,49 +480,6 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     }
   });
 
-  // Dragging support on A4 canvas
-  function startDrag(e, el) {
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const origLeft = parseInt(el.style.left) || 0;
-    const origTop = parseInt(el.style.top) || 0;
-
-    function onMove(ev) {
-      const newLeft = origLeft + (ev.clientX - startX);
-      const newTop = origTop + (ev.clientY - startY);
-      el.style.left = newLeft + 'px';
-      el.style.top = newTop + 'px';
-      axisX.value = newLeft;
-      axisY.value = newTop;
-    }
-    function onUp() {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    }
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-  }
-
-  // Sync function for form inputs -> A4 overlay
-  function syncInputToOverlay(input) {
-    const target = input.dataset.target;
-    if (target === 'epic') {
-      document.getElementById('ov-epic-front').textContent = input.value;
-      document.getElementById('ov-epic-back').textContent = input.value;
-      document.getElementById('ov-epic-vertical').textContent = input.value;
-    } else {
-      const el = document.getElementById('ov-' + target);
-      if (el) el.textContent = input.value;
-    }
-  }
-
-  // Bind form inputs & populate prefilled values immediately on page load
-  document.querySelectorAll('[data-target]').forEach(input => {
-    syncInputToOverlay(input);
-    input.addEventListener('input', () => syncInputToOverlay(input));
-  });
-
-  // Photo input: Main photo stays full color, Small photo converts to Black & White
   document.getElementById('photoInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -528,7 +498,6 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     reader.readAsDataURL(file);
   });
 
-  // Reset Axis Positions
   function resetPositions() {
     overlays.forEach(el => {
       const s = initialStyles[el.id];
@@ -537,22 +506,64 @@ Polling Station Address : Zilla Parishad Secondary School, Mulkanoor</textarea>
     setActiveElement(activeEl);
   }
 
-  // Generate & Download A4 PDF
-  function downloadPDF() {
+  // Native Print PDF: keeps exact Telugu script shaping & A4 proportions
+  function printPDF() {
+    if (document.activeElement) document.activeElement.blur();
+    overlays.forEach(item => item.classList.remove('active-item'));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => window.print());
+    } else {
+      window.print();
+    }
+  }
+
+  async function downloadPDF() {
+    if (document.activeElement) document.activeElement.blur();
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
     sheet.classList.add('printing');
+
+    const workspace = document.querySelector('.workspace');
+    const prevScrollTop = workspace.scrollTop;
+    const prevScrollLeft = workspace.scrollLeft;
+    workspace.scrollTop = 0;
+    workspace.scrollLeft = 0;
+
     const opt = {
-      margin: 0,
+      margin: [0, 0, 0, 0],
       filename: 'Generated_Card.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+      image: { type: 'png', quality: 1.0 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        letterRendering: true,
+        backgroundColor: '#ffffff',
+        width: 794,
+        height: 1123,
+        windowWidth: 794,
+        windowHeight: 1123,
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0
+      },
+      jsPDF: {
+        unit: 'px',
+        format: [794, 1123],
+        orientation: 'portrait',
+        hotfixes: ['px_scaling']
+      }
     };
+
     html2pdf().set(opt).from(sheet).save().then(() => {
       sheet.classList.remove('printing');
+      workspace.scrollTop = prevScrollTop;
+      workspace.scrollLeft = prevScrollLeft;
     });
   }
 
-  // Initialize fixed template and default selection
   loadFixedTemplate();
   setActiveElement(overlays[0]);
 </script>
